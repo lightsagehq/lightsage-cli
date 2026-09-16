@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2RepositoriesDeleteCmd(parent *cobra.Command) error {
 		Short:   "Delete Repository",
 		Long:    "Permanently deletes a repository workspace and returns its last saved state.",
 		Example: "  lightsage repositories v2-repositories-delete --repository-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2RepositoriesDeleteCmd,
 		Aliases: []string{"vrd"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_repositories_delete",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2RepositoriesDeleteCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2RepositoriesDeleteRequest](v2RepositoriesDeleteCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2RepositoriesDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2RepositoriesDeleteCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2RepositoriesDeleteCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2RepositoriesDeleteRequest](cmd, v2RepositoriesDeleteCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

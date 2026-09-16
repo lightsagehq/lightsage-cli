@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -27,8 +26,12 @@ func initV2VisibilityCurrentRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Current Visibility",
 		Long:    "Returns visibility score, share of voice, ranks, and date-range metadata for the configured primary company. Metrics are computed from active prompts only; when no data exists, values are `null`.",
 		Example: "  lightsage visibility v2-visibility-current-retrieve",
+		Args:    cobra.NoArgs,
 		RunE:    runV2VisibilityCurrentRetrieveCmd,
 		Aliases: []string{"vvcr"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_visibility_current_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2VisibilityCurrentRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2VisibilityCurrentRetrieveRequest](v2VisibilityCurrentRetrieveCmdMeta); err != nil {
@@ -43,14 +46,9 @@ func runV2VisibilityCurrentRetrieveCmd(cmd *cobra.Command, args []string) error 
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2VisibilityCurrentRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2VisibilityCurrentRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2VisibilityCurrentRetrieveRequest](cmd, v2VisibilityCurrentRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

@@ -10,9 +10,11 @@ import (
 
 func InitCLIsRoot(parent *cobra.Command) error {
 	var CLIsCmd = &cobra.Command{
-		Use:   "clis",
-		Short: "List reusable command-line interfaces without exposing setup commands",
-		Long:  "List reusable command-line interfaces without exposing setup commands.",
+		Use:         "clis",
+		Short:       "List reusable command-line interfaces without exposing setup commands",
+		Long:        "List reusable command-line interfaces without exposing setup commands.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

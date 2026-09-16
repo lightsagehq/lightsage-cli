@@ -19,8 +19,12 @@ func initV2PromptTopicsListCmd(parent *cobra.Command) error {
 		Short:   "List Topics",
 		Long:    "Returns all prompt topics available to the organization.",
 		Example: "  lightsage prompts v2-prompt-topics-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptTopicsListCmd,
 		Aliases: []string{"vptl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompt_topics_list",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

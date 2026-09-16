@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
@@ -27,14 +26,25 @@ func initV2PromptsCreateCmd(parent *cobra.Command) error {
 		Short:   "Create Prompts",
 		Long:    "Creates prompts in a batch. Each item is validated independently, so the response can contain both created prompts and individual errors.",
 		Example: "  lightsage prompts v2-prompts-create --prompts '[{\"topic_id\":\"<id>\",\"text\":\"<value>\"}]'",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptsCreateCmd,
 		Aliases: []string{"vpc"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompts_create",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2PromptsCreateCmdMeta)
 	if err := flagutil.ValidateMeta[components.CreateV2PromptsRequest](v2PromptsCreateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-prompts-create: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2PromptsCreateCmdMeta, "", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-prompts-create: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -44,14 +54,12 @@ func runV2PromptsCreateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2PromptsCreateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2PromptsCreateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_prompts_create")
 	}
 	request, err := flagutil.BuildRequest[components.CreateV2PromptsRequest](cmd, v2PromptsCreateCmdMeta, "", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

@@ -19,8 +19,12 @@ func initV2ClisListCmd(parent *cobra.Command) error {
 		Short:   "List Clis",
 		Long:    "Returns reusable CLIs without exposing setup or installation commands.",
 		Example: "  lightsage clis v2-clis-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2ClisListCmd,
 		Aliases: []string{"vcl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_clis_list",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -17,8 +16,8 @@ import (
 
 var v2RepositoriesUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "repository-id", FieldPath: "RepositoryID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
-	{FlagName: "repo-url", FieldPath: "Body.RepoURL", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
+	{FlagName: "repo-url", FieldPath: "Body.RepoURL", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "ref", FieldPath: "Body.Ref", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "subdir", Shorthand: "s", FieldPath: "Body.Subdir", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "install-steps", Shorthand: "i", FieldPath: "Body.InstallSteps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"install_steps,omitempty"`, Description: "list of values"},
@@ -33,14 +32,25 @@ func initV2RepositoriesUpdateCmd(parent *cobra.Command) error {
 		Short:   "Update Repository",
 		Long:    "Updates a repository workspace; omitted fields remain unchanged.",
 		Example: "  lightsage repositories v2-repositories-update --repository-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2RepositoriesUpdateCmd,
 		Aliases: []string{"vru"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_repositories_update",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2RepositoriesUpdateCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2RepositoriesUpdateRequest](v2RepositoriesUpdateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-repositories-update: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2RepositoriesUpdateCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-repositories-update: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -50,14 +60,12 @@ func runV2RepositoriesUpdateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2RepositoriesUpdateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2RepositoriesUpdateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_repositories_update")
 	}
 	req, err := flagutil.BuildRequest[operations.V2RepositoriesUpdateRequest](cmd, v2RepositoriesUpdateCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

@@ -10,9 +10,11 @@ import (
 
 func InitTasksRoot(parent *cobra.Command) error {
 	var TasksCmd = &cobra.Command{
-		Use:   "tasks",
-		Short: "Manage the persisted action queue and task lifecycle",
-		Long:  "Manage the persisted action queue and task lifecycle.",
+		Use:         "tasks",
+		Short:       "Manage the persisted action queue and task lifecycle",
+		Long:        "Manage the persisted action queue and task lifecycle.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2EvalsRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Eval",
 		Long:    "Returns one reusable eval simulation definition.",
 		Example: "  lightsage evals v2-evals-retrieve --eval-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsRetrieveCmd,
 		Aliases: []string{"ver"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_evals_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2EvalsRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalsRetrieveRequest](v2EvalsRetrieveCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2EvalsRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2EvalsRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2EvalsRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2EvalsRetrieveRequest](cmd, v2EvalsRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

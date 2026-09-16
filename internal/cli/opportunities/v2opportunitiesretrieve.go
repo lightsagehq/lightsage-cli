@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -29,8 +28,12 @@ func initV2OpportunitiesRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Opportunity",
 		Long:    "Returns one computed opportunity and its execution context for the selected date window.",
 		Example: "  lightsage opportunities v2-opportunities-retrieve --opportunity-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2OpportunitiesRetrieveCmd,
 		Aliases: []string{"vor"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_opportunities_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2OpportunitiesRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2OpportunitiesRetrieveRequest](v2OpportunitiesRetrieveCmdMeta); err != nil {
@@ -45,14 +48,9 @@ func runV2OpportunitiesRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2OpportunitiesRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2OpportunitiesRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2OpportunitiesRetrieveRequest](cmd, v2OpportunitiesRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

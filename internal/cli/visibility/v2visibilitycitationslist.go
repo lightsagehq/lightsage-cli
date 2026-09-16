@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -20,7 +19,7 @@ var v2VisibilityCitationsListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range end; defaults to today."},
 	{FlagName: "platform", Shorthand: "p", FieldPath: "Platform", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional answer-platform ID, name, or slug."},
 	{FlagName: "source-type", FieldPath: "SourceType", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "all", EnumValues: []string{"all", "owned", "external"}, Description: "options: all, owned, external"},
-	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 20, Description: "integer value"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 20, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 100, Description: "integer value"},
 }
 
 // initV2VisibilityCitationsListCmd initializes the v2-visibility-citations-list command.
@@ -30,8 +29,12 @@ func initV2VisibilityCitationsListCmd(parent *cobra.Command) error {
 		Short:   "List Top Cited Urls",
 		Long:    "Returns URL-level citation counts ranked from most to least cited. Results can be filtered by platform and to owned or external sources.",
 		Example: "  lightsage visibility v2-visibility-citations-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2VisibilityCitationsListCmd,
 		Aliases: []string{"vvcl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_visibility_citations_list",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2VisibilityCitationsListCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2VisibilityCitationsListRequest](v2VisibilityCitationsListCmdMeta); err != nil {
@@ -46,14 +49,9 @@ func runV2VisibilityCitationsListCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2VisibilityCitationsListCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2VisibilityCitationsListCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2VisibilityCitationsListRequest](cmd, v2VisibilityCitationsListCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

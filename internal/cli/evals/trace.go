@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -17,8 +16,8 @@ import (
 
 var traceCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "run-id", Shorthand: "r", FieldPath: "RunID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
-	{FlagName: "after-id", Shorthand: "a", FieldPath: "AfterID", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, Description: "Return events with IDs greater than this cursor."},
-	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 500, Description: "Maximum number of trace events to return."},
+	{FlagName: "after-id", Shorthand: "a", FieldPath: "AfterID", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "Return events with IDs greater than this cursor."},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 500, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 1000, Description: "Maximum number of trace events to return."},
 }
 
 // initTraceCmd initializes the trace command.
@@ -28,7 +27,11 @@ func initTraceCmd(parent *cobra.Command) error {
 		Short:   "Retrieve an eval run trace",
 		Long:    "Returns a finite page of sanitized execution events for one eval run. Use `next_after_id` as `after_id` to retrieve the next page. Use the monitor operation instead when following a run live.",
 		Example: "  lightsage evals trace --run-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runTraceCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_eval_runs_trace",
+		},
 	}
 	flagutil.RegisterFlags(cmd, traceCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalRunsTraceRequest](traceCmdMeta); err != nil {
@@ -43,14 +46,9 @@ func runTraceCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, traceCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, traceCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2EvalRunsTraceRequest](cmd, traceCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

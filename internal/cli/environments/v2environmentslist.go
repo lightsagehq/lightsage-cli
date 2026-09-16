@@ -19,8 +19,12 @@ func initV2EnvironmentsListCmd(parent *cobra.Command) error {
 		Short:   "List Environments",
 		Long:    "Returns reusable environments without exposing secret values.",
 		Example: "  lightsage environments v2-environments-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EnvironmentsListCmd,
 		Aliases: []string{"vel"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_environments_list",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

@@ -19,8 +19,12 @@ func initV2SiteAuditsListCmd(parent *cobra.Command) error {
 		Short:   "List Site Audits",
 		Long:    "Returns every audited page and its actionable issues. Each page includes its score, priority, issue descriptions, evidence, and recommended fixes. This reads existing data and does not start a crawl.",
 		Example: "  lightsage site-audits v2-site-audits-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2SiteAuditsListCmd,
 		Aliases: []string{"vsal"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_site_audits_list",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

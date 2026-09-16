@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -20,8 +19,8 @@ var v2PromptRunsListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "platform-id", FieldPath: "PlatformID", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional answer-platform ID."},
 	{FlagName: "start-date", Shorthand: "s", FieldPath: "StartDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive start date in `YYYY-MM-DD` format."},
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive end date in `YYYY-MM-DD` format."},
-	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 25, Description: "integer value"},
-	{FlagName: "offset", FieldPath: "Offset", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, Description: "integer value"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 25, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 100, Description: "integer value"},
+	{FlagName: "offset", FieldPath: "Offset", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "integer value"},
 }
 
 // initV2PromptRunsListCmd initializes the v2-prompt-runs-list command.
@@ -31,8 +30,12 @@ func initV2PromptRunsListCmd(parent *cobra.Command) error {
 		Short:   "List Prompt Runs",
 		Long:    "Returns stored prompt runs without exposing raw runtime or provider configuration. Filterable by prompt, platform, and date range.",
 		Example: "  lightsage prompts v2-prompt-runs-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptRunsListCmd,
 		Aliases: []string{"vprl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompt_runs_list",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2PromptRunsListCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2PromptRunsListRequest](v2PromptRunsListCmdMeta); err != nil {
@@ -47,14 +50,9 @@ func runV2PromptRunsListCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2PromptRunsListCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2PromptRunsListCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2PromptRunsListRequest](cmd, v2PromptRunsListCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

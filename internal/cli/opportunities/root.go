@@ -10,9 +10,11 @@ import (
 
 func InitOpportunitiesRoot(parent *cobra.Command) error {
 	var OpportunitiesCmd = &cobra.Command{
-		Use:   "opportunities",
-		Short: "Review ranked opportunities computed from prompt visibility results",
-		Long:  "Review ranked opportunities computed from prompt visibility results.",
+		Use:         "opportunities",
+		Short:       "Review ranked opportunities computed from prompt visibility results",
+		Long:        "Review ranked opportunities computed from prompt visibility results.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

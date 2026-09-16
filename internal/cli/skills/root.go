@@ -10,9 +10,11 @@ import (
 
 func InitSkillsRoot(parent *cobra.Command) error {
 	var SkillsCmd = &cobra.Command{
-		Use:   "skills",
-		Short: "List reusable skills available to workflows and evals",
-		Long:  "List reusable skills available to workflows and evals.",
+		Use:         "skills",
+		Short:       "List reusable skills available to workflows and evals",
+		Long:        "List reusable skills available to workflows and evals.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

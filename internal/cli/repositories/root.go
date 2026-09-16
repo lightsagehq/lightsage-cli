@@ -10,9 +10,11 @@ import (
 
 func InitRepositoriesRoot(parent *cobra.Command) error {
 	var RepositoriesCmd = &cobra.Command{
-		Use:   "repositories",
-		Short: "Manage reusable Git repository workspaces",
-		Long:  "Manage reusable Git repository workspaces.",
+		Use:         "repositories",
+		Short:       "Manage reusable Git repository workspaces",
+		Long:        "Manage reusable Git repository workspaces.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

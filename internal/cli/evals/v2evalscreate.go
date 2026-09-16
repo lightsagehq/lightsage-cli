@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
@@ -17,14 +16,16 @@ import (
 )
 
 var v2EvalsCreateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "[required]"},
 	{FlagName: "prompts", FieldPath: "Prompts", Kind: flagutil.FlagKindStringArray, Required: true, Description: "Task prompts. CLI clients expose this as repeatable `--prompt`. [required]"},
 	{FlagName: "judges", Shorthand: "j", FieldPath: "Judges", Kind: flagutil.FlagKindStringArray, Required: true, Description: "Plain-text success criteria. CLI clients expose this as repeatable `--judge`. [required]"},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Runnable agents from `GET /v2/agents`. An empty array saves the eval without default agents. CLI clients expose repeatable `--agent`."},
 	{FlagName: "persona", FieldPath: "Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional perspective applied to the whole eval. It is stored as metadata and does not change prompts or multiply attempts."},
-	{FlagName: "clis", Shorthand: "c", FieldPath: "Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Saved CLI references or inline installation commands."},
+	{FlagName: "clis", FieldPath: "Clis", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. CLI clients expose repeatable `--cli`."},
 	{FlagName: "mcps", Shorthand: "m", FieldPath: "Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "Saved MCP references or inline portable MCP definitions."},
-	{FlagName: "runs", Shorthand: "r", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 1, Description: "Independent attempts for every prompt-agent pair."},
+	{FlagName: "setup-commands", Shorthand: "s", FieldPath: "SetupCommands", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Shell commands run sequentially in the prepared repository before the agent starts. CLI clients expose repeatable `--setup-command`."},
+	{FlagName: "cleanup-commands", FieldPath: "CleanupCommands", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. CLI clients expose repeatable `--cleanup-command`."},
+	{FlagName: "runs", Shorthand: "r", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 1, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "Independent attempts for every prompt-agent pair."},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Tags", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Optional labels for organizing the eval. CLI clients may expose this string array as a repeatable `--tag` flag."},
 }
 
@@ -33,16 +34,27 @@ func initV2EvalsCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-evals-create",
 		Short:   "Create Eval",
-		Long:    "Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, repeat count, and tags are saved with the eval. Creating the eval does not start a run and does not accept secret environment values.",
+		Long:    "Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, repeat count, and tags are saved with the eval. Creating the eval does not start a run and does not accept secret environment values.",
 		Example: "  lightsage evals v2-evals-create --name SDK installation --prompts '[\"Install the SDK and send a successful request.\"]' --judges '[\"The SDK is installed and the request succeeds.\"]'",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsCreateCmd,
 		Aliases: []string{"vec"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_evals_create",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2EvalsCreateCmdMeta)
 	if err := flagutil.ValidateMeta[components.CreateV2EvalRequest](v2EvalsCreateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-evals-create: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2EvalsCreateCmdMeta, "", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-evals-create: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -52,14 +64,12 @@ func runV2EvalsCreateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2EvalsCreateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2EvalsCreateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_evals_create")
 	}
 	request, err := flagutil.BuildRequest[components.CreateV2EvalRequest](cmd, v2EvalsCreateCmdMeta, "", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

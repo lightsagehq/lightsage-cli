@@ -10,23 +10,21 @@ import (
 
 func InitEvalRunsRoot(parent *cobra.Command) error {
 	var EvalRunsCmd = &cobra.Command{
-		Use:   "eval-runs",
-		Short: "Start eval runs and inspect their lifecycle state",
-		Long:  "Start eval runs and inspect their lifecycle state.",
+		Use:         "eval-runs",
+		Short:       "Start eval runs and inspect their lifecycle state",
+		Long:        "Start eval runs and inspect their lifecycle state.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())
 			}
 			return cmd.Help()
 		},
-		Aliases: []string{"eru"},
+		Aliases: []string{"er"},
 	}
 
 	if err := initV2EvalRunsListCmd(EvalRunsCmd); err != nil {
-		return err
-	}
-
-	if err := initV2EvalRunsRetrieveCmd(EvalRunsCmd); err != nil {
 		return err
 	}
 

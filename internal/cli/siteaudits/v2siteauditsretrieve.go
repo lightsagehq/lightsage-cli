@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2SiteAuditsRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Site Audit",
 		Long:    "Returns one audited page with its score, priority, supporting evidence, and recommended fixes.",
 		Example: "  lightsage site-audits v2-site-audits-retrieve --site-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2SiteAuditsRetrieveCmd,
 		Aliases: []string{"vsar"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_site_audits_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2SiteAuditsRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2SiteAuditsRetrieveRequest](v2SiteAuditsRetrieveCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2SiteAuditsRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2SiteAuditsRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2SiteAuditsRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2SiteAuditsRetrieveRequest](cmd, v2SiteAuditsRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

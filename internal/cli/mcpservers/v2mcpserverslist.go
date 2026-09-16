@@ -19,8 +19,12 @@ func initV2McpServersListCmd(parent *cobra.Command) error {
 		Short:   "List Mcp Servers",
 		Long:    "Returns reusable MCP servers without exposing credentials or secret values.",
 		Example: "  lightsage MCP-servers v2-mcp-servers-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2McpServersListCmd,
 		Aliases: []string{"vmsl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_mcp_servers_list",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

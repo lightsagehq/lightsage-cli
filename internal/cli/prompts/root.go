@@ -10,9 +10,11 @@ import (
 
 func InitPromptsRoot(parent *cobra.Command) error {
 	var PromptsCmd = &cobra.Command{
-		Use:   "prompts",
-		Short: "Manage tracked prompts and topics, and inspect their stored runs",
-		Long:  "Manage tracked prompts and topics, and inspect their stored runs.",
+		Use:         "prompts",
+		Short:       "Manage tracked prompts and topics, and inspect their stored runs",
+		Long:        "Manage tracked prompts and topics, and inspect their stored runs.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

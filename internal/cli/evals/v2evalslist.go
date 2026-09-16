@@ -19,8 +19,12 @@ func initV2EvalsListCmd(parent *cobra.Command) error {
 		Short:   "List Evals",
 		Long:    "Returns all active eval definitions owned by the organization.",
 		Example: "  lightsage evals v2-evals-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsListCmd,
 		Aliases: []string{"vel"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_evals_list",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

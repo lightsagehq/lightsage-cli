@@ -10,102 +10,6 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateV2EvalRequestCliType string
-
-const (
-	UpdateV2EvalRequestCliTypeV2SavedCliReference  UpdateV2EvalRequestCliType = "V2SavedCliReference"
-	UpdateV2EvalRequestCliTypeV2InlineCliReference UpdateV2EvalRequestCliType = "V2InlineCliReference"
-)
-
-type UpdateV2EvalRequestCli struct {
-	V2SavedCliReference  *V2SavedCliReference  `queryParam:"inline" union:"member"`
-	V2InlineCliReference *V2InlineCliReference `queryParam:"inline" union:"member"`
-
-	Type UpdateV2EvalRequestCliType
-}
-
-func CreateUpdateV2EvalRequestCliV2SavedCliReference(v2SavedCliReference V2SavedCliReference) UpdateV2EvalRequestCli {
-	typ := UpdateV2EvalRequestCliTypeV2SavedCliReference
-
-	return UpdateV2EvalRequestCli{
-		V2SavedCliReference: &v2SavedCliReference,
-		Type:                typ,
-	}
-}
-
-func CreateUpdateV2EvalRequestCliV2InlineCliReference(v2InlineCliReference V2InlineCliReference) UpdateV2EvalRequestCli {
-	typ := UpdateV2EvalRequestCliTypeV2InlineCliReference
-
-	return UpdateV2EvalRequestCli{
-		V2InlineCliReference: &v2InlineCliReference,
-		Type:                 typ,
-	}
-}
-
-func (u *UpdateV2EvalRequestCli) UnmarshalJSON(data []byte) (err error) {
-	previous := *u
-	*u = UpdateV2EvalRequestCli{}
-	defer func() {
-		if err != nil {
-			*u = previous
-		}
-	}()
-
-	var candidates []utils.UnionCandidate
-
-	// Collect all valid candidates
-	var v2SavedCliReference V2SavedCliReference = V2SavedCliReference{}
-	if err := utils.UnmarshalJSON(data, &v2SavedCliReference, "", true, nil); err == nil {
-		candidates = append(candidates, utils.UnionCandidate{
-			Type:  UpdateV2EvalRequestCliTypeV2SavedCliReference,
-			Value: &v2SavedCliReference,
-		})
-	}
-
-	var v2InlineCliReference V2InlineCliReference = V2InlineCliReference{}
-	if err := utils.UnmarshalJSON(data, &v2InlineCliReference, "", true, nil); err == nil {
-		candidates = append(candidates, utils.UnionCandidate{
-			Type:  UpdateV2EvalRequestCliTypeV2InlineCliReference,
-			Value: &v2InlineCliReference,
-		})
-	}
-
-	if len(candidates) == 0 {
-		return fmt.Errorf("could not unmarshal `%s` into any supported union types for UpdateV2EvalRequestCli", string(data))
-	}
-
-	// Pick the best candidate using multi-stage filtering
-	best := utils.PickBestUnionCandidate(candidates, data)
-	if best == nil {
-		return fmt.Errorf("could not unmarshal `%s` into any supported union types for UpdateV2EvalRequestCli", string(data))
-	}
-
-	// Set the union type and value based on the best candidate
-	u.Type = best.Type.(UpdateV2EvalRequestCliType)
-	switch best.Type {
-	case UpdateV2EvalRequestCliTypeV2SavedCliReference:
-		u.V2SavedCliReference = best.Value.(*V2SavedCliReference)
-		return nil
-	case UpdateV2EvalRequestCliTypeV2InlineCliReference:
-		u.V2InlineCliReference = best.Value.(*V2InlineCliReference)
-		return nil
-	}
-
-	return fmt.Errorf("could not unmarshal `%s` into any supported union types for UpdateV2EvalRequestCli", string(data))
-}
-
-func (u UpdateV2EvalRequestCli) MarshalJSON() ([]byte, error) {
-	if u.V2SavedCliReference != nil {
-		return utils.MarshalJSON(u.V2SavedCliReference, "", true)
-	}
-
-	if u.V2InlineCliReference != nil {
-		return utils.MarshalJSON(u.V2InlineCliReference, "", true)
-	}
-
-	return nil, errors.New("could not marshal union type UpdateV2EvalRequestCli: all fields are null")
-}
-
 type UpdateV2EvalRequestMcpType string
 
 const (
@@ -209,10 +113,15 @@ type UpdateV2EvalRequest struct {
 	Judges optionalnullable.OptionalNullable[[]string] `json:"judges,omitzero"`
 	Agent  optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 	// Replacement eval persona. Pass null to clear it; omit it to leave the saved value unchanged.
-	Persona *string                                                     `json:"persona,omitzero"`
-	Clis    optionalnullable.OptionalNullable[[]UpdateV2EvalRequestCli] `json:"clis,omitzero"`
-	Mcps    optionalnullable.OptionalNullable[[]UpdateV2EvalRequestMcp] `json:"mcps,omitzero"`
-	Runs    *int64                                                      `json:"runs,omitzero"`
+	Persona *string `json:"persona,omitzero"`
+	// Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Pass an empty array to clear all CLIs.
+	Clis optionalnullable.OptionalNullable[[]string]                 `json:"clis,omitzero"`
+	Mcps optionalnullable.OptionalNullable[[]UpdateV2EvalRequestMcp] `json:"mcps,omitzero"`
+	// Replacement setup commands. Pass an empty array to clear all saved setup commands.
+	SetupCommands optionalnullable.OptionalNullable[[]string] `json:"setup_commands,omitzero"`
+	// Replacement cleanup commands. Pass an empty array to clear all saved cleanup commands.
+	CleanupCommands optionalnullable.OptionalNullable[[]string] `json:"cleanup_commands,omitzero"`
+	Runs            *int64                                      `json:"runs,omitzero"`
 	// Replacement labels for the eval. Pass an empty array to clear all tags.
 	Tags optionalnullable.OptionalNullable[[]string] `json:"tags,omitzero"`
 }
@@ -263,7 +172,7 @@ func (u *UpdateV2EvalRequest) GetPersona() *string {
 	return u.Persona
 }
 
-func (u *UpdateV2EvalRequest) GetClis() optionalnullable.OptionalNullable[[]UpdateV2EvalRequestCli] {
+func (u *UpdateV2EvalRequest) GetClis() optionalnullable.OptionalNullable[[]string] {
 	if u == nil {
 		return nil
 	}
@@ -275,6 +184,20 @@ func (u *UpdateV2EvalRequest) GetMcps() optionalnullable.OptionalNullable[[]Upda
 		return nil
 	}
 	return u.Mcps
+}
+
+func (u *UpdateV2EvalRequest) GetSetupCommands() optionalnullable.OptionalNullable[[]string] {
+	if u == nil {
+		return nil
+	}
+	return u.SetupCommands
+}
+
+func (u *UpdateV2EvalRequest) GetCleanupCommands() optionalnullable.OptionalNullable[[]string] {
+	if u == nil {
+		return nil
+	}
+	return u.CleanupCommands
 }
 
 func (u *UpdateV2EvalRequest) GetRuns() *int64 {

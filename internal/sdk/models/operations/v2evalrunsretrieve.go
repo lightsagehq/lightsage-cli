@@ -25,7 +25,7 @@ func (v *V2EvalRunsRetrieveRequest) GetRunID() string {
 type V2EvalRunsRetrieveResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Successful Response
-	V2EvalRun *components.V2EvalRun
+	V2EvalRunDetail *components.V2EvalRunDetail
 }
 
 func (v V2EvalRunsRetrieveResponse) MarshalJSON() ([]byte, error) {
@@ -46,11 +46,11 @@ func (v *V2EvalRunsRetrieveResponse) GetHTTPMeta() components.HTTPMetadata {
 	return v.HTTPMeta
 }
 
-func (v *V2EvalRunsRetrieveResponse) GetV2EvalRun() *components.V2EvalRun {
+func (v *V2EvalRunsRetrieveResponse) GetV2EvalRunDetail() *components.V2EvalRunDetail {
 	if v == nil {
 		return nil
 	}
-	return v.V2EvalRun
+	return v.V2EvalRunDetail
 }
 
 // #region class-body-v2evalrunsretrieveresponse

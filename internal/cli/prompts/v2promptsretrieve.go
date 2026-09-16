@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2PromptsRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Prompt",
 		Long:    "Returns a prompt with its topic, platforms, tags, and lifecycle status.",
 		Example: "  lightsage prompts v2-prompts-retrieve --prompt-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptsRetrieveCmd,
 		Aliases: []string{"vpr"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompts_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2PromptsRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2PromptsRetrieveRequest](v2PromptsRetrieveCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2PromptsRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2PromptsRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2PromptsRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2PromptsRetrieveRequest](cmd, v2PromptsRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

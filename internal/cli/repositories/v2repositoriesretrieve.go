@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2RepositoriesRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Repository",
 		Long:    "Returns one reusable repository workspace.",
 		Example: "  lightsage repositories v2-repositories-retrieve --repository-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2RepositoriesRetrieveCmd,
 		Aliases: []string{"vrr"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_repositories_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2RepositoriesRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2RepositoriesRetrieveRequest](v2RepositoriesRetrieveCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2RepositoriesRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2RepositoriesRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2RepositoriesRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2RepositoriesRetrieveRequest](cmd, v2RepositoriesRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

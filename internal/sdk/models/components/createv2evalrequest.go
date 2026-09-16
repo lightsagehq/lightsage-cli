@@ -9,102 +9,6 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-type CreateV2EvalRequestCliType string
-
-const (
-	CreateV2EvalRequestCliTypeV2SavedCliReference  CreateV2EvalRequestCliType = "V2SavedCliReference"
-	CreateV2EvalRequestCliTypeV2InlineCliReference CreateV2EvalRequestCliType = "V2InlineCliReference"
-)
-
-type CreateV2EvalRequestCli struct {
-	V2SavedCliReference  *V2SavedCliReference  `queryParam:"inline" union:"member"`
-	V2InlineCliReference *V2InlineCliReference `queryParam:"inline" union:"member"`
-
-	Type CreateV2EvalRequestCliType
-}
-
-func CreateCreateV2EvalRequestCliV2SavedCliReference(v2SavedCliReference V2SavedCliReference) CreateV2EvalRequestCli {
-	typ := CreateV2EvalRequestCliTypeV2SavedCliReference
-
-	return CreateV2EvalRequestCli{
-		V2SavedCliReference: &v2SavedCliReference,
-		Type:                typ,
-	}
-}
-
-func CreateCreateV2EvalRequestCliV2InlineCliReference(v2InlineCliReference V2InlineCliReference) CreateV2EvalRequestCli {
-	typ := CreateV2EvalRequestCliTypeV2InlineCliReference
-
-	return CreateV2EvalRequestCli{
-		V2InlineCliReference: &v2InlineCliReference,
-		Type:                 typ,
-	}
-}
-
-func (u *CreateV2EvalRequestCli) UnmarshalJSON(data []byte) (err error) {
-	previous := *u
-	*u = CreateV2EvalRequestCli{}
-	defer func() {
-		if err != nil {
-			*u = previous
-		}
-	}()
-
-	var candidates []utils.UnionCandidate
-
-	// Collect all valid candidates
-	var v2SavedCliReference V2SavedCliReference = V2SavedCliReference{}
-	if err := utils.UnmarshalJSON(data, &v2SavedCliReference, "", true, nil); err == nil {
-		candidates = append(candidates, utils.UnionCandidate{
-			Type:  CreateV2EvalRequestCliTypeV2SavedCliReference,
-			Value: &v2SavedCliReference,
-		})
-	}
-
-	var v2InlineCliReference V2InlineCliReference = V2InlineCliReference{}
-	if err := utils.UnmarshalJSON(data, &v2InlineCliReference, "", true, nil); err == nil {
-		candidates = append(candidates, utils.UnionCandidate{
-			Type:  CreateV2EvalRequestCliTypeV2InlineCliReference,
-			Value: &v2InlineCliReference,
-		})
-	}
-
-	if len(candidates) == 0 {
-		return fmt.Errorf("could not unmarshal `%s` into any supported union types for CreateV2EvalRequestCli", string(data))
-	}
-
-	// Pick the best candidate using multi-stage filtering
-	best := utils.PickBestUnionCandidate(candidates, data)
-	if best == nil {
-		return fmt.Errorf("could not unmarshal `%s` into any supported union types for CreateV2EvalRequestCli", string(data))
-	}
-
-	// Set the union type and value based on the best candidate
-	u.Type = best.Type.(CreateV2EvalRequestCliType)
-	switch best.Type {
-	case CreateV2EvalRequestCliTypeV2SavedCliReference:
-		u.V2SavedCliReference = best.Value.(*V2SavedCliReference)
-		return nil
-	case CreateV2EvalRequestCliTypeV2InlineCliReference:
-		u.V2InlineCliReference = best.Value.(*V2InlineCliReference)
-		return nil
-	}
-
-	return fmt.Errorf("could not unmarshal `%s` into any supported union types for CreateV2EvalRequestCli", string(data))
-}
-
-func (u CreateV2EvalRequestCli) MarshalJSON() ([]byte, error) {
-	if u.V2SavedCliReference != nil {
-		return utils.MarshalJSON(u.V2SavedCliReference, "", true)
-	}
-
-	if u.V2InlineCliReference != nil {
-		return utils.MarshalJSON(u.V2InlineCliReference, "", true)
-	}
-
-	return nil, errors.New("could not marshal union type CreateV2EvalRequestCli: all fields are null")
-}
-
 type CreateV2EvalRequestMcpType string
 
 const (
@@ -211,10 +115,14 @@ type CreateV2EvalRequest struct {
 	Agent []string `json:"agent,omitzero"`
 	// Optional perspective applied to the whole eval. It is stored as metadata and does not change prompts or multiply attempts.
 	Persona *string `json:"persona,omitzero"`
-	// Saved CLI references or inline installation commands.
-	Clis []CreateV2EvalRequestCli `json:"clis,omitzero"`
+	// Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. CLI clients expose repeatable `--cli`.
+	Clis []string `json:"clis,omitzero"`
 	// Saved MCP references or inline portable MCP definitions.
 	Mcps []CreateV2EvalRequestMcp `json:"mcps,omitzero"`
+	// Shell commands run sequentially in the prepared repository before the agent starts. CLI clients expose repeatable `--setup-command`.
+	SetupCommands []string `json:"setup_commands,omitzero"`
+	// Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. CLI clients expose repeatable `--cleanup-command`.
+	CleanupCommands []string `json:"cleanup_commands,omitzero"`
 	// Independent attempts for every prompt-agent pair.
 	Runs *int64 `default:"1" json:"runs"`
 	// Optional labels for organizing the eval. CLI clients may expose this string array as a repeatable `--tag` flag.
@@ -267,7 +175,7 @@ func (c *CreateV2EvalRequest) GetPersona() *string {
 	return c.Persona
 }
 
-func (c *CreateV2EvalRequest) GetClis() []CreateV2EvalRequestCli {
+func (c *CreateV2EvalRequest) GetClis() []string {
 	if c == nil {
 		return nil
 	}
@@ -279,6 +187,20 @@ func (c *CreateV2EvalRequest) GetMcps() []CreateV2EvalRequestMcp {
 		return nil
 	}
 	return c.Mcps
+}
+
+func (c *CreateV2EvalRequest) GetSetupCommands() []string {
+	if c == nil {
+		return nil
+	}
+	return c.SetupCommands
+}
+
+func (c *CreateV2EvalRequest) GetCleanupCommands() []string {
+	if c == nil {
+		return nil
+	}
+	return c.CleanupCommands
 }
 
 func (c *CreateV2EvalRequest) GetRuns() *int64 {

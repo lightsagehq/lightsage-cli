@@ -10,9 +10,11 @@ import (
 
 func InitVisibilityRoot(parent *cobra.Command) error {
 	var VisibilityCmd = &cobra.Command{
-		Use:   "visibility",
-		Short: "Measure visibility, citations, competitors, and prompt performance across answer platforms",
-		Long:  "Measure visibility, citations, competitors, and prompt performance across answer platforms.",
+		Use:         "visibility",
+		Short:       "Measure visibility, citations, competitors, and prompt performance across answer platforms",
+		Long:        "Measure visibility, citations, competitors, and prompt performance across answer platforms.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

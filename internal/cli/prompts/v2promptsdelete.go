@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2PromptsDeleteCmd(parent *cobra.Command) error {
 		Short:   "Delete Prompt",
 		Long:    "Archives the prompt and excludes it from normal listings while preserving its historical run data.",
 		Example: "  lightsage prompts v2-prompts-delete --prompt-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptsDeleteCmd,
 		Aliases: []string{"vpd"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompts_delete",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2PromptsDeleteCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2PromptsDeleteRequest](v2PromptsDeleteCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2PromptsDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2PromptsDeleteCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2PromptsDeleteCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2PromptsDeleteRequest](cmd, v2PromptsDeleteCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

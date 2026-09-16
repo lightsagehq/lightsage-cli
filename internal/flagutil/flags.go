@@ -6,7 +6,15 @@
 package flagutil
 
 import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/url"
 	"os"
+	"strings"
+	"sync/atomic"
+	"time"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -36,6 +44,35 @@ func GetStringFlag(cmd *cobra.Command, name string) (string, bool) {
 		return f.Value.String(), f.Changed
 	}
 	return "", false
+}
+
+func ResolveOutputFormat(cmd *cobra.Command, configured string, agentMode bool) string {
+	if val, changed := GetStringFlag(cmd, "output-format"); changed {
+		return val
+	}
+	if configured != "" {
+		return configured
+	}
+	if agentMode {
+		return "toon"
+	}
+	return "pretty"
+}
+
+const dryRunRequestAnnotation = "speakeasy_dry_run_request"
+
+func MarkDryRunRequest(cmd *cobra.Command) {
+	if cmd == nil {
+		return
+	}
+	if cmd.Annotations == nil {
+		cmd.Annotations = map[string]string{}
+	}
+	cmd.Annotations[dryRunRequestAnnotation] = "true"
+}
+
+func DidDryRunRequest(cmd *cobra.Command) bool {
+	return cmd != nil && cmd.Annotations[dryRunRequestAnnotation] == "true"
 }
 
 // GetBoolFlag returns the value of a bool flag and whether it was changed.
@@ -163,6 +200,86 @@ func AnyFlagsChanged(cmd *cobra.Command, flagNames []string) bool {
 	return false
 }
 
+func ValidateEnumFlag(cmd *cobra.Command, name string, allowed []string) error {
+	val, _ := GetStringFlag(cmd, name)
+	for _, a := range allowed {
+		if val == a {
+			return nil
+		}
+	}
+	msg := fmt.Sprintf("invalid value %q for --%s; valid options: %s", val, name, strings.Join(allowed, ", "))
+	if suggestion := closestMatch(val, allowed); suggestion != "" {
+		msg += fmt.Sprintf(" (did you mean %q?)", suggestion)
+	}
+	return WithCLIValidation(fmt.Errorf("%s", msg))
+}
+
+func closestMatch(val string, candidates []string) string {
+	val = strings.ToLower(val)
+	if val != "" {
+		prefix := ""
+		for _, c := range candidates {
+			if strings.HasPrefix(strings.ToLower(c), val) {
+				if prefix != "" {
+					prefix = ""
+					break // ambiguous prefix: fall through to edit distance
+				}
+				prefix = c
+			}
+		}
+		if prefix != "" {
+			return prefix
+		}
+	}
+	best, bestDist, ties := "", 3, 0
+	for _, c := range candidates {
+		switch d := editDistance(val, strings.ToLower(c)); {
+		case d < bestDist:
+			best, bestDist, ties = c, d, 1
+		case d == bestDist:
+			ties++
+		}
+	}
+	if ties != 1 {
+		return ""
+	}
+	return best
+}
+
+func SpacedBoolValueHint(cmd *cobra.Command, args []string) string {
+	if len(args) == 0 {
+		return ""
+	}
+	last := args[len(args)-1]
+	value := strings.ToLower(last)
+	if value != "true" && value != "false" {
+		return ""
+	}
+	var changed []string
+	seen := map[string]bool{}
+	visit := func(f *pflag.Flag) {
+		if f.Changed && f.Value.Type() == "bool" && !seen[f.Name] {
+			seen[f.Name] = true
+			changed = append(changed, "--"+f.Name)
+		}
+	}
+	cmd.Flags().VisitAll(visit)
+	cmd.InheritedFlags().VisitAll(visit)
+	if len(changed) == 0 {
+		return ""
+	}
+	if len(changed) == 1 {
+		return fmt.Sprintf("Hint: %q was treated as a positional argument, not the value of %s; boolean flags take their value inline: %s=%s",
+			last, changed[0], changed[0], value)
+	}
+	inline := make([]string, len(changed))
+	for i, name := range changed {
+		inline[i] = name + "=" + value
+	}
+	return fmt.Sprintf("Hint: %q was treated as a positional argument, not a flag value; boolean flags take their value inline: %s",
+		last, strings.Join(inline, ", "))
+}
+
 // DerefOrZero safely dereferences a pointer, returning the zero value if nil.
 // Used for optional request bodies with reference types ([]byte, slices, maps)
 // where BuildRequestBody returns *T but the SDK method takes T.
@@ -172,6 +289,45 @@ func DerefOrZero[T any](p *T) T {
 		return zero
 	}
 	return *p
+}
+
+type cliValidationError struct {
+	error
+}
+
+func (cliValidationError) CLIReason() string { return "CLI_VALIDATION" }
+
+func (e cliValidationError) Unwrap() error { return e.error }
+
+func WithCLIValidation(err error) error {
+	if err == nil {
+		return nil
+	}
+	return cliValidationError{error: err}
+}
+
+type serverURLValidationError struct {
+	value string
+	error
+}
+
+func (serverURLValidationError) CLIReason() string { return "CLI_VALIDATION" }
+
+func (serverURLValidationError) CLIHints() []string {
+	return []string{"Pass a valid URL with --server-url (for example, https://api.example.com)"}
+}
+
+func (e serverURLValidationError) Unwrap() error { return e.error }
+
+func (e serverURLValidationError) Error() string {
+	return fmt.Sprintf("invalid --server-url %q: %v", e.value, e.error)
+}
+
+func ValidateServerURL(value string) error {
+	if _, err := url.Parse(value); err != nil {
+		return serverURLValidationError{value: value, error: err}
+	}
+	return nil
 }
 
 // HasStdinInput checks if there is data available on stdin.
@@ -188,4 +344,168 @@ func HasStdinInput(cmd *cobra.Command) bool {
 		return false
 	}
 	return (stat.Mode() & os.ModeCharDevice) == 0
+}
+
+const stdinReadDeadline = 1 * time.Second
+
+var stdinDeadlineEnabled atomic.Bool
+
+func SetStdinReadDeadline(enabled bool) {
+	stdinDeadlineEnabled.Store(enabled)
+}
+
+const AnnotationWholeBodyFlag = "speakeasy_whole_body_flag"
+
+type MissingRequiredFlagError struct {
+	FlagName string
+	Detail   string // optional suffix, e.g. "(or provide via stdin)"
+}
+
+func (e *MissingRequiredFlagError) Error() string {
+	if e.Detail != "" {
+		return fmt.Sprintf("missing required flag: --%s %s", e.FlagName, e.Detail)
+	}
+	return fmt.Sprintf("missing required flag: --%s", e.FlagName)
+}
+
+func (*MissingRequiredFlagError) CLIReason() string { return "CLI_VALIDATION" }
+
+type StdinTimeoutError struct {
+	BodyFlag string
+}
+
+func (e *StdinTimeoutError) Error() string {
+	return fmt.Sprintf("stdin body did not reach EOF within %s — pipe the complete body promptly, use --%s @- to wait for EOF, or --%s @path to read a file", stdinReadDeadline, e.BodyFlag, e.BodyFlag)
+}
+
+func (*StdinTimeoutError) CLIReason() string { return "CLI_VALIDATION" }
+
+func ResolveBodyFlagValue(cmd *cobra.Command, flagName, val string) (string, error) {
+	switch {
+	case strings.HasPrefix(val, "@@"):
+		return val[1:], nil
+	case val == "@-":
+		data, err := io.ReadAll(cmd.InOrStdin())
+		if err != nil {
+			return "", WithCLIValidation(fmt.Errorf("failed to read stdin for --%s @-: %w", flagName, err))
+		}
+		return string(data), nil
+	case strings.HasPrefix(val, "@") && len(val) > 1:
+		data, err := os.ReadFile(val[1:])
+		if err != nil {
+			return "", WithCLIValidation(fmt.Errorf("failed to read file for --%s: %w", flagName, err))
+		}
+		return string(data), nil
+	}
+	return val, nil
+}
+
+// Valid JSON never begins with '@', so re-resolving the stored value is a no-op.
+func ResolveBodyFlag(cmd *cobra.Command, flagName string) error {
+	value, _ := GetStringFlag(cmd, flagName)
+	resolved, err := ResolveBodyFlagValue(cmd, flagName, value)
+	if err != nil {
+		return err
+	}
+	if resolved == value {
+		return nil
+	}
+	return cmd.Flags().Set(flagName, resolved)
+}
+
+// ReadStdinBody returns nil, nil when stdin is a TTY.
+func ReadStdinBody(cmd *cobra.Command, bodyFlag string) ([]byte, error) {
+	in := cmd.InOrStdin()
+	stdin := os.Stdin // captured once for the reader goroutine
+	if in != stdin {
+		return io.ReadAll(in)
+	}
+	stat, err := stdin.Stat()
+	if err != nil || (stat.Mode()&os.ModeCharDevice) != 0 {
+		return nil, nil
+	}
+	if stat.Mode().IsRegular() {
+		return io.ReadAll(stdin)
+	}
+	if !stdinDeadlineEnabled.Load() {
+		data, err := io.ReadAll(stdin)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read stdin: %w", err)
+		}
+		return data, nil
+	}
+	// os.Stdin.SetReadDeadline is not reliably supported on pipes.
+	type readResult struct {
+		data []byte
+		err  error
+	}
+	ch := make(chan readResult, 1)
+	go func() {
+		data, err := io.ReadAll(stdin)
+		ch <- readResult{data: data, err: err}
+	}()
+	select {
+	case r := <-ch:
+		if r.err != nil {
+			return nil, fmt.Errorf("failed to read stdin: %w", r.err)
+		}
+		return r.data, nil
+	case <-time.After(stdinReadDeadline):
+		return nil, &StdinTimeoutError{BodyFlag: bodyFlag}
+	}
+}
+
+func AttachStdinBody(cmd *cobra.Command, bodyFlag string) (bool, error) {
+	data, err := ReadStdinBody(cmd, bodyFlag)
+	if err != nil {
+		return false, err
+	}
+	if len(bytes.TrimSpace(data)) == 0 {
+		return false, nil
+	}
+	cmd.SetIn(bytes.NewReader(data))
+	return true, nil
+}
+
+// bodyFlagName is "" when the body was attached from stdin by AttachStdinBody.
+func MergeInputIntoBody(cmd *cobra.Command, bodyFlagName, key, input string, value any) error {
+	source, raw := "stdin", []byte(nil)
+	if bodyFlagName != "" {
+		s, _ := GetStringFlag(cmd, bodyFlagName)
+		raw, source = []byte(s), "--"+bodyFlagName
+	} else {
+		in := cmd.InOrStdin()
+		if in == os.Stdin {
+			return nil
+		}
+		data, err := io.ReadAll(in)
+		if err != nil {
+			return fmt.Errorf("failed to read stdin: %w", err)
+		}
+		raw = data
+	}
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &obj); err != nil || obj == nil {
+		if err != nil && !json.Valid(raw) {
+			return fmt.Errorf("failed to parse %s as JSON: %w", source, err)
+		}
+		return fmt.Errorf("cannot combine %s with %s: the body must be a JSON object", input, source)
+	}
+	if _, present := obj[key]; present {
+		return fmt.Errorf("key %q is set both by %s and by %s; pass exactly one", key, input, source)
+	}
+	encodedValue, err := json.Marshal(value)
+	if err != nil {
+		return err
+	}
+	obj[key] = encodedValue
+	merged, err := json.Marshal(obj)
+	if err != nil {
+		return err
+	}
+	if bodyFlagName != "" {
+		return cmd.Flags().Set(bodyFlagName, string(merged))
+	}
+	cmd.SetIn(bytes.NewReader(merged))
+	return nil
 }

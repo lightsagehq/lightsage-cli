@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2PromptRunsRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Prompt Run",
 		Long:    "Returns one stored prompt run, including its mentions and citations.",
 		Example: "  lightsage prompts v2-prompt-runs-retrieve --run-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptRunsRetrieveCmd,
 		Aliases: []string{"vprr"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompt_runs_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2PromptRunsRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2PromptRunsRetrieveRequest](v2PromptRunsRetrieveCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2PromptRunsRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2PromptRunsRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2PromptRunsRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2PromptRunsRetrieveRequest](cmd, v2PromptRunsRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

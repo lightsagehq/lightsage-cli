@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2TasksRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Task",
 		Long:    "Returns one persisted task and its execution prompt.",
 		Example: "  lightsage tasks v2-tasks-retrieve --task-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2TasksRetrieveCmd,
 		Aliases: []string{"vtr"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_tasks_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2TasksRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2TasksRetrieveRequest](v2TasksRetrieveCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2TasksRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2TasksRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2TasksRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2TasksRetrieveRequest](cmd, v2TasksRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

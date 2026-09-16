@@ -10,57 +10,57 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-type V2EvalCliType string
+type CliType string
 
 const (
-	V2EvalCliTypeV2SavedCliReference  V2EvalCliType = "V2SavedCliReference"
-	V2EvalCliTypeV2InlineCliReference V2EvalCliType = "V2InlineCliReference"
-	V2EvalCliTypeUnknown              V2EvalCliType = "Unknown"
+	CliTypeV2SavedCliReference  CliType = "V2SavedCliReference"
+	CliTypeV2InlineCliReference CliType = "V2InlineCliReference"
+	CliTypeUnknown              CliType = "Unknown"
 )
 
-type V2EvalCli struct {
+type Cli struct {
 	V2SavedCliReference  *V2SavedCliReference  `queryParam:"inline" union:"member"`
 	V2InlineCliReference *V2InlineCliReference `queryParam:"inline" union:"member"`
 	UnknownRaw           json.RawMessage       `json:"-" union:"unknown"`
 
-	Type V2EvalCliType
+	Type CliType
 }
 
-func CreateV2EvalCliV2SavedCliReference(v2SavedCliReference V2SavedCliReference) V2EvalCli {
-	typ := V2EvalCliTypeV2SavedCliReference
+func CreateCliV2SavedCliReference(v2SavedCliReference V2SavedCliReference) Cli {
+	typ := CliTypeV2SavedCliReference
 
-	return V2EvalCli{
+	return Cli{
 		V2SavedCliReference: &v2SavedCliReference,
 		Type:                typ,
 	}
 }
 
-func CreateV2EvalCliV2InlineCliReference(v2InlineCliReference V2InlineCliReference) V2EvalCli {
-	typ := V2EvalCliTypeV2InlineCliReference
+func CreateCliV2InlineCliReference(v2InlineCliReference V2InlineCliReference) Cli {
+	typ := CliTypeV2InlineCliReference
 
-	return V2EvalCli{
+	return Cli{
 		V2InlineCliReference: &v2InlineCliReference,
 		Type:                 typ,
 	}
 }
 
-func CreateV2EvalCliUnknown(raw json.RawMessage) V2EvalCli {
-	return V2EvalCli{
+func CreateCliUnknown(raw json.RawMessage) Cli {
+	return Cli{
 		UnknownRaw: raw,
-		Type:       V2EvalCliTypeUnknown,
+		Type:       CliTypeUnknown,
 	}
 }
 
-func (u V2EvalCli) GetUnknownRaw() json.RawMessage {
+func (u Cli) GetUnknownRaw() json.RawMessage {
 	return u.UnknownRaw
 }
 
-func (u V2EvalCli) IsUnknown() bool {
-	return u.Type == V2EvalCliTypeUnknown
+func (u Cli) IsUnknown() bool {
+	return u.Type == CliTypeUnknown
 }
 
-func (u *V2EvalCli) UnmarshalJSON(data []byte) error {
-	*u = V2EvalCli{}
+func (u *Cli) UnmarshalJSON(data []byte) error {
+	*u = Cli{}
 
 	var candidates []utils.UnionCandidate
 
@@ -68,7 +68,7 @@ func (u *V2EvalCli) UnmarshalJSON(data []byte) error {
 	var v2SavedCliReference V2SavedCliReference = V2SavedCliReference{}
 	if err := utils.UnmarshalJSON(data, &v2SavedCliReference, "", true, nil); err == nil {
 		candidates = append(candidates, utils.UnionCandidate{
-			Type:  V2EvalCliTypeV2SavedCliReference,
+			Type:  CliTypeV2SavedCliReference,
 			Value: &v2SavedCliReference,
 		})
 	}
@@ -76,14 +76,14 @@ func (u *V2EvalCli) UnmarshalJSON(data []byte) error {
 	var v2InlineCliReference V2InlineCliReference = V2InlineCliReference{}
 	if err := utils.UnmarshalJSON(data, &v2InlineCliReference, "", true, nil); err == nil {
 		candidates = append(candidates, utils.UnionCandidate{
-			Type:  V2EvalCliTypeV2InlineCliReference,
+			Type:  CliTypeV2InlineCliReference,
 			Value: &v2InlineCliReference,
 		})
 	}
 
 	if len(candidates) == 0 {
 		u.UnknownRaw = json.RawMessage(data)
-		u.Type = V2EvalCliTypeUnknown
+		u.Type = CliTypeUnknown
 		return nil
 	}
 
@@ -91,27 +91,27 @@ func (u *V2EvalCli) UnmarshalJSON(data []byte) error {
 	best := utils.PickBestUnionCandidate(candidates, data)
 	if best == nil {
 		u.UnknownRaw = json.RawMessage(data)
-		u.Type = V2EvalCliTypeUnknown
+		u.Type = CliTypeUnknown
 		return nil
 	}
 
 	// Set the union type and value based on the best candidate
-	u.Type = best.Type.(V2EvalCliType)
+	u.Type = best.Type.(CliType)
 	switch best.Type {
-	case V2EvalCliTypeV2SavedCliReference:
+	case CliTypeV2SavedCliReference:
 		u.V2SavedCliReference = best.Value.(*V2SavedCliReference)
 		return nil
-	case V2EvalCliTypeV2InlineCliReference:
+	case CliTypeV2InlineCliReference:
 		u.V2InlineCliReference = best.Value.(*V2InlineCliReference)
 		return nil
 	}
 
 	u.UnknownRaw = json.RawMessage(data)
-	u.Type = V2EvalCliTypeUnknown
+	u.Type = CliTypeUnknown
 	return nil
 }
 
-func (u V2EvalCli) MarshalJSON() ([]byte, error) {
+func (u Cli) MarshalJSON() ([]byte, error) {
 	if u.V2SavedCliReference != nil {
 		return utils.MarshalJSON(u.V2SavedCliReference, "", true)
 	}
@@ -123,7 +123,7 @@ func (u V2EvalCli) MarshalJSON() ([]byte, error) {
 	if u.UnknownRaw != nil {
 		return json.RawMessage(u.UnknownRaw), nil
 	}
-	return nil, errors.New("could not marshal union type V2EvalCli: all fields are null")
+	return nil, errors.New("could not marshal union type Cli: all fields are null")
 }
 
 type V2EvalMcpType string
@@ -243,18 +243,20 @@ func (u V2EvalMcp) MarshalJSON() ([]byte, error) {
 }
 
 type V2Eval struct {
-	ID        string                                    `json:"id"`
-	Name      string                                    `json:"name"`
-	Prompts   []string                                  `json:"prompts,omitzero"`
-	Judges    []string                                  `json:"judges,omitzero"`
-	Agent     []string                                  `json:"agent,omitzero"`
-	Persona   optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
-	Clis      []V2EvalCli                               `json:"clis,omitzero"`
-	Mcps      []V2EvalMcp                               `json:"mcps,omitzero"`
-	Runs      *int64                                    `default:"1" json:"runs"`
-	Tags      []string                                  `json:"tags,omitzero"`
-	CreatedAt optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
+	ID              string                                    `json:"id"`
+	Name            string                                    `json:"name"`
+	Prompts         []string                                  `json:"prompts,omitzero"`
+	Judges          []string                                  `json:"judges,omitzero"`
+	Agent           []string                                  `json:"agent,omitzero"`
+	Persona         optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
+	Clis            []Cli                                     `json:"clis,omitzero"`
+	Mcps            []V2EvalMcp                               `json:"mcps,omitzero"`
+	SetupCommands   []string                                  `json:"setup_commands,omitzero"`
+	CleanupCommands []string                                  `json:"cleanup_commands,omitzero"`
+	Runs            *int64                                    `default:"1" json:"runs"`
+	Tags            []string                                  `json:"tags,omitzero"`
+	CreatedAt       optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	UpdatedAt       optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
 }
 
 func (v V2Eval) MarshalJSON() ([]byte, error) {
@@ -310,7 +312,7 @@ func (v *V2Eval) GetPersona() optionalnullable.OptionalNullable[string] {
 	return v.Persona
 }
 
-func (v *V2Eval) GetClis() []V2EvalCli {
+func (v *V2Eval) GetClis() []Cli {
 	if v == nil {
 		return nil
 	}
@@ -322,6 +324,20 @@ func (v *V2Eval) GetMcps() []V2EvalMcp {
 		return nil
 	}
 	return v.Mcps
+}
+
+func (v *V2Eval) GetSetupCommands() []string {
+	if v == nil {
+		return nil
+	}
+	return v.SetupCommands
+}
+
+func (v *V2Eval) GetCleanupCommands() []string {
+	if v == nil {
+		return nil
+	}
+	return v.CleanupCommands
 }
 
 func (v *V2Eval) GetRuns() *int64 {

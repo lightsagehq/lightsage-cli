@@ -19,8 +19,12 @@ func initV2AuthStatusGetCmd(parent *cobra.Command) error {
 		Short:   "Get Auth Status",
 		Long:    "Validates the API key and returns its organization ID, API key ID, scopes, and authentication status.",
 		Example: "  lightsage status v2-auth-status-get",
+		Args:    cobra.NoArgs,
 		RunE:    runV2AuthStatusGetCmd,
 		Aliases: []string{"vasg"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_auth_status_get",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

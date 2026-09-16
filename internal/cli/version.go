@@ -5,6 +5,7 @@ package cli
 
 import (
 	"fmt"
+	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/usage"
 	"github.com/spf13/cobra"
 )
@@ -30,9 +31,17 @@ The version defaults to the SDK version set during generation, but can be
 overridden at build time using Go linker flags:
 
   go build -ldflags "-X main.version=x.y.z -X main.buildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)" ./cmd/lightsage`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())
+			}
+			if output.IsMachineMode(cmd) {
+				info := map[string]any{"name": "lightsage", "version": Version}
+				if BuildTime != "" {
+					info["build_time"] = BuildTime
+				}
+				return output.LocalResult(cmd, info)
 			}
 			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "lightsage %s\n", Version); err != nil {
 				return err

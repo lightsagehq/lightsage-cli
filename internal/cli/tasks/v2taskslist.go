@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -27,8 +26,12 @@ func initV2TasksListCmd(parent *cobra.Command) error {
 		Short:   "List Tasks",
 		Long:    "Returns persisted daily tasks with execution instructions. Includes per-status counts not narrowed by the `status` filter.",
 		Example: "  lightsage tasks v2-tasks-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2TasksListCmd,
 		Aliases: []string{"vtl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_tasks_list",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2TasksListCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2TasksListRequest](v2TasksListCmdMeta); err != nil {
@@ -43,14 +46,9 @@ func runV2TasksListCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2TasksListCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2TasksListCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2TasksListRequest](cmd, v2TasksListCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

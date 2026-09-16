@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -18,7 +17,7 @@ import (
 var v2EvalConfigurationsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "eval-id", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "configuration-id", FieldPath: "ConfigurationID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "repository-id", Shorthand: "r", FieldPath: "Body.RepositoryID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "environment-id", FieldPath: "Body.EnvironmentID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "mcp-server-ids", Shorthand: "m", FieldPath: "Body.McpServerIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcp_server_ids,omitempty"`, Description: "list of values"},
@@ -35,14 +34,25 @@ func initV2EvalConfigurationsUpdateCmd(parent *cobra.Command) error {
 		Short:   "Update Configuration",
 		Long:    "Updates an eval configuration; omitted fields remain unchanged.",
 		Example: "  lightsage evals v2-eval-configurations-update --eval-id <id> --configuration-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalConfigurationsUpdateCmd,
 		Aliases: []string{"vecu"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_eval_configurations_update",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2EvalConfigurationsUpdateCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalConfigurationsUpdateRequest](v2EvalConfigurationsUpdateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-eval-configurations-update: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2EvalConfigurationsUpdateCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-eval-configurations-update: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -52,14 +62,12 @@ func runV2EvalConfigurationsUpdateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2EvalConfigurationsUpdateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2EvalConfigurationsUpdateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_eval_configurations_update")
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalConfigurationsUpdateRequest](cmd, v2EvalConfigurationsUpdateCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

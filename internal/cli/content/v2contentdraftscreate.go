@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
@@ -30,14 +29,25 @@ func initV2ContentDraftsCreateCmd(parent *cobra.Command) error {
 		Short:   "Create Content Draft",
 		Long:    "Generates and saves a draft article using AI. Returns the new content record with its ID, title, markdown body, slug, and status. Consumes credits.",
 		Example: "  lightsage content v2-content-drafts-create --title <value>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2ContentDraftsCreateCmd,
 		Aliases: []string{"vcdc"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_content_drafts_create",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2ContentDraftsCreateCmdMeta)
 	if err := flagutil.ValidateMeta[components.GenerateContentDraftRequest](v2ContentDraftsCreateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-content-drafts-create: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2ContentDraftsCreateCmdMeta, "", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-content-drafts-create: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -47,14 +57,12 @@ func runV2ContentDraftsCreateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2ContentDraftsCreateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2ContentDraftsCreateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_content_drafts_create")
 	}
 	request, err := flagutil.BuildRequest[components.GenerateContentDraftRequest](cmd, v2ContentDraftsCreateCmdMeta, "", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

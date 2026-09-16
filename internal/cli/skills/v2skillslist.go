@@ -19,8 +19,12 @@ func initV2SkillsListCmd(parent *cobra.Command) error {
 		Short:   "List Skills",
 		Long:    "Returns reusable skills available to workflows and eval configurations.",
 		Example: "  lightsage skills v2-skills-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2SkillsListCmd,
 		Aliases: []string{"vsl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_skills_list",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

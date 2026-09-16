@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -16,9 +15,9 @@ import (
 )
 
 var monitorCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "run-id", Shorthand: "r", FieldPath: "RunID", Kind: flagutil.FlagKindString, Optional: true, Description: "Parent run ID returned by `POST /v2/eval-runs`. Omit to capture all currently active eval runs."},
+	{FlagName: "run-id", Shorthand: "r", FieldPath: "RunID", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Parent run ID returned by `POST /v2/eval-runs`. Omit to capture all currently active eval runs."},
 	{FlagName: "detail", FieldPath: "Detail", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "summary", EnumValues: []string{"summary", "verbose"}, Description: "Reduced activity or the full sanitized durable trace. (options: summary, verbose)"},
-	{FlagName: "after-id", Shorthand: "a", FieldPath: "AfterID", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, Description: "Durable child-event cursor used when reconnecting."},
+	{FlagName: "after-id", Shorthand: "a", FieldPath: "AfterID", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "Durable child-event cursor used when reconnecting."},
 }
 
 // initMonitorCmd initializes the monitor command.
@@ -28,7 +27,11 @@ func initMonitorCmd(parent *cobra.Command) error {
 		Short:   "Monitor Runs",
 		Long:    "Streams an immediate snapshot followed by live status and sanitized activity. Provide `run_id` to monitor one eval run, or omit it to capture all active runs when the connection opens.",
 		Example: "  lightsage evals monitor",
+		Args:    cobra.NoArgs,
 		RunE:    runMonitorCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_eval_runs_monitor",
+		},
 	}
 	flagutil.RegisterFlags(cmd, monitorCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalRunsMonitorRequest](monitorCmdMeta); err != nil {
@@ -43,14 +46,9 @@ func runMonitorCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, monitorCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, monitorCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2EvalRunsMonitorRequest](cmd, monitorCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

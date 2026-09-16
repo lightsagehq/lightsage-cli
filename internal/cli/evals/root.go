@@ -10,9 +10,11 @@ import (
 
 func InitEvalsRoot(parent *cobra.Command) error {
 	var EvalsCmd = &cobra.Command{
-		Use:   "evals",
-		Short: "Define eval tasks, judges, subjects, and saved configurations",
-		Long:  "Define eval tasks, judges, subjects, and saved configurations.",
+		Use:         "evals",
+		Short:       "Define eval tasks, judges, subjects, and saved configurations",
+		Long:        "Define eval tasks, judges, subjects, and saved configurations.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())
@@ -65,15 +67,19 @@ func InitEvalsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initCancelCmd(EvalsCmd); err != nil {
+		return err
+	}
+
 	if err := initMonitorCmd(EvalsCmd); err != nil {
 		return err
 	}
 
-	if err := initAnalysisCmd(EvalsCmd); err != nil {
+	if err := initTraceCmd(EvalsCmd); err != nil {
 		return err
 	}
 
-	if err := initTraceCmd(EvalsCmd); err != nil {
+	if err := initGetCmd(EvalsCmd); err != nil {
 		return err
 	}
 

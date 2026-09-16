@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -16,8 +15,8 @@ import (
 )
 
 var v2EvalRunsListCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 25, Description: "integer value"},
-	{FlagName: "offset", FieldPath: "Offset", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, Description: "integer value"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 25, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 100, Description: "integer value"},
+	{FlagName: "offset", FieldPath: "Offset", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "integer value"},
 }
 
 // initV2EvalRunsListCmd initializes the v2-eval-runs-list command.
@@ -27,8 +26,12 @@ func initV2EvalRunsListCmd(parent *cobra.Command) error {
 		Short:   "List Runs",
 		Long:    "Returns jobs created through `POST /v2/eval-runs`, ordered newest first, with lifecycle state and progress.",
 		Example: "  lightsage eval-runs v2-eval-runs-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalRunsListCmd,
 		Aliases: []string{"verl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_eval_runs_list",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2EvalRunsListCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalRunsListRequest](v2EvalRunsListCmdMeta); err != nil {
@@ -43,14 +46,9 @@ func runV2EvalRunsListCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2EvalRunsListCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2EvalRunsListCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2EvalRunsListRequest](cmd, v2EvalRunsListCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

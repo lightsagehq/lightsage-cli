@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2ContentFinalizeCmd(parent *cobra.Command) error {
 		Short:   "Finalize Content",
 		Long:    "Rewrites an existing draft into final, publish-ready content and updates its status. Consumes credits.",
 		Example: "  lightsage content v2-content-finalize --content-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2ContentFinalizeCmd,
 		Aliases: []string{"vcf"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_content_finalize",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2ContentFinalizeCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2ContentFinalizeRequest](v2ContentFinalizeCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2ContentFinalizeCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2ContentFinalizeCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2ContentFinalizeCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2ContentFinalizeRequest](cmd, v2ContentFinalizeCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

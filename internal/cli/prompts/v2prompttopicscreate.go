@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
@@ -17,7 +16,7 @@ import (
 )
 
 var v2PromptTopicsCreateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "[required]"},
 }
 
 // initV2PromptTopicsCreateCmd initializes the v2-prompt-topics-create command.
@@ -27,14 +26,25 @@ func initV2PromptTopicsCreateCmd(parent *cobra.Command) error {
 		Short:   "Create Topic",
 		Long:    "Creates a prompt topic and returns the saved topic.",
 		Example: "  lightsage prompts v2-prompt-topics-create --name <value>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptTopicsCreateCmd,
 		Aliases: []string{"vptc"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompt_topics_create",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2PromptTopicsCreateCmdMeta)
 	if err := flagutil.ValidateMeta[components.CreatePromptTopicRequest](v2PromptTopicsCreateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-prompt-topics-create: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2PromptTopicsCreateCmdMeta, "", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-prompt-topics-create: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -44,14 +54,12 @@ func runV2PromptTopicsCreateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2PromptTopicsCreateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2PromptTopicsCreateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_prompt_topics_create")
 	}
 	request, err := flagutil.BuildRequest[components.CreatePromptTopicRequest](cmd, v2PromptTopicsCreateCmdMeta, "", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

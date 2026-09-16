@@ -19,8 +19,12 @@ func initV2StatusGetCmd(parent *cobra.Command) error {
 		Short:   "Get Status",
 		Long:    "Checks API liveness without authentication. Use `GET /v2/auth/status` to validate an API key.",
 		Example: "  lightsage status v2-status-get",
+		Args:    cobra.NoArgs,
 		RunE:    runV2StatusGetCmd,
 		Aliases: []string{"vsg"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_status_get",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

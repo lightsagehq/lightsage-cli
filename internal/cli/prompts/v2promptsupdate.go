@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -17,7 +16,7 @@ import (
 
 var v2PromptsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "prompt-id", FieldPath: "PromptID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
-	{FlagName: "text", FieldPath: "Body.Text", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
+	{FlagName: "text", FieldPath: "Body.Text", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "topic-id", FieldPath: "Body.TopicID", Kind: flagutil.FlagKindString, Optional: true, Description: "Prompt topic ID from `GET /v2/prompts/topics`."},
 	{FlagName: "platform-ids", FieldPath: "Body.PlatformIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"platform_ids,omitempty"`, Description: "Replacement list of answer-platform IDs."},
 	{FlagName: "status", Shorthand: "s", FieldPath: "Body.Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"active", "inactive"}, Description: "options: active, inactive"},
@@ -30,14 +29,25 @@ func initV2PromptsUpdateCmd(parent *cobra.Command) error {
 		Short:   "Update Prompt",
 		Long:    "Updates a prompt's text, topic, platforms, or lifecycle status. Omitted fields remain unchanged.",
 		Example: "  lightsage prompts v2-prompts-update --prompt-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptsUpdateCmd,
 		Aliases: []string{"vpu"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompts_update",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2PromptsUpdateCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2PromptsUpdateRequest](v2PromptsUpdateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-prompts-update: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2PromptsUpdateCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-prompts-update: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -47,14 +57,12 @@ func runV2PromptsUpdateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2PromptsUpdateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2PromptsUpdateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_prompts_update")
 	}
 	req, err := flagutil.BuildRequest[operations.V2PromptsUpdateRequest](cmd, v2PromptsUpdateCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

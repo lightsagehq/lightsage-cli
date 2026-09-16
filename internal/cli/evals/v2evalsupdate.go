@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -17,14 +16,16 @@ import (
 
 var v2EvalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "eval-id", Shorthand: "e", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "prompts", FieldPath: "Body.Prompts", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"prompts,omitempty"`, Description: "list of values"},
 	{FlagName: "judges", Shorthand: "j", FieldPath: "Body.Judges", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"judges,omitempty"`, Description: "Replacement success criteria for the eval."},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Body.Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "list of values"},
 	{FlagName: "persona", FieldPath: "Body.Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Replacement eval persona. Pass null to clear it; omit it to leave the saved value unchanged."},
-	{FlagName: "clis", Shorthand: "c", FieldPath: "Body.Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "list of values"},
+	{FlagName: "clis", FieldPath: "Body.Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Pass an empty array to clear all CLIs."},
 	{FlagName: "mcps", Shorthand: "m", FieldPath: "Body.Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "list of values"},
-	{FlagName: "runs", Shorthand: "r", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, Description: "integer value"},
+	{FlagName: "setup-commands", Shorthand: "s", FieldPath: "Body.SetupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"setup_commands,omitempty"`, Description: "Replacement setup commands. Pass an empty array to clear all saved setup commands."},
+	{FlagName: "cleanup-commands", FieldPath: "Body.CleanupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cleanup_commands,omitempty"`, Description: "Replacement cleanup commands. Pass an empty array to clear all saved cleanup commands."},
+	{FlagName: "runs", Shorthand: "r", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "Replacement labels for the eval. Pass an empty array to clear all tags."},
 }
 
@@ -33,16 +34,27 @@ func initV2EvalsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-evals-update",
 		Short:   "Update Eval",
-		Long:    "Updates a reusable eval simulation definition. Omitted fields remain unchanged. Empty `agent`, `clis`, `mcps`, or `tags` arrays clear those collections, and `persona: null` clears the saved persona.",
+		Long:    "Updates a reusable eval simulation definition. Omitted fields remain unchanged. Empty `agent`, `clis`, `mcps`, `setup_commands`, `cleanup_commands`, or `tags` arrays clear those collections, and `persona: null` clears the saved persona.",
 		Example: "  lightsage evals v2-evals-update --eval-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsUpdateCmd,
 		Aliases: []string{"veu"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_evals_update",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2EvalsUpdateCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalsUpdateRequest](v2EvalsUpdateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-evals-update: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2EvalsUpdateCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-evals-update: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -52,14 +64,12 @@ func runV2EvalsUpdateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2EvalsUpdateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2EvalsUpdateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_evals_update")
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalsUpdateRequest](cmd, v2EvalsUpdateCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

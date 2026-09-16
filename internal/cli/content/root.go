@@ -10,9 +10,11 @@ import (
 
 func InitContentRoot(parent *cobra.Command) error {
 	var ContentCmd = &cobra.Command{
-		Use:   "content",
-		Short: "Generate, finalize, and retrieve article content",
-		Long:  "Generate, finalize, and retrieve article content.",
+		Use:         "content",
+		Short:       "Generate, finalize, and retrieve article content",
+		Long:        "Generate, finalize, and retrieve article content.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

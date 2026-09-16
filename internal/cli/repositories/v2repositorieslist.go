@@ -19,8 +19,12 @@ func initV2RepositoriesListCmd(parent *cobra.Command) error {
 		Short:   "List Repositories",
 		Long:    "Returns built-in templates and enabled saved Git repositories. Pass an item's `id` directly as `repository` in a direct eval run. Public GitHub URLs are also accepted by eval runs but are not included in this list.",
 		Example: "  lightsage repositories v2-repositories-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2RepositoriesListCmd,
 		Aliases: []string{"vrl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_repositories_list",
+		},
 	}
 	parent.AddCommand(cmd)
 	return nil

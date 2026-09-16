@@ -10,9 +10,11 @@ import (
 
 func InitEnvironmentsRoot(parent *cobra.Command) error {
 	var EnvironmentsCmd = &cobra.Command{
-		Use:   "environments",
-		Short: "List reusable runtime environments without exposing secret values",
-		Long:  "List reusable runtime environments without exposing secret values.",
+		Use:         "environments",
+		Short:       "List reusable runtime environments without exposing secret values",
+		Long:        "List reusable runtime environments without exposing secret values.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

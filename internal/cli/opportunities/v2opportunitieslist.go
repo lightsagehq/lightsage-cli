@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -21,7 +20,7 @@ var v2OpportunitiesListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive end date; defaults to today."},
 	{FlagName: "category", Shorthand: "c", FieldPath: "Category", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"quick_wins", "growth", "refresh", "citations"}, Description: "options: quick_wins, growth, refresh, citations"},
 	{FlagName: "opportunity-type", FieldPath: "OpportunityType", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"almost_winning", "negative_sentiment", "lost_wins", "competitor_gaps", "untapped_topics", "platform_blind_spots", "content_gaps", "declining_visibility", "volatile_visibility", "citation_gaps", "high_citation_sources", "listicle_targets"}, Description: "options: almost_winning, negative_sentiment, lost_wins, competitor_gaps, untapped_topics, platform_blind_spots, content_gaps, declining_visibility, volatile_visibility, citation_gaps, high_citation_sources, listicle_targets"},
-	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 50, Description: "integer value"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 50, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 200, Description: "integer value"},
 }
 
 // initV2OpportunitiesListCmd initializes the v2-opportunities-list command.
@@ -31,8 +30,12 @@ func initV2OpportunitiesListCmd(parent *cobra.Command) error {
 		Short:   "List Opportunities",
 		Long:    "Returns ranked opportunities computed from stored prompt visibility results. Each includes an `execution_prompt` with context for an AI agent. Default window is 30 days.",
 		Example: "  lightsage opportunities v2-opportunities-list",
+		Args:    cobra.NoArgs,
 		RunE:    runV2OpportunitiesListCmd,
 		Aliases: []string{"vol"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_opportunities_list",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2OpportunitiesListCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2OpportunitiesListRequest](v2OpportunitiesListCmdMeta); err != nil {
@@ -47,14 +50,9 @@ func runV2OpportunitiesListCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2OpportunitiesListCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2OpportunitiesListCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2OpportunitiesListRequest](cmd, v2OpportunitiesListCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

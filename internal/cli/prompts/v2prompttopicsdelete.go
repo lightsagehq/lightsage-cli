@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -27,8 +26,12 @@ func initV2PromptTopicsDeleteCmd(parent *cobra.Command) error {
 		Short:   "Delete Topic",
 		Long:    "Archives a prompt topic. Set `archive_prompts` to archive remaining prompts; otherwise the request fails with `400` if prompts remain.",
 		Example: "  lightsage prompts v2-prompt-topics-delete --topic-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptTopicsDeleteCmd,
 		Aliases: []string{"vptd"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_prompt_topics_delete",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2PromptTopicsDeleteCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2PromptTopicsDeleteRequest](v2PromptTopicsDeleteCmdMeta); err != nil {
@@ -43,14 +46,9 @@ func runV2PromptTopicsDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2PromptTopicsDeleteCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2PromptTopicsDeleteCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2PromptTopicsDeleteRequest](cmd, v2PromptTopicsDeleteCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

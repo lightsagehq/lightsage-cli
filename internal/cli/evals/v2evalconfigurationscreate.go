@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -17,7 +16,7 @@ import (
 
 var v2EvalConfigurationsCreateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "eval-id", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "[required]"},
 	{FlagName: "repository-id", Shorthand: "r", FieldPath: "Body.RepositoryID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "environment-id", FieldPath: "Body.EnvironmentID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "mcp-server-ids", Shorthand: "m", FieldPath: "Body.McpServerIds", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},
@@ -34,14 +33,25 @@ func initV2EvalConfigurationsCreateCmd(parent *cobra.Command) error {
 		Short:   "Create Configuration",
 		Long:    "Creates a saved runtime configuration that pairs an eval with a repository, environment, and selected tools.",
 		Example: "  lightsage evals v2-eval-configurations-create --eval-id <id> --name <value>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalConfigurationsCreateCmd,
 		Aliases: []string{"vecc"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_eval_configurations_create",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2EvalConfigurationsCreateCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalConfigurationsCreateRequest](v2EvalConfigurationsCreateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-eval-configurations-create: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, v2EvalConfigurationsCreateCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for v2-eval-configurations-create: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -51,14 +61,12 @@ func runV2EvalConfigurationsCreateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2EvalConfigurationsCreateCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2EvalConfigurationsCreateCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_eval_configurations_create")
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalConfigurationsCreateRequest](cmd, v2EvalConfigurationsCreateCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

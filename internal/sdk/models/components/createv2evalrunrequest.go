@@ -10,102 +10,6 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-type CreateV2EvalRunRequestCliType string
-
-const (
-	CreateV2EvalRunRequestCliTypeV2SavedCliReference  CreateV2EvalRunRequestCliType = "V2SavedCliReference"
-	CreateV2EvalRunRequestCliTypeV2InlineCliReference CreateV2EvalRunRequestCliType = "V2InlineCliReference"
-)
-
-type CreateV2EvalRunRequestCli struct {
-	V2SavedCliReference  *V2SavedCliReference  `queryParam:"inline" union:"member"`
-	V2InlineCliReference *V2InlineCliReference `queryParam:"inline" union:"member"`
-
-	Type CreateV2EvalRunRequestCliType
-}
-
-func CreateCreateV2EvalRunRequestCliV2SavedCliReference(v2SavedCliReference V2SavedCliReference) CreateV2EvalRunRequestCli {
-	typ := CreateV2EvalRunRequestCliTypeV2SavedCliReference
-
-	return CreateV2EvalRunRequestCli{
-		V2SavedCliReference: &v2SavedCliReference,
-		Type:                typ,
-	}
-}
-
-func CreateCreateV2EvalRunRequestCliV2InlineCliReference(v2InlineCliReference V2InlineCliReference) CreateV2EvalRunRequestCli {
-	typ := CreateV2EvalRunRequestCliTypeV2InlineCliReference
-
-	return CreateV2EvalRunRequestCli{
-		V2InlineCliReference: &v2InlineCliReference,
-		Type:                 typ,
-	}
-}
-
-func (u *CreateV2EvalRunRequestCli) UnmarshalJSON(data []byte) (err error) {
-	previous := *u
-	*u = CreateV2EvalRunRequestCli{}
-	defer func() {
-		if err != nil {
-			*u = previous
-		}
-	}()
-
-	var candidates []utils.UnionCandidate
-
-	// Collect all valid candidates
-	var v2SavedCliReference V2SavedCliReference = V2SavedCliReference{}
-	if err := utils.UnmarshalJSON(data, &v2SavedCliReference, "", true, nil); err == nil {
-		candidates = append(candidates, utils.UnionCandidate{
-			Type:  CreateV2EvalRunRequestCliTypeV2SavedCliReference,
-			Value: &v2SavedCliReference,
-		})
-	}
-
-	var v2InlineCliReference V2InlineCliReference = V2InlineCliReference{}
-	if err := utils.UnmarshalJSON(data, &v2InlineCliReference, "", true, nil); err == nil {
-		candidates = append(candidates, utils.UnionCandidate{
-			Type:  CreateV2EvalRunRequestCliTypeV2InlineCliReference,
-			Value: &v2InlineCliReference,
-		})
-	}
-
-	if len(candidates) == 0 {
-		return fmt.Errorf("could not unmarshal `%s` into any supported union types for CreateV2EvalRunRequestCli", string(data))
-	}
-
-	// Pick the best candidate using multi-stage filtering
-	best := utils.PickBestUnionCandidate(candidates, data)
-	if best == nil {
-		return fmt.Errorf("could not unmarshal `%s` into any supported union types for CreateV2EvalRunRequestCli", string(data))
-	}
-
-	// Set the union type and value based on the best candidate
-	u.Type = best.Type.(CreateV2EvalRunRequestCliType)
-	switch best.Type {
-	case CreateV2EvalRunRequestCliTypeV2SavedCliReference:
-		u.V2SavedCliReference = best.Value.(*V2SavedCliReference)
-		return nil
-	case CreateV2EvalRunRequestCliTypeV2InlineCliReference:
-		u.V2InlineCliReference = best.Value.(*V2InlineCliReference)
-		return nil
-	}
-
-	return fmt.Errorf("could not unmarshal `%s` into any supported union types for CreateV2EvalRunRequestCli", string(data))
-}
-
-func (u CreateV2EvalRunRequestCli) MarshalJSON() ([]byte, error) {
-	if u.V2SavedCliReference != nil {
-		return utils.MarshalJSON(u.V2SavedCliReference, "", true)
-	}
-
-	if u.V2InlineCliReference != nil {
-		return utils.MarshalJSON(u.V2InlineCliReference, "", true)
-	}
-
-	return nil, errors.New("could not marshal union type CreateV2EvalRunRequestCli: all fields are null")
-}
-
 type CreateV2EvalRunRequestMcpType string
 
 const (
@@ -218,10 +122,14 @@ type CreateV2EvalRunRequest struct {
 	Agent optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 	// Optional perspective for every attempt in this launch. It does not modify prompts or add a fan-out dimension.
 	Persona *string `json:"persona,omitzero"`
-	// Saved CLI references or inline installation commands. In saved mode, an explicit empty array disables saved CLIs for this launch.
-	Clis optionalnullable.OptionalNullable[[]CreateV2EvalRunRequestCli] `json:"clis,omitzero"`
+	// Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. In saved mode, an explicit empty array disables saved CLIs for this launch. CLI clients expose repeatable `--cli`.
+	Clis optionalnullable.OptionalNullable[[]string] `json:"clis,omitzero"`
 	// Saved MCP references or inline portable definitions. In saved mode, an explicit empty array disables saved MCPs for this launch.
 	Mcps optionalnullable.OptionalNullable[[]CreateV2EvalRunRequestMcp] `json:"mcps,omitzero"`
+	// Shell commands run sequentially in the prepared repository before the agent starts. In saved mode, an explicit empty array disables saved setup commands for this launch. CLI clients expose repeatable `--setup-command`.
+	SetupCommands optionalnullable.OptionalNullable[[]string] `json:"setup_commands,omitzero"`
+	// Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. In saved mode, an explicit empty array disables saved cleanup commands for this launch. CLI clients expose repeatable `--cleanup-command`.
+	CleanupCommands optionalnullable.OptionalNullable[[]string] `json:"cleanup_commands,omitzero"`
 	// Independent attempts for every prompt-agent pair. Defaults to the saved eval value or 1 for a direct run.
 	Runs *int64 `json:"runs,omitzero"`
 	// Direct create-and-run form only. Optional labels saved on the created eval. CLI clients may expose this string array as a repeatable `--tag` flag.
@@ -296,7 +204,7 @@ func (c *CreateV2EvalRunRequest) GetPersona() *string {
 	return c.Persona
 }
 
-func (c *CreateV2EvalRunRequest) GetClis() optionalnullable.OptionalNullable[[]CreateV2EvalRunRequestCli] {
+func (c *CreateV2EvalRunRequest) GetClis() optionalnullable.OptionalNullable[[]string] {
 	if c == nil {
 		return nil
 	}
@@ -308,6 +216,20 @@ func (c *CreateV2EvalRunRequest) GetMcps() optionalnullable.OptionalNullable[[]C
 		return nil
 	}
 	return c.Mcps
+}
+
+func (c *CreateV2EvalRunRequest) GetSetupCommands() optionalnullable.OptionalNullable[[]string] {
+	if c == nil {
+		return nil
+	}
+	return c.SetupCommands
+}
+
+func (c *CreateV2EvalRunRequest) GetCleanupCommands() optionalnullable.OptionalNullable[[]string] {
+	if c == nil {
+		return nil
+	}
+	return c.CleanupCommands
 }
 
 func (c *CreateV2EvalRunRequest) GetRuns() *int64 {

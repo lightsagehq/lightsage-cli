@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -27,8 +26,12 @@ func initV2EvalConfigurationsDeleteCmd(parent *cobra.Command) error {
 		Short:   "Delete Configuration",
 		Long:    "Permanently deletes an eval configuration and returns its last saved state.",
 		Example: "  lightsage evals v2-eval-configurations-delete --eval-id <id> --configuration-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalConfigurationsDeleteCmd,
 		Aliases: []string{"vecd"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_eval_configurations_delete",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2EvalConfigurationsDeleteCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalConfigurationsDeleteRequest](v2EvalConfigurationsDeleteCmdMeta); err != nil {
@@ -43,14 +46,9 @@ func runV2EvalConfigurationsDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2EvalConfigurationsDeleteCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2EvalConfigurationsDeleteCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2EvalConfigurationsDeleteRequest](cmd, v2EvalConfigurationsDeleteCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

@@ -10,9 +10,11 @@ import (
 
 func InitStatusRoot(parent *cobra.Command) error {
 	var StatusCmd = &cobra.Command{
-		Use:   "status",
-		Short: "Check API availability and validate the calling API key",
-		Long:  "Check API availability and validate the calling API key.",
+		Use:         "status",
+		Short:       "Check API availability and validate the calling API key",
+		Long:        "Check API availability and validate the calling API key.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

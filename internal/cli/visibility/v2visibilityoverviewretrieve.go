@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -27,8 +26,12 @@ func initV2VisibilityOverviewRetrieveCmd(parent *cobra.Command) error {
 		Short:   "Retrieve Visibility Overview",
 		Long:    "Returns aggregate snapshot, daily trends, per-platform breakdowns, and competitor comparison. Calculated from active prompts only.",
 		Example: "  lightsage visibility v2-visibility-overview-retrieve",
+		Args:    cobra.NoArgs,
 		RunE:    runV2VisibilityOverviewRetrieveCmd,
 		Aliases: []string{"vvor"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_visibility_overview_retrieve",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2VisibilityOverviewRetrieveCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2VisibilityOverviewRetrieveRequest](v2VisibilityOverviewRetrieveCmdMeta); err != nil {
@@ -43,14 +46,9 @@ func runV2VisibilityOverviewRetrieveCmd(cmd *cobra.Command, args []string) error
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2VisibilityOverviewRetrieveCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2VisibilityOverviewRetrieveCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2VisibilityOverviewRetrieveRequest](cmd, v2VisibilityOverviewRetrieveCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

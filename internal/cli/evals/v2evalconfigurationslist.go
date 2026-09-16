@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,8 +25,12 @@ func initV2EvalConfigurationsListCmd(parent *cobra.Command) error {
 		Short:   "List Configurations",
 		Long:    "Returns the saved runtime configurations for an eval, including repository, environment, and tool selections.",
 		Example: "  lightsage evals v2-eval-configurations-list --eval-id <id>",
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalConfigurationsListCmd,
 		Aliases: []string{"vecl"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_eval_configurations_list",
+		},
 	}
 	flagutil.RegisterFlags(cmd, v2EvalConfigurationsListCmdMeta)
 	if err := flagutil.ValidateMeta[operations.V2EvalConfigurationsListRequest](v2EvalConfigurationsListCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runV2EvalConfigurationsListCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, v2EvalConfigurationsListCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, v2EvalConfigurationsListCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.V2EvalConfigurationsListRequest](cmd, v2EvalConfigurationsListCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {

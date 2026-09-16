@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
@@ -17,18 +16,20 @@ import (
 )
 
 var runCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "eval-id", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Optional: true, Description: "Saved-run form only. Existing eval definition to run. Omit this field to use the direct create-and-run form."},
-	{FlagName: "configuration-id", FieldPath: "ConfigurationID", Kind: flagutil.FlagKindString, Optional: true, Description: "Saved-run form only. Optional saved repository, environment, skills, and legacy tool configuration."},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Optional: true, Description: "Direct create-and-run form only. Display name for the durable eval. Defaults to the first prompt."},
+	{FlagName: "eval-id", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Saved-run form only. Existing eval definition to run. Omit this field to use the direct create-and-run form."},
+	{FlagName: "configuration-id", FieldPath: "ConfigurationID", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Saved-run form only. Optional saved repository, environment, skills, and legacy tool configuration."},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Direct create-and-run form only. Display name for the durable eval. Defaults to the first prompt."},
 	{FlagName: "prompts", FieldPath: "Prompts", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"prompts,omitempty"`, Description: "Task prompts. Required in direct mode; in saved mode, replaces saved prompts for this launch. CLI clients expose repeatable `--prompt`."},
 	{FlagName: "judges", Shorthand: "j", FieldPath: "Judges", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"judges,omitempty"`, Description: "Success criteria. Required in direct mode; in saved mode, replaces saved judges for this launch. CLI clients expose repeatable `--judge`."},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "Runnable agents from `GET /v2/agents`. Required unless the saved eval already has agents. CLI clients expose repeatable `--agent`."},
 	{FlagName: "persona", FieldPath: "Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional perspective for every attempt in this launch. It does not modify prompts or add a fan-out dimension."},
-	{FlagName: "clis", FieldPath: "Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Saved CLI references or inline installation commands. In saved mode, an explicit empty array disables saved CLIs for this launch."},
+	{FlagName: "clis", FieldPath: "Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. In saved mode, an explicit empty array disables saved CLIs for this launch. CLI clients expose repeatable `--cli`."},
 	{FlagName: "mcps", Shorthand: "m", FieldPath: "Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "Saved MCP references or inline portable definitions. In saved mode, an explicit empty array disables saved MCPs for this launch."},
-	{FlagName: "runs", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Independent attempts for every prompt-agent pair. Defaults to the saved eval value or 1 for a direct run."},
+	{FlagName: "setup-commands", FieldPath: "SetupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"setup_commands,omitempty"`, Description: "Shell commands run sequentially in the prepared repository before the agent starts. In saved mode, an explicit empty array disables saved setup commands for this launch. CLI clients expose repeatable `--setup-command`."},
+	{FlagName: "cleanup-commands", FieldPath: "CleanupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cleanup_commands,omitempty"`, Description: "Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. In saved mode, an explicit empty array disables saved cleanup commands for this launch. CLI clients expose repeatable `--cleanup-command`."},
+	{FlagName: "runs", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "Independent attempts for every prompt-agent pair. Defaults to the saved eval value or 1 for a direct run."},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Tags", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Direct create-and-run form only. Optional labels saved on the created eval. CLI clients may expose this string array as a repeatable `--tag` flag."},
-	{FlagName: "repository", FieldPath: "Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Direct create-and-run form only. A saved repository ID, built-in alias such as `nextjs-starter`, or a public GitHub HTTPS URL."},
+	{FlagName: "repository", FieldPath: "Repository", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Direct create-and-run form only. A saved repository ID, built-in alias such as `nextjs-starter`, or a public GitHub HTTPS URL."},
 	{FlagName: "env", FieldPath: "Env", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"env,omitempty"`, Description: "Write-only environment variables for this launch. Values are stored only in the queued job's private configuration."},
 	{FlagName: "skills", FieldPath: "Skills", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Additional public skill packages to install before the agent starts in either request form, using GitHub `owner/repository` references such as `resend/resend-skills`. CLI clients may expose this string array as a repeatable `--skill` flag."},
 	{FlagName: "skill-ids", FieldPath: "SkillIds", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Direct create-and-run form only. Reusable skill IDs from `GET /v2/skills` to install before the agent starts."},
@@ -39,15 +40,26 @@ func initRunCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "run",
 		Short:   "Start an eval run",
-		Long:    "Queues a durable eval job and returns immediately with a polling ID. Poll `GET /v2/eval-runs/{run_id}` until its status reaches a terminal value.\n\nSend one of these flat request forms:\n\n- **Saved eval:** provide `eval_id`; optionally replace its prompts, persona, agents, CLIs, MCPs, or runs for this launch. A saved configuration can still provide repository, environment, skills, and legacy tool selections.\n- **Direct create-and-run:** provide `prompts`, `judges`, and `agent`. You may also provide a persona, tags, repository, write-only environment variables, saved or inline CLIs and MCP servers, and skills.\n\nThe run fans out across prompts × agents × runs. Persona is shared metadata and does not multiply attempts. No separate `mode` field is required.",
+		Long:    "Queues a durable eval job and returns immediately with a polling ID. Poll `GET /v2/eval-runs/{run_id}` until its status reaches a terminal value; once finished it also returns the results and analysis. Follow a run live with the monitor operation.\n\nSend one of these flat request forms:\n\n- **Saved eval:** provide `eval_id`; optionally replace its prompts, persona, agents, CLIs, MCPs, setup commands, cleanup commands, or runs for this launch. A saved configuration can still provide repository, environment, skills, and legacy tool selections.\n- **Direct create-and-run:** provide `prompts`, `judges`, and `agent`. You may also provide a persona, tags, repository, write-only environment variables, saved or inline CLIs and MCP servers, skills, setup commands, and cleanup commands.\n\nThe run fans out across prompts × agents × runs. Persona is shared metadata and does not multiply attempts. No separate `mode` field is required.",
 		Example: "  lightsage evals run",
+		Args:    cobra.NoArgs,
 		RunE:    runRunCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "v2_eval_runs_create",
+		},
 	}
 	flagutil.RegisterFlags(cmd, runCmdMeta)
 	if err := flagutil.ValidateMeta[components.CreateV2EvalRunRequest](runCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for run: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, runCmdMeta, "", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for run: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -57,14 +69,12 @@ func runRunCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, runCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, runCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_eval_runs_create")
 	}
 	request, err := flagutil.BuildRequest[components.CreateV2EvalRunRequest](cmd, runCmdMeta, "", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
