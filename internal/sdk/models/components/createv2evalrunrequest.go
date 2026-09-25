@@ -142,6 +142,8 @@ type CreateV2EvalRunRequest struct {
 	Skills []string `json:"skills,omitzero"`
 	// Direct create-and-run form only. Reusable skill IDs from `GET /v2/skills` to install before the agent starts.
 	SkillIds []string `json:"skill_ids,omitzero"`
+	// Web-retrieval policy for this launch. Overrides the selected configuration or saved eval when provided; direct runs default to `default`.
+	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
 }
 
 func (c CreateV2EvalRunRequest) MarshalJSON() ([]byte, error) {
@@ -272,6 +274,13 @@ func (c *CreateV2EvalRunRequest) GetSkillIds() []string {
 		return nil
 	}
 	return c.SkillIds
+}
+
+func (c *CreateV2EvalRunRequest) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {
+	if c == nil {
+		return nil
+	}
+	return c.SearchGrounding
 }
 
 // #region class-body-createv2evalrunrequest

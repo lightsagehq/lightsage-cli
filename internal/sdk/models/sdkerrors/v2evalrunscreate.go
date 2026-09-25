@@ -6,6 +6,7 @@ package sdkerrors
 import (
 	"encoding/json"
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
+	"github.com/lightsagehq/cli/internal/sdk/models/operations"
 )
 
 // ForbiddenError - The requested coding agent is unavailable on the organization's current plan.
@@ -17,6 +18,32 @@ type ForbiddenError struct {
 var _ error = &ForbiddenError{}
 
 func (e *ForbiddenError) Error() string {
+	data, _ := json.Marshal(e)
+	return string(data)
+}
+
+// PaymentRequiredError - The organization does not currently have enough credits for the requested run.
+type PaymentRequiredError struct {
+	Detail   operations.V2EvalRunsCreateDetail `json:"detail"`
+	HTTPMeta components.HTTPMetadata           `json:"-"`
+}
+
+var _ error = &PaymentRequiredError{}
+
+func (e *PaymentRequiredError) Error() string {
+	data, _ := json.Marshal(e)
+	return string(data)
+}
+
+// BadRequestError - The saved/direct mode fields, referenced resource, or environment credentials are invalid.
+type BadRequestError struct {
+	Detail   string                  `json:"detail"`
+	HTTPMeta components.HTTPMetadata `json:"-"`
+}
+
+var _ error = &BadRequestError{}
+
+func (e *BadRequestError) Error() string {
 	data, _ := json.Marshal(e)
 	return string(data)
 }

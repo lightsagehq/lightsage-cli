@@ -17,6 +17,8 @@ type CreateV2EvalConfigurationRequest struct {
 	// Public skill packages saved with this configuration, using GitHub `owner/repository` references such as `resend/resend-skills`.
 	Skills      []string `json:"skills,omitzero"`
 	IncludeDocs *bool    `default:"false" json:"include_docs"`
+	// Requested web-retrieval behavior for an eval run.
+	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
 }
 
 func (c CreateV2EvalConfigurationRequest) MarshalJSON() ([]byte, error) {
@@ -84,6 +86,13 @@ func (c *CreateV2EvalConfigurationRequest) GetIncludeDocs() *bool {
 		return nil
 	}
 	return c.IncludeDocs
+}
+
+func (c *CreateV2EvalConfigurationRequest) GetSearchGrounding() *SearchGroundingMode {
+	if c == nil {
+		return nil
+	}
+	return c.SearchGrounding
 }
 
 // #region class-body-createv2evalconfigurationrequest

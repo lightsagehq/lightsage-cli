@@ -19,10 +19,21 @@ type V2EvalResultSummary struct {
 	RepeatIndex *int64                                    `default:"0" json:"repeat_index"`
 	Passed      optionalnullable.OptionalNullable[bool]   `json:"passed,omitzero"`
 	// Score from 0 to 1.
-	Score          optionalnullable.OptionalNullable[float64]  `json:"score,omitzero"`
+	Score optionalnullable.OptionalNullable[float64] `json:"score,omitzero"`
+	// Checks that failed, listed even when the result passed overall. Deductions from checks that passed are in `grader_results[].deductions`, not here.
 	FailureReasons optionalnullable.OptionalNullable[[]string] `json:"failure_reasons,omitzero"`
-	LatencyMs      optionalnullable.OptionalNullable[int64]    `json:"latency_ms,omitzero"`
-	CreatedAt      optionalnullable.OptionalNullable[string]   `json:"created_at,omitzero"`
+	// Per-check verdicts behind `score`, including deductions recorded by passing checks.
+	GraderResults        []PublicGraderResult                                   `json:"grader_results,omitzero"`
+	LatencyMs            optionalnullable.OptionalNullable[int64]               `json:"latency_ms,omitzero"`
+	SearchGrounding      optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
+	WebRetrievalObserved optionalnullable.OptionalNullable[bool]                `json:"web_retrieval_observed,omitzero"`
+	SearchObserved       optionalnullable.OptionalNullable[bool]                `json:"search_observed,omitzero"`
+	// Whether the attempt satisfied the requested grounding experiment. Null means the default mode was used or isolation could not be proven.
+	GroundingQualified           optionalnullable.OptionalNullable[bool]   `json:"grounding_qualified,omitzero"`
+	GroundingQualificationReason optionalnullable.OptionalNullable[string] `json:"grounding_qualification_reason,omitzero"`
+	CreatedAt                    optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	// The environment this attempt used, without secret values. Null when the attempt had no environment.
+	Environment optionalnullable.OptionalNullable[PublicEvalRunEnvironment] `json:"environment,omitzero"`
 }
 
 func (v V2EvalResultSummary) MarshalJSON() ([]byte, error) {
@@ -99,6 +110,13 @@ func (v *V2EvalResultSummary) GetFailureReasons() optionalnullable.OptionalNulla
 	return v.FailureReasons
 }
 
+func (v *V2EvalResultSummary) GetGraderResults() []PublicGraderResult {
+	if v == nil {
+		return nil
+	}
+	return v.GraderResults
+}
+
 func (v *V2EvalResultSummary) GetLatencyMs() optionalnullable.OptionalNullable[int64] {
 	if v == nil {
 		return nil
@@ -106,11 +124,53 @@ func (v *V2EvalResultSummary) GetLatencyMs() optionalnullable.OptionalNullable[i
 	return v.LatencyMs
 }
 
+func (v *V2EvalResultSummary) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {
+	if v == nil {
+		return nil
+	}
+	return v.SearchGrounding
+}
+
+func (v *V2EvalResultSummary) GetWebRetrievalObserved() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.WebRetrievalObserved
+}
+
+func (v *V2EvalResultSummary) GetSearchObserved() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.SearchObserved
+}
+
+func (v *V2EvalResultSummary) GetGroundingQualified() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.GroundingQualified
+}
+
+func (v *V2EvalResultSummary) GetGroundingQualificationReason() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.GroundingQualificationReason
+}
+
 func (v *V2EvalResultSummary) GetCreatedAt() optionalnullable.OptionalNullable[string] {
 	if v == nil {
 		return nil
 	}
 	return v.CreatedAt
+}
+
+func (v *V2EvalResultSummary) GetEnvironment() optionalnullable.OptionalNullable[PublicEvalRunEnvironment] {
+	if v == nil {
+		return nil
+	}
+	return v.Environment
 }
 
 // #region class-body-v2evalresultsummary

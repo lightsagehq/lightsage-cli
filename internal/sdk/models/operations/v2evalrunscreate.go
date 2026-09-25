@@ -8,6 +8,38 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type V2EvalRunsCreateDetail struct {
+	Error string `json:"error"`
+	// Usage-based credits the requested run needs.
+	Required float64 `json:"required"`
+	// The organization's current credit balance.
+	Balance float64 `json:"balance"`
+}
+
+func (v *V2EvalRunsCreateDetail) GetError() string {
+	if v == nil {
+		return ""
+	}
+	return v.Error
+}
+
+func (v *V2EvalRunsCreateDetail) GetRequired() float64 {
+	if v == nil {
+		return 0.0
+	}
+	return v.Required
+}
+
+func (v *V2EvalRunsCreateDetail) GetBalance() float64 {
+	if v == nil {
+		return 0.0
+	}
+	return v.Balance
+}
+
+// #region class-body-v2evalrunscreatedetail
+// #endregion class-body-v2evalrunscreatedetail
+
 type V2EvalRunsCreateResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Successful Response

@@ -121,7 +121,9 @@ type UpdateV2EvalRequest struct {
 	SetupCommands optionalnullable.OptionalNullable[[]string] `json:"setup_commands,omitzero"`
 	// Replacement cleanup commands. Pass an empty array to clear all saved cleanup commands.
 	CleanupCommands optionalnullable.OptionalNullable[[]string] `json:"cleanup_commands,omitzero"`
-	Runs            *int64                                      `json:"runs,omitzero"`
+	// Replacement web-retrieval policy. Omit it to keep the saved value.
+	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
+	Runs            *int64                                                 `json:"runs,omitzero"`
 	// Replacement labels for the eval. Pass an empty array to clear all tags.
 	Tags optionalnullable.OptionalNullable[[]string] `json:"tags,omitzero"`
 }
@@ -198,6 +200,13 @@ func (u *UpdateV2EvalRequest) GetCleanupCommands() optionalnullable.OptionalNull
 		return nil
 	}
 	return u.CleanupCommands
+}
+
+func (u *UpdateV2EvalRequest) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {
+	if u == nil {
+		return nil
+	}
+	return u.SearchGrounding
 }
 
 func (u *UpdateV2EvalRequest) GetRuns() *int64 {

@@ -26,7 +26,8 @@ type V2PublicTask struct {
 	Reasoning       optionalnullable.OptionalNullable[string] `json:"reasoning,omitzero"`
 	// Supporting evidence with keys such as `expected_lift`, `failure_traces`, `source_prompts`, and `source_urls`.
 	Evidence map[string]any `json:"evidence,omitzero"`
-	Score    float64        `json:"score"`
+	// Planner impact score; manually created tasks may be unscored.
+	Score optionalnullable.OptionalNullable[float64] `json:"score,omitzero"`
 	// A free-form effort estimate such as `Low` or `Medium`; this field is not an enum.
 	Effort   string                                    `json:"effort"`
 	Priority optionalnullable.OptionalNullable[string] `json:"priority,omitzero"`
@@ -36,8 +37,8 @@ type V2PublicTask struct {
 	FunctionArea   optionalnullable.OptionalNullable[string] `json:"function_area,omitzero"`
 	ActionType     optionalnullable.OptionalNullable[string] `json:"action_type,omitzero"`
 	Source         optionalnullable.OptionalNullable[string] `json:"source,omitzero"`
-	// A free-form source type such as `api_performance`; this field is not an enum.
-	SourceType string `json:"source_type"`
+	// A free-form source type such as `api_performance`; manually created tasks may not have a source.
+	SourceType optionalnullable.OptionalNullable[string] `json:"source_type,omitzero"`
 	// Source references needed to understand or execute the task.
 	SourceRefs map[string]any `json:"source_refs,omitzero"`
 	// Additional task metadata, including `source_key`, `impact_score`, `disposition`, `target_urls`, `evidence_summary`, `source_start_date`, and `source_end_date`.
@@ -149,9 +150,9 @@ func (v *V2PublicTask) GetEvidence() map[string]any {
 	return v.Evidence
 }
 
-func (v *V2PublicTask) GetScore() float64 {
+func (v *V2PublicTask) GetScore() optionalnullable.OptionalNullable[float64] {
 	if v == nil {
-		return 0.0
+		return nil
 	}
 	return v.Score
 }
@@ -205,9 +206,9 @@ func (v *V2PublicTask) GetSource() optionalnullable.OptionalNullable[string] {
 	return v.Source
 }
 
-func (v *V2PublicTask) GetSourceType() string {
+func (v *V2PublicTask) GetSourceType() optionalnullable.OptionalNullable[string] {
 	if v == nil {
-		return ""
+		return nil
 	}
 	return v.SourceType
 }

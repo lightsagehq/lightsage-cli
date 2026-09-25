@@ -18,6 +18,8 @@ type UpdateV2EvalConfigurationRequest struct {
 	// Public skill packages saved with this configuration, using GitHub `owner/repository` references.
 	Skills      optionalnullable.OptionalNullable[[]string] `json:"skills,omitzero"`
 	IncludeDocs *bool                                       `json:"include_docs,omitzero"`
+	// Replacement web-retrieval policy. Omit it to keep the saved value.
+	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
 }
 
 func (u UpdateV2EvalConfigurationRequest) MarshalJSON() ([]byte, error) {
@@ -85,6 +87,13 @@ func (u *UpdateV2EvalConfigurationRequest) GetIncludeDocs() *bool {
 		return nil
 	}
 	return u.IncludeDocs
+}
+
+func (u *UpdateV2EvalConfigurationRequest) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {
+	if u == nil {
+		return nil
+	}
+	return u.SearchGrounding
 }
 
 // #region class-body-updatev2evalconfigurationrequest

@@ -8,14 +8,19 @@ import (
 )
 
 type PublicEvalRunProgress struct {
-	Total       *int64 `default:"0" json:"total"`
-	Queued      *int64 `default:"0" json:"queued"`
-	Running     *int64 `default:"0" json:"running"`
-	Completed   *int64 `default:"0" json:"completed"`
-	Failed      *int64 `default:"0" json:"failed"`
-	Cancelled   *int64 `default:"0" json:"cancelled"`
+	Total     *int64 `default:"0" json:"total"`
+	Queued    *int64 `default:"0" json:"queued"`
+	Running   *int64 `default:"0" json:"running"`
+	Completed *int64 `default:"0" json:"completed"`
+	Failed    *int64 `default:"0" json:"failed"`
+	Cancelled *int64 `default:"0" json:"cancelled"`
+	// Recoverable child jobs waiting to be retried. These remain active and are excluded from `percent`.
+	Retrying *int64 `default:"0" json:"retrying"`
+	// Deprecated compatibility alias for `retrying`; use `retrying`.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	Interrupted *int64 `default:"0" json:"interrupted"`
-	// The percentage of child jobs in a terminal state. It can reach `100` while the parent job is still summarizing, so use `status` to detect completion.
+	// The percentage of child jobs in a final state (`completed`, `failed`, or `cancelled`). It can reach `100` while the parent job is still summarizing, so use `status` to detect completion.
 	Percent *float64 `default:"0" json:"percent"`
 }
 
@@ -70,6 +75,13 @@ func (p *PublicEvalRunProgress) GetCancelled() *int64 {
 		return nil
 	}
 	return p.Cancelled
+}
+
+func (p *PublicEvalRunProgress) GetRetrying() *int64 {
+	if p == nil {
+		return nil
+	}
+	return p.Retrying
 }
 
 func (p *PublicEvalRunProgress) GetInterrupted() *int64 {

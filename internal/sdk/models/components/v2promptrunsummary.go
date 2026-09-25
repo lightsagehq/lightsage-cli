@@ -44,8 +44,9 @@ type V2PromptRunSummary struct {
 	ResponsePreview  optionalnullable.OptionalNullable[string] `json:"response_preview,omitzero"`
 	IsBrandMentioned optionalnullable.OptionalNullable[bool]   `json:"is_brand_mentioned,omitzero"`
 	CitationCount    *int64                                    `default:"0" json:"citation_count"`
-	ToolCallCount    optionalnullable.OptionalNullable[int64]  `json:"tool_call_count,omitzero"`
-	CreatedAt        optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	// Coding-agent tool invocations, counting a call and its result once. Matches the length of `tool_calls` on the detail response; null for answer-engine runs.
+	ToolCallCount optionalnullable.OptionalNullable[int64]  `json:"tool_call_count,omitzero"`
+	CreatedAt     optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
 }
 
 func (v V2PromptRunSummary) MarshalJSON() ([]byte, error) {

@@ -10,18 +10,18 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-// Detail - Reduced activity or the full sanitized durable trace.
-type Detail string
+// V2EvalRunsMonitorDetail - Reduced activity or the full sanitized durable trace.
+type V2EvalRunsMonitorDetail string
 
 const (
-	DetailSummary Detail = "summary"
-	DetailVerbose Detail = "verbose"
+	V2EvalRunsMonitorDetailSummary V2EvalRunsMonitorDetail = "summary"
+	V2EvalRunsMonitorDetailVerbose V2EvalRunsMonitorDetail = "verbose"
 )
 
-func (e Detail) ToPointer() *Detail {
+func (e V2EvalRunsMonitorDetail) ToPointer() *V2EvalRunsMonitorDetail {
 	return &e
 }
-func (e *Detail) UnmarshalJSON(data []byte) error {
+func (e *V2EvalRunsMonitorDetail) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
@@ -30,10 +30,10 @@ func (e *Detail) UnmarshalJSON(data []byte) error {
 	case "summary":
 		fallthrough
 	case "verbose":
-		*e = Detail(v)
+		*e = V2EvalRunsMonitorDetail(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for Detail: %v", v)
+		return fmt.Errorf("invalid value for V2EvalRunsMonitorDetail: %v", v)
 	}
 }
 
@@ -41,7 +41,7 @@ type V2EvalRunsMonitorRequest struct {
 	// Parent run ID returned by `POST /v2/eval-runs`. Omit to capture all currently active eval runs.
 	RunID *string `queryParam:"style=form,explode=true,name=run_id"`
 	// Reduced activity or the full sanitized durable trace.
-	Detail *Detail `default:"summary" queryParam:"style=form,explode=true,name=detail"`
+	Detail *V2EvalRunsMonitorDetail `default:"summary" queryParam:"style=form,explode=true,name=detail"`
 	// Durable child-event cursor used when reconnecting.
 	AfterID *int64 `default:"0" queryParam:"style=form,explode=true,name=after_id"`
 }
@@ -64,7 +64,7 @@ func (v *V2EvalRunsMonitorRequest) GetRunID() *string {
 	return v.RunID
 }
 
-func (v *V2EvalRunsMonitorRequest) GetDetail() *Detail {
+func (v *V2EvalRunsMonitorRequest) GetDetail() *V2EvalRunsMonitorDetail {
 	if v == nil {
 		return nil
 	}

@@ -44,11 +44,16 @@ type V2PromptRunDetail struct {
 	ResponsePreview  optionalnullable.OptionalNullable[string] `json:"response_preview,omitzero"`
 	IsBrandMentioned optionalnullable.OptionalNullable[bool]   `json:"is_brand_mentioned,omitzero"`
 	CitationCount    *int64                                    `default:"0" json:"citation_count"`
-	ToolCallCount    optionalnullable.OptionalNullable[int64]  `json:"tool_call_count,omitzero"`
-	CreatedAt        optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	Response         optionalnullable.OptionalNullable[string] `json:"response,omitzero"`
-	Mentions         []V2PromptRunMention                      `json:"mentions,omitzero"`
-	Citations        []V2PromptRunCitation                     `json:"citations,omitzero"`
+	// Coding-agent tool invocations, counting a call and its result once. Matches the length of `tool_calls` on the detail response; null for answer-engine runs.
+	ToolCallCount optionalnullable.OptionalNullable[int64]  `json:"tool_call_count,omitzero"`
+	CreatedAt     optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	Response      optionalnullable.OptionalNullable[string] `json:"response,omitzero"`
+	Mentions      []V2PromptRunMention                      `json:"mentions,omitzero"`
+	Citations     []V2PromptRunCitation                     `json:"citations,omitzero"`
+	// Sanitized coding-agent tool invocations captured for this run, one entry per invocation with its result merged in.
+	ToolCalls []map[string]any `json:"tool_calls,omitzero"`
+	// Sanitized interleaved text and tool-call trace captured for this run. It interleaves the agent's `text` turns with `tool_call` turns, so its length is not a tool-call count; use `tool_calls` or `tool_call_count`.
+	ConversationTurns []map[string]any `json:"conversation_turns,omitzero"`
 }
 
 func (v V2PromptRunDetail) MarshalJSON() ([]byte, error) {
@@ -172,6 +177,20 @@ func (v *V2PromptRunDetail) GetCitations() []V2PromptRunCitation {
 		return nil
 	}
 	return v.Citations
+}
+
+func (v *V2PromptRunDetail) GetToolCalls() []map[string]any {
+	if v == nil {
+		return nil
+	}
+	return v.ToolCalls
+}
+
+func (v *V2PromptRunDetail) GetConversationTurns() []map[string]any {
+	if v == nil {
+		return nil
+	}
+	return v.ConversationTurns
 }
 
 // #region class-body-v2promptrundetail

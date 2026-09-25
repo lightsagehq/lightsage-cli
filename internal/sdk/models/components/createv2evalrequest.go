@@ -123,6 +123,8 @@ type CreateV2EvalRequest struct {
 	SetupCommands []string `json:"setup_commands,omitzero"`
 	// Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. CLI clients expose repeatable `--cleanup-command`.
 	CleanupCommands []string `json:"cleanup_commands,omitzero"`
+	// Requested web-retrieval behavior for an eval run.
+	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
 	// Independent attempts for every prompt-agent pair.
 	Runs *int64 `default:"1" json:"runs"`
 	// Optional labels for organizing the eval. CLI clients may expose this string array as a repeatable `--tag` flag.
@@ -201,6 +203,13 @@ func (c *CreateV2EvalRequest) GetCleanupCommands() []string {
 		return nil
 	}
 	return c.CleanupCommands
+}
+
+func (c *CreateV2EvalRequest) GetSearchGrounding() *SearchGroundingMode {
+	if c == nil {
+		return nil
+	}
+	return c.SearchGrounding
 }
 
 func (c *CreateV2EvalRequest) GetRuns() *int64 {

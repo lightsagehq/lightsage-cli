@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -15,7 +16,7 @@ import (
 )
 
 var v2RepositoriesUpdateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "repository-id", FieldPath: "RepositoryID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "repository-id", Shorthand: "r", FieldPath: "RepositoryID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "repo-url", FieldPath: "Body.RepoURL", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "ref", FieldPath: "Body.Ref", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
@@ -28,11 +29,11 @@ var v2RepositoriesUpdateCmdMeta = []flagutil.FlagMeta{
 // initV2RepositoriesUpdateCmd initializes the v2-repositories-update command.
 func initV2RepositoriesUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-repositories-update",
+		Use:     "v2-repositories-update [repository-id]",
 		Short:   "Update Repository",
 		Long:    "Updates a repository workspace; omitted fields remain unchanged.",
 		Example: "  lightsage repositories v2-repositories-update --repository-id <id>",
-		Args:    cobra.NoArgs,
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2RepositoriesUpdateCmd,
 		Aliases: []string{"vru"},
 		Annotations: map[string]string{
@@ -51,6 +52,14 @@ func initV2RepositoriesUpdateCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
+	if err := flagutil.DeclarePositionalFlag(cmd, "repository-id", "string value (or pass it as the [repository-id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "repository-id", Summary: "string value", Required: true, SatisfiedBy: []string{"repository-id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for v2-repositories-update: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -62,6 +71,9 @@ func runV2RepositoriesUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
 		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_repositories_update")
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2RepositoriesUpdateRequest](cmd, v2RepositoriesUpdateCmdMeta, "Body", "body")
 	if err != nil {

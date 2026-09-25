@@ -9,10 +9,10 @@ import (
 )
 
 type PublicVisibilitySnapshot struct {
-	// The visibility score, from 0 to 1.
+	// Mean recommendation strength across successful prompt runs, from 0 to 1. Each run contributes the company's recommendation strength (0 to 1) when it is mentioned and 0 when it is not. Failed provider runs are excluded.
 	VisibilityScore     optionalnullable.OptionalNullable[float64] `json:"visibility_score,omitzero"`
 	VisibilityScoreRank optionalnullable.OptionalNullable[int64]   `json:"visibility_score_rank,omitzero"`
-	// Share of all brand mentions across tracked companies, 0 to 1.
+	// Fraction of successful prompt runs that mention the company, from 0 to 1; for example, 0.25 means one in four runs. Failed provider runs are excluded.
 	ShareOfVoice     optionalnullable.OptionalNullable[float64] `json:"share_of_voice,omitzero"`
 	ShareOfVoiceRank optionalnullable.OptionalNullable[int64]   `json:"share_of_voice_rank,omitzero"`
 	// Mean mention position in AI responses; 1 is first and lower is better.

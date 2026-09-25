@@ -253,6 +253,8 @@ type V2Eval struct {
 	Mcps            []V2EvalMcp                               `json:"mcps,omitzero"`
 	SetupCommands   []string                                  `json:"setup_commands,omitzero"`
 	CleanupCommands []string                                  `json:"cleanup_commands,omitzero"`
+	// Requested web-retrieval behavior for an eval run.
+	SearchGrounding *SearchGroundingMode                      `json:"search_grounding,omitzero"`
 	Runs            *int64                                    `default:"1" json:"runs"`
 	Tags            []string                                  `json:"tags,omitzero"`
 	CreatedAt       optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
@@ -338,6 +340,13 @@ func (v *V2Eval) GetCleanupCommands() []string {
 		return nil
 	}
 	return v.CleanupCommands
+}
+
+func (v *V2Eval) GetSearchGrounding() *SearchGroundingMode {
+	if v == nil {
+		return nil
+	}
+	return v.SearchGrounding
 }
 
 func (v *V2Eval) GetRuns() *int64 {

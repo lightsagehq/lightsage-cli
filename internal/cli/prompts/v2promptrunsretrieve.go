@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -21,11 +22,11 @@ var v2PromptRunsRetrieveCmdMeta = []flagutil.FlagMeta{
 // initV2PromptRunsRetrieveCmd initializes the v2-prompt-runs-retrieve command.
 func initV2PromptRunsRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-prompt-runs-retrieve",
+		Use:     "v2-prompt-runs-retrieve [run-id]",
 		Short:   "Retrieve Prompt Run",
-		Long:    "Returns one stored prompt run, including its mentions and citations.",
+		Long:    "Returns one stored prompt run, including mentions, citations, and any sanitized coding-agent trace captured for the run.",
 		Example: "  lightsage prompts v2-prompt-runs-retrieve --run-id <id>",
-		Args:    cobra.NoArgs,
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2PromptRunsRetrieveCmd,
 		Aliases: []string{"vprr"},
 		Annotations: map[string]string{
@@ -36,6 +37,14 @@ func initV2PromptRunsRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2PromptRunsRetrieveRequest](v2PromptRunsRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-prompt-runs-retrieve: %w", err)
 	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "run-id", "string value (or pass it as the [run-id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "run-id", Summary: "string value", Required: true, SatisfiedBy: []string{"run-id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for v2-prompt-runs-retrieve: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -44,6 +53,9 @@ func initV2PromptRunsRetrieveCmd(parent *cobra.Command) error {
 func runV2PromptRunsRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2PromptRunsRetrieveRequest](cmd, v2PromptRunsRetrieveCmdMeta, "", "")
 	if err != nil {

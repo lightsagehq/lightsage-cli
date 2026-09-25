@@ -27,7 +27,8 @@ type V2EvalRun struct {
 	// Independent attempts requested for every prompt-agent pair.
 	Runs *int64 `default:"1" json:"runs"`
 	// Total concrete attempts after all fan-out dimensions.
-	AttemptCount  *int64                                     `default:"1" json:"attempt_count"`
+	AttemptCount *int64 `default:"1" json:"attempt_count"`
+	// Terminal values: `completed`, `failed`, and `cancelled`. Recoverable interruptions are reported as `running` with stage `retrying`.
 	Status        string                                     `json:"status"`
 	Stage         optionalnullable.OptionalNullable[string]  `json:"stage,omitzero"`
 	DispatchID    optionalnullable.OptionalNullable[string]  `json:"dispatch_id,omitzero"`

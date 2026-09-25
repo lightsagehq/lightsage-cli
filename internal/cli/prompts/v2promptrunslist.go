@@ -28,7 +28,7 @@ func initV2PromptRunsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompt-runs-list",
 		Short:   "List Prompt Runs",
-		Long:    "Returns stored prompt runs without exposing raw runtime or provider configuration. Filterable by prompt, platform, and date range.",
+		Long:    "Returns stored prompt runs with limit-and-offset pagination, without exposing raw runtime or provider configuration. Filter by prompt, platform, or date range.",
 		Example: "  lightsage prompts v2-prompt-runs-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2PromptRunsListCmd,

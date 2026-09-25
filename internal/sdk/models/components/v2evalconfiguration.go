@@ -18,10 +18,12 @@ type V2EvalConfiguration struct {
 	CliIds        []string                                  `json:"cli_ids,omitzero"`
 	SkillIds      []string                                  `json:"skill_ids,omitzero"`
 	// Public GitHub `owner/repository` skill packages installed for this configuration.
-	Skills      []string                                  `json:"skills,omitzero"`
-	IncludeDocs *bool                                     `default:"false" json:"include_docs"`
-	CreatedAt   optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt   optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
+	Skills      []string `json:"skills,omitzero"`
+	IncludeDocs *bool    `default:"false" json:"include_docs"`
+	// Requested web-retrieval behavior for an eval run.
+	SearchGrounding *SearchGroundingMode                      `json:"search_grounding,omitzero"`
+	CreatedAt       optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	UpdatedAt       optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
 }
 
 func (v V2EvalConfiguration) MarshalJSON() ([]byte, error) {
@@ -103,6 +105,13 @@ func (v *V2EvalConfiguration) GetIncludeDocs() *bool {
 		return nil
 	}
 	return v.IncludeDocs
+}
+
+func (v *V2EvalConfiguration) GetSearchGrounding() *SearchGroundingMode {
+	if v == nil {
+		return nil
+	}
+	return v.SearchGrounding
 }
 
 func (v *V2EvalConfiguration) GetCreatedAt() optionalnullable.OptionalNullable[string] {

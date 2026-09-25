@@ -21,8 +21,9 @@ type V2EvalRunTraceEvent struct {
 	EventID    int64                                     `json:"event_id"`
 	Timestamp  optionalnullable.OptionalNullable[string] `json:"timestamp,omitzero"`
 	Category   string                                    `json:"category"`
-	Type       string                                    `json:"type"`
-	Message    string                                    `json:"message"`
+	// Event type. Events are not tool invocations: one invocation usually emits a `tool_call` event and a `tool_result` event, and can emit extra `tool_call` updates as its arguments stream. Count invocations with the result's `tool_calls`, not with trace events.
+	Type    string `json:"type"`
+	Message string `json:"message"`
 	// Sanitized event payload.
 	Data map[string]any `json:"data,omitzero"`
 }

@@ -3,7 +3,7 @@
 
 package sdk
 
-// Generated from OpenAPI doc version 1.0.0 and generator version 2.937.18
+// Generated from OpenAPI doc version 1.0.0 and generator version 2.941.0
 
 import (
 	"context"
@@ -157,11 +157,11 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.7.6",
+		SDKVersion: "0.8.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.7.6 2.937.18 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.7.6",
-			GenVersion:        "2.937.18",
+			UserAgent:         "speakeasy-sdk/go 0.8.0 2.941.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
+			SDKVersion:        "0.8.0",
+			GenVersion:        "2.941.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
 		},
