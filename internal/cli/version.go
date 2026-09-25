@@ -15,7 +15,7 @@ import (
 // which propagates the value here (see cmd/lightsage/main.go):
 //
 //	go build -ldflags "-X main.version=x.y.z" ./cmd/lightsage
-var Version = "0.8.0"
+var Version = "0.8.1"
 
 // BuildTime is optionally set at build time via ldflags targeting the main package.
 var BuildTime string

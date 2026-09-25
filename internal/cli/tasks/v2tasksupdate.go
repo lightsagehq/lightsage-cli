@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -26,11 +25,11 @@ var v2TasksUpdateCmdMeta = []flagutil.FlagMeta{
 // initV2TasksUpdateCmd initializes the v2-tasks-update command.
 func initV2TasksUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-tasks-update [task-id]",
+		Use:     "v2-tasks-update",
 		Short:   "Update Task",
 		Long:    "Updates a task's status, priority, assignee, or action type. Only sent fields are changed; omitted fields remain unchanged.",
 		Example: "  lightsage tasks v2-tasks-update --task-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2TasksUpdateCmd,
 		Aliases: []string{"vtu"},
 		Annotations: map[string]string{
@@ -49,14 +48,6 @@ func initV2TasksUpdateCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
-	if err := flagutil.DeclarePositionalFlag(cmd, "task-id", "string value (or pass it as the [task-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "task-id", Summary: "string value", Required: true, SatisfiedBy: []string{"task-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-tasks-update: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -68,9 +59,6 @@ func runV2TasksUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
 		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_tasks_update")
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2TasksUpdateRequest](cmd, v2TasksUpdateCmdMeta, "Body", "body")
 	if err != nil {

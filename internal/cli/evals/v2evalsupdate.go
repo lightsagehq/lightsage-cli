@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -34,11 +33,11 @@ var v2EvalsUpdateCmdMeta = []flagutil.FlagMeta{
 // initV2EvalsUpdateCmd initializes the v2-evals-update command.
 func initV2EvalsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-evals-update [eval-id]",
+		Use:     "v2-evals-update",
 		Short:   "Update Eval",
 		Long:    "Updates a reusable eval simulation definition. Omitted fields remain unchanged. Empty `agent`, `clis`, `mcps`, `setup_commands`, `cleanup_commands`, or `tags` arrays clear those collections, and `persona: null` clears the saved persona.",
 		Example: "  lightsage evals v2-evals-update --eval-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsUpdateCmd,
 		Aliases: []string{"veu"},
 		Annotations: map[string]string{
@@ -57,14 +56,6 @@ func initV2EvalsUpdateCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
-	if err := flagutil.DeclarePositionalFlag(cmd, "eval-id", "string value (or pass it as the [eval-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "eval-id", Summary: "string value", Required: true, SatisfiedBy: []string{"eval-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-evals-update: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -76,9 +67,6 @@ func runV2EvalsUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
 		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_evals_update")
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalsUpdateRequest](cmd, v2EvalsUpdateCmdMeta, "Body", "body")
 	if err != nil {

@@ -335,7 +335,7 @@ func (s *Evals) V2EvalsCreate(ctx context.Context, request components.CreateV2Ev
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -515,7 +515,7 @@ func (s *Evals) V2EvalsRetrieve(ctx context.Context, request operations.V2EvalsR
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -702,7 +702,7 @@ func (s *Evals) V2EvalsUpdate(ctx context.Context, request operations.V2EvalsUpd
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -882,7 +882,7 @@ func (s *Evals) V2EvalsDelete(ctx context.Context, request operations.V2EvalsDel
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1062,7 +1062,7 @@ func (s *Evals) V2EvalConfigurationsList(ctx context.Context, request operations
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1249,7 +1249,7 @@ func (s *Evals) V2EvalConfigurationsCreate(ctx context.Context, request operatio
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1429,7 +1429,7 @@ func (s *Evals) V2EvalConfigurationsRetrieve(ctx context.Context, request operat
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1616,7 +1616,7 @@ func (s *Evals) V2EvalConfigurationsUpdate(ctx context.Context, request operatio
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1796,7 +1796,7 @@ func (s *Evals) V2EvalConfigurationsDelete(ctx context.Context, request operatio
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1992,7 +1992,7 @@ func (s *Evals) Run(ctx context.Context, request components.CreateV2EvalRunReque
 
 			var out sdkerrors.BadRequestError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2017,7 +2017,7 @@ func (s *Evals) Run(ctx context.Context, request components.CreateV2EvalRunReque
 
 			var out sdkerrors.PaymentRequiredError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2042,7 +2042,7 @@ func (s *Evals) Run(ctx context.Context, request components.CreateV2EvalRunReque
 
 			var out sdkerrors.ForbiddenError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2067,7 +2067,7 @@ func (s *Evals) Run(ctx context.Context, request components.CreateV2EvalRunReque
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2247,7 +2247,7 @@ func (s *Evals) Cancel(ctx context.Context, request operations.V2EvalRunsCancelR
 
 			var out sdkerrors.V2EvalRunsCancelNotFoundError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2272,7 +2272,7 @@ func (s *Evals) Cancel(ctx context.Context, request operations.V2EvalRunsCancelR
 
 			var out sdkerrors.ConflictError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2297,7 +2297,7 @@ func (s *Evals) Cancel(ctx context.Context, request operations.V2EvalRunsCancelR
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2322,7 +2322,7 @@ func (s *Evals) Cancel(ctx context.Context, request operations.V2EvalRunsCancelR
 
 			var out sdkerrors.ServiceUnavailableError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2490,7 +2490,7 @@ func (s *Evals) Monitor(ctx context.Context, request *operations.V2EvalRunsMonit
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2680,7 +2680,7 @@ func (s *Evals) Trace(ctx context.Context, request operations.V2EvalRunsTraceReq
 
 			var out sdkerrors.V2EvalRunsTraceNotFoundError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2705,7 +2705,7 @@ func (s *Evals) Trace(ctx context.Context, request operations.V2EvalRunsTraceReq
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2885,7 +2885,7 @@ func (s *Evals) Get(ctx context.Context, request operations.V2EvalRunsRetrieveRe
 
 			var out sdkerrors.V2EvalRunsRetrieveNotFoundError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -2910,7 +2910,7 @@ func (s *Evals) Get(ctx context.Context, request operations.V2EvalRunsRetrieveRe
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{

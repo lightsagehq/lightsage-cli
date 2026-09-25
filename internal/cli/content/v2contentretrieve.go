@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var v2ContentRetrieveCmdMeta = []flagutil.FlagMeta{
 // initV2ContentRetrieveCmd initializes the v2-content-retrieve command.
 func initV2ContentRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-content-retrieve [content-id]",
+		Use:     "v2-content-retrieve",
 		Short:   "Retrieve Content",
 		Long:    "Returns a content record by ID, including title, markdown body, slug, and status.",
 		Example: "  lightsage content v2-content-retrieve --content-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2ContentRetrieveCmd,
 		Aliases: []string{"vcr"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initV2ContentRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2ContentRetrieveRequest](v2ContentRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-content-retrieve: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "content-id", "string value (or pass it as the [content-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "content-id", Summary: "string value", Required: true, SatisfiedBy: []string{"content-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-content-retrieve: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initV2ContentRetrieveCmd(parent *cobra.Command) error {
 func runV2ContentRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2ContentRetrieveRequest](cmd, v2ContentRetrieveCmdMeta, "", "")
 	if err != nil {

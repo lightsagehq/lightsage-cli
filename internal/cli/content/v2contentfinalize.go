@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var v2ContentFinalizeCmdMeta = []flagutil.FlagMeta{
 // initV2ContentFinalizeCmd initializes the v2-content-finalize command.
 func initV2ContentFinalizeCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-content-finalize [content-id]",
+		Use:     "v2-content-finalize",
 		Short:   "Finalize Content",
 		Long:    "Rewrites an existing draft into final, publish-ready content and updates its status. Consumes credits.",
 		Example: "  lightsage content v2-content-finalize --content-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2ContentFinalizeCmd,
 		Aliases: []string{"vcf"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initV2ContentFinalizeCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2ContentFinalizeRequest](v2ContentFinalizeCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-content-finalize: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "content-id", "string value (or pass it as the [content-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "content-id", Summary: "string value", Required: true, SatisfiedBy: []string{"content-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-content-finalize: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initV2ContentFinalizeCmd(parent *cobra.Command) error {
 func runV2ContentFinalizeCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2ContentFinalizeRequest](cmd, v2ContentFinalizeCmdMeta, "", "")
 	if err != nil {
