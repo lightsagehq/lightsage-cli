@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -16,7 +15,7 @@ import (
 )
 
 var v2EvalTemplatesUpdateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "template-id", Shorthand: "t", FieldPath: "TemplateID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "template-id", FieldPath: "TemplateID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "expected-template-version", FieldPath: "Body.ExpectedTemplateVersion", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, Description: "integer value"},
 	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "description", FieldPath: "Body.Description", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
@@ -36,11 +35,11 @@ var v2EvalTemplatesUpdateCmdMeta = []flagutil.FlagMeta{
 // initV2EvalTemplatesUpdateCmd initializes the v2-eval-templates-update command.
 func initV2EvalTemplatesUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-eval-templates-update [template-id]",
+		Use:     "v2-eval-templates-update",
 		Short:   "Update an Eval template",
 		Long:    "Updates an Eval template. Supply `expected_template_version` to reject an edit based on stale data. Existing evals are never changed.",
 		Example: "  lightsage eval-templates v2-eval-templates-update --template-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalTemplatesUpdateCmd,
 		Aliases: []string{"vetu"},
 		Annotations: map[string]string{
@@ -59,14 +58,6 @@ func initV2EvalTemplatesUpdateCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
-	if err := flagutil.DeclarePositionalFlag(cmd, "template-id", "string value (or pass it as the [template-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "template-id", Summary: "string value", Required: true, SatisfiedBy: []string{"template-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-eval-templates-update: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -78,9 +69,6 @@ func runV2EvalTemplatesUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
 		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_eval_templates_update")
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalTemplatesUpdateRequest](cmd, v2EvalTemplatesUpdateCmdMeta, "Body", "body")
 	if err != nil {
