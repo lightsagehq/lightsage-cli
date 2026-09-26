@@ -1,6 +1,6 @@
 module github.com/lightsagehq/cli
 
-go 1.26.8
+go 1.25.10
 
 require (
 	github.com/alpkeskin/gotoon v0.1.1
@@ -12,6 +12,6 @@ require (
     github.com/spf13/cobra v1.10.2
     github.com/spyzhov/ajson v0.9.6
     github.com/zalando/go-keyring v0.2.6
-    golang.org/x/term v0.46.0
+    golang.org/x/term v0.40.0
     gopkg.in/yaml.v3 v3.0.1
 )

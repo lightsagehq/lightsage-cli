@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var v2EvalTemplatesRetrieveCmdMeta = []flagutil.FlagMeta{
 // initV2EvalTemplatesRetrieveCmd initializes the v2-eval-templates-retrieve command.
 func initV2EvalTemplatesRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-eval-templates-retrieve [template-id]",
+		Use:     "v2-eval-templates-retrieve",
 		Short:   "Retrieve an Eval template",
 		Long:    "Returns one active reusable Eval template.",
 		Example: "  lightsage eval-templates v2-eval-templates-retrieve --template-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalTemplatesRetrieveCmd,
 		Aliases: []string{"vetr"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initV2EvalTemplatesRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2EvalTemplatesRetrieveRequest](v2EvalTemplatesRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-eval-templates-retrieve: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "template-id", "string value (or pass it as the [template-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "template-id", Summary: "string value", Required: true, SatisfiedBy: []string{"template-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-eval-templates-retrieve: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initV2EvalTemplatesRetrieveCmd(parent *cobra.Command) error {
 func runV2EvalTemplatesRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalTemplatesRetrieveRequest](cmd, v2EvalTemplatesRetrieveCmdMeta, "", "")
 	if err != nil {

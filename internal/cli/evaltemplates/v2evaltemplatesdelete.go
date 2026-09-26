@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var v2EvalTemplatesDeleteCmdMeta = []flagutil.FlagMeta{
 // initV2EvalTemplatesDeleteCmd initializes the v2-eval-templates-delete command.
 func initV2EvalTemplatesDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-eval-templates-delete [template-id]",
+		Use:     "v2-eval-templates-delete",
 		Short:   "Delete an Eval template",
 		Long:    "Soft-deletes an Eval template. Evals previously created from it remain independent and continue to run with their copied configuration.",
 		Example: "  lightsage eval-templates v2-eval-templates-delete --template-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2EvalTemplatesDeleteCmd,
 		Aliases: []string{"vetd"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initV2EvalTemplatesDeleteCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2EvalTemplatesDeleteRequest](v2EvalTemplatesDeleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-eval-templates-delete: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "template-id", "string value (or pass it as the [template-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "template-id", Summary: "string value", Required: true, SatisfiedBy: []string{"template-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-eval-templates-delete: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initV2EvalTemplatesDeleteCmd(parent *cobra.Command) error {
 func runV2EvalTemplatesDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalTemplatesDeleteRequest](cmd, v2EvalTemplatesDeleteCmdMeta, "", "")
 	if err != nil {

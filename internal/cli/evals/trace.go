@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -24,11 +23,11 @@ var traceCmdMeta = []flagutil.FlagMeta{
 // initTraceCmd initializes the trace command.
 func initTraceCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "trace [run-id]",
+		Use:     "trace",
 		Short:   "Retrieve an eval run trace",
 		Long:    "Returns a finite page of sanitized execution events for one eval run. Use `next_after_id` as `after_id` to retrieve the next page. Use the monitor operation instead when following a run live.",
 		Example: "  lightsage evals trace --run-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runTraceCmd,
 		Annotations: map[string]string{
 			"speakeasy_operation": "v2_eval_runs_trace",
@@ -38,14 +37,6 @@ func initTraceCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2EvalRunsTraceRequest](traceCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for trace: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "run-id", "string value (or pass it as the [run-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "run-id", Summary: "string value", Required: true, SatisfiedBy: []string{"run-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for trace: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -54,9 +45,6 @@ func initTraceCmd(parent *cobra.Command) error {
 func runTraceCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalRunsTraceRequest](cmd, traceCmdMeta, "", "")
 	if err != nil {

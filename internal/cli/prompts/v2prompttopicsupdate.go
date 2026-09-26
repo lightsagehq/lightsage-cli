@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -23,11 +22,11 @@ var v2PromptTopicsUpdateCmdMeta = []flagutil.FlagMeta{
 // initV2PromptTopicsUpdateCmd initializes the v2-prompt-topics-update command.
 func initV2PromptTopicsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-prompt-topics-update [topic-id]",
+		Use:     "v2-prompt-topics-update",
 		Short:   "Update Topic",
 		Long:    "Renames a prompt topic and returns the updated topic.",
 		Example: "  lightsage prompts v2-prompt-topics-update --topic-id <id> --name <value>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptTopicsUpdateCmd,
 		Aliases: []string{"vptu"},
 		Annotations: map[string]string{
@@ -46,14 +45,6 @@ func initV2PromptTopicsUpdateCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
-	if err := flagutil.DeclarePositionalFlag(cmd, "topic-id", "Prompt topic ID. (or pass it as the [topic-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "topic-id", Summary: "Prompt topic ID.", Required: true, SatisfiedBy: []string{"topic-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-prompt-topics-update: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -65,9 +56,6 @@ func runV2PromptTopicsUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
 		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_prompt_topics_update")
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2PromptTopicsUpdateRequest](cmd, v2PromptTopicsUpdateCmdMeta, "Body", "body")
 	if err != nil {
