@@ -8,15 +8,15 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
 )
 
-// ServiceUnavailableError - Eval run cancellation is temporarily unavailable.
-type ServiceUnavailableError struct {
+// V2EvalRunsCancelServiceUnavailableError - Eval run cancellation is temporarily unavailable.
+type V2EvalRunsCancelServiceUnavailableError struct {
 	Detail   string                  `json:"detail"`
 	HTTPMeta components.HTTPMetadata `json:"-"`
 }
 
-var _ error = &ServiceUnavailableError{}
+var _ error = &V2EvalRunsCancelServiceUnavailableError{}
 
-func (e *ServiceUnavailableError) Error() string {
+func (e *V2EvalRunsCancelServiceUnavailableError) Error() string {
 	data, _ := json.Marshal(e)
 	return string(data)
 }

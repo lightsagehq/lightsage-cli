@@ -9,28 +9,28 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
 )
 
-// ForbiddenError - The requested coding agent is unavailable on the organization's current plan.
-type ForbiddenError struct {
+// V2EvalRunsCreateForbiddenError - The requested coding agent is unavailable on the organization's current plan.
+type V2EvalRunsCreateForbiddenError struct {
 	Detail   string                  `json:"detail"`
 	HTTPMeta components.HTTPMetadata `json:"-"`
 }
 
-var _ error = &ForbiddenError{}
+var _ error = &V2EvalRunsCreateForbiddenError{}
 
-func (e *ForbiddenError) Error() string {
+func (e *V2EvalRunsCreateForbiddenError) Error() string {
 	data, _ := json.Marshal(e)
 	return string(data)
 }
 
-// PaymentRequiredError - The organization does not currently have enough credits for the requested run.
-type PaymentRequiredError struct {
+// V2EvalRunsCreatePaymentRequiredError - The organization does not currently have enough credits for the requested run.
+type V2EvalRunsCreatePaymentRequiredError struct {
 	Detail   operations.V2EvalRunsCreateDetail `json:"detail"`
 	HTTPMeta components.HTTPMetadata           `json:"-"`
 }
 
-var _ error = &PaymentRequiredError{}
+var _ error = &V2EvalRunsCreatePaymentRequiredError{}
 
-func (e *PaymentRequiredError) Error() string {
+func (e *V2EvalRunsCreatePaymentRequiredError) Error() string {
 	data, _ := json.Marshal(e)
 	return string(data)
 }
