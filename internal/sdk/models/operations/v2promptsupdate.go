@@ -33,7 +33,7 @@ func (v *V2PromptsUpdateRequest) GetBody() components.UpdateV2PromptRequest {
 type V2PromptsUpdateResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Successful Response
-	PublicPrompt *components.PublicPrompt
+	V2PromptResponse *components.V2PromptResponse
 }
 
 func (v V2PromptsUpdateResponse) MarshalJSON() ([]byte, error) {
@@ -54,11 +54,11 @@ func (v *V2PromptsUpdateResponse) GetHTTPMeta() components.HTTPMetadata {
 	return v.HTTPMeta
 }
 
-func (v *V2PromptsUpdateResponse) GetPublicPrompt() *components.PublicPrompt {
+func (v *V2PromptsUpdateResponse) GetV2PromptResponse() *components.V2PromptResponse {
 	if v == nil {
 		return nil
 	}
-	return v.PublicPrompt
+	return v.V2PromptResponse
 }
 
 // #region class-body-v2promptsupdateresponse

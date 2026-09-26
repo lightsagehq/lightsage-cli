@@ -45,11 +45,19 @@ type V2PromptRunDetail struct {
 	IsBrandMentioned optionalnullable.OptionalNullable[bool]   `json:"is_brand_mentioned,omitzero"`
 	CitationCount    *int64                                    `default:"0" json:"citation_count"`
 	// Coding-agent tool invocations, counting a call and its result once. Matches the length of `tool_calls` on the detail response; null for answer-engine runs.
-	ToolCallCount optionalnullable.OptionalNullable[int64]  `json:"tool_call_count,omitzero"`
-	CreatedAt     optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	Response      optionalnullable.OptionalNullable[string] `json:"response,omitzero"`
-	Mentions      []V2PromptRunMention                      `json:"mentions,omitzero"`
-	Citations     []V2PromptRunCitation                     `json:"citations,omitzero"`
+	ToolCallCount optionalnullable.OptionalNullable[int64] `json:"tool_call_count,omitzero"`
+	// Web access mode requested for this run. Null for runs recorded before web access was tracked.
+	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
+	// Whether the coding agent was observed searching or fetching from the web. Null when not measured, including answer-engine runs.
+	WebRetrievalObserved optionalnullable.OptionalNullable[bool] `json:"web_retrieval_observed,omitzero"`
+	SearchObserved       optionalnullable.OptionalNullable[bool] `json:"search_observed,omitzero"`
+	// Whether the run satisfied the requested web access mode. Null means the default mode was used or isolation could not be proven.
+	GroundingQualified           optionalnullable.OptionalNullable[bool]   `json:"grounding_qualified,omitzero"`
+	GroundingQualificationReason optionalnullable.OptionalNullable[string] `json:"grounding_qualification_reason,omitzero"`
+	CreatedAt                    optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	Response                     optionalnullable.OptionalNullable[string] `json:"response,omitzero"`
+	Mentions                     []V2PromptRunMention                      `json:"mentions,omitzero"`
+	Citations                    []V2PromptRunCitation                     `json:"citations,omitzero"`
 	// Sanitized coding-agent tool invocations captured for this run, one entry per invocation with its result merged in.
 	ToolCalls []map[string]any `json:"tool_calls,omitzero"`
 	// Sanitized interleaved text and tool-call trace captured for this run. It interleaves the agent's `text` turns with `tool_call` turns, so its length is not a tool-call count; use `tool_calls` or `tool_call_count`.
@@ -149,6 +157,41 @@ func (v *V2PromptRunDetail) GetToolCallCount() optionalnullable.OptionalNullable
 		return nil
 	}
 	return v.ToolCallCount
+}
+
+func (v *V2PromptRunDetail) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {
+	if v == nil {
+		return nil
+	}
+	return v.SearchGrounding
+}
+
+func (v *V2PromptRunDetail) GetWebRetrievalObserved() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.WebRetrievalObserved
+}
+
+func (v *V2PromptRunDetail) GetSearchObserved() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.SearchObserved
+}
+
+func (v *V2PromptRunDetail) GetGroundingQualified() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.GroundingQualified
+}
+
+func (v *V2PromptRunDetail) GetGroundingQualificationReason() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.GroundingQualificationReason
 }
 
 func (v *V2PromptRunDetail) GetCreatedAt() optionalnullable.OptionalNullable[string] {

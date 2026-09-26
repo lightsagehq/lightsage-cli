@@ -84,7 +84,7 @@ func (v *V2PromptsListRequest) GetIncludeArchived() *bool {
 type V2PromptsListResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Successful Response
-	ListPromptsResponse *components.ListPromptsResponse
+	V2ListPromptsResponse *components.V2ListPromptsResponse
 }
 
 func (v V2PromptsListResponse) MarshalJSON() ([]byte, error) {
@@ -105,11 +105,11 @@ func (v *V2PromptsListResponse) GetHTTPMeta() components.HTTPMetadata {
 	return v.HTTPMeta
 }
 
-func (v *V2PromptsListResponse) GetListPromptsResponse() *components.ListPromptsResponse {
+func (v *V2PromptsListResponse) GetV2ListPromptsResponse() *components.V2ListPromptsResponse {
 	if v == nil {
 		return nil
 	}
-	return v.ListPromptsResponse
+	return v.V2ListPromptsResponse
 }
 
 // #region class-body-v2promptslistresponse

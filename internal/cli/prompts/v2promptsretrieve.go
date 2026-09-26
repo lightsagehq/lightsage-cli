@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -21,11 +22,11 @@ var v2PromptsRetrieveCmdMeta = []flagutil.FlagMeta{
 // initV2PromptsRetrieveCmd initializes the v2-prompts-retrieve command.
 func initV2PromptsRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-prompts-retrieve",
+		Use:     "v2-prompts-retrieve [prompt-id]",
 		Short:   "Retrieve Prompt",
-		Long:    "Returns a prompt with its topic, platforms, tags, and lifecycle status.",
+		Long:    "Returns a prompt with its topic, platforms, tags, lifecycle status, and coding-agent run settings.",
 		Example: "  lightsage prompts v2-prompts-retrieve --prompt-id <id>",
-		Args:    cobra.NoArgs,
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2PromptsRetrieveCmd,
 		Aliases: []string{"vpr"},
 		Annotations: map[string]string{
@@ -36,6 +37,14 @@ func initV2PromptsRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2PromptsRetrieveRequest](v2PromptsRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-prompts-retrieve: %w", err)
 	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "prompt-id", "string value (or pass it as the [prompt-id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "prompt-id", Summary: "string value", Required: true, SatisfiedBy: []string{"prompt-id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for v2-prompts-retrieve: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -44,6 +53,9 @@ func initV2PromptsRetrieveCmd(parent *cobra.Command) error {
 func runV2PromptsRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2PromptsRetrieveRequest](cmd, v2PromptsRetrieveCmdMeta, "", "")
 	if err != nil {

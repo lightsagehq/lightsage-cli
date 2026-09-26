@@ -11,7 +11,7 @@ import (
 type V2PromptsCreateResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Successful Response
-	PublicPromptBatchResponse *components.PublicPromptBatchResponse
+	V2PromptBatchResponse *components.V2PromptBatchResponse
 }
 
 func (v V2PromptsCreateResponse) MarshalJSON() ([]byte, error) {
@@ -32,11 +32,11 @@ func (v *V2PromptsCreateResponse) GetHTTPMeta() components.HTTPMetadata {
 	return v.HTTPMeta
 }
 
-func (v *V2PromptsCreateResponse) GetPublicPromptBatchResponse() *components.PublicPromptBatchResponse {
+func (v *V2PromptsCreateResponse) GetV2PromptBatchResponse() *components.V2PromptBatchResponse {
 	if v == nil {
 		return nil
 	}
-	return v.PublicPromptBatchResponse
+	return v.V2PromptBatchResponse
 }
 
 // #region class-body-v2promptscreateresponse

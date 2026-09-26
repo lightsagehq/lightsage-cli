@@ -153,12 +153,12 @@ func (s *Prompts) V2PromptsList(ctx context.Context, request *operations.V2Promp
 					return nil, err
 				}
 
-				var out components.ListPromptsResponse
+				var out components.V2ListPromptsResponse
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.ListPromptsResponse = &out
+				res.V2ListPromptsResponse = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -177,7 +177,7 @@ func (s *Prompts) V2PromptsList(ctx context.Context, request *operations.V2Promp
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -340,12 +340,12 @@ func (s *Prompts) V2PromptsCreate(ctx context.Context, request components.Create
 					return nil, err
 				}
 
-				var out components.PublicPromptBatchResponse
+				var out components.V2PromptBatchResponse
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.PublicPromptBatchResponse = &out
+				res.V2PromptBatchResponse = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -364,7 +364,7 @@ func (s *Prompts) V2PromptsCreate(ctx context.Context, request components.Create
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -706,7 +706,7 @@ func (s *Prompts) V2PromptTopicsCreate(ctx context.Context, request components.C
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -893,7 +893,7 @@ func (s *Prompts) V2PromptTopicsUpdate(ctx context.Context, request operations.V
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1077,7 +1077,7 @@ func (s *Prompts) V2PromptTopicsDelete(ctx context.Context, request operations.V
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1261,7 +1261,7 @@ func (s *Prompts) V2PromptRunsList(ctx context.Context, request *operations.V2Pr
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1441,7 +1441,7 @@ func (s *Prompts) V2PromptRunsRetrieve(ctx context.Context, request operations.V
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1481,7 +1481,7 @@ func (s *Prompts) V2PromptRunsRetrieve(ctx context.Context, request operations.V
 }
 
 // V2PromptsRetrieve - Retrieve Prompt
-// Returns a prompt with its topic, platforms, tags, and lifecycle status.
+// Returns a prompt with its topic, platforms, tags, lifecycle status, and coding-agent run settings.
 func (s *Prompts) V2PromptsRetrieve(ctx context.Context, request operations.V2PromptsRetrieveRequest, opts ...operations.Option) (*operations.V2PromptsRetrieveResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1597,12 +1597,12 @@ func (s *Prompts) V2PromptsRetrieve(ctx context.Context, request operations.V2Pr
 					return nil, err
 				}
 
-				var out components.PublicPrompt
+				var out components.V2PromptResponse
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.PublicPrompt = &out
+				res.V2PromptResponse = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1621,7 +1621,7 @@ func (s *Prompts) V2PromptsRetrieve(ctx context.Context, request operations.V2Pr
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1661,7 +1661,7 @@ func (s *Prompts) V2PromptsRetrieve(ctx context.Context, request operations.V2Pr
 }
 
 // V2PromptsUpdate - Update Prompt
-// Updates a prompt's text, topic, platforms, or lifecycle status. Omitted fields remain unchanged.
+// Updates a prompt's text, topic, platforms, lifecycle status, or coding-agent run settings. Omitted fields remain unchanged.
 func (s *Prompts) V2PromptsUpdate(ctx context.Context, request operations.V2PromptsUpdateRequest, opts ...operations.Option) (*operations.V2PromptsUpdateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1784,12 +1784,12 @@ func (s *Prompts) V2PromptsUpdate(ctx context.Context, request operations.V2Prom
 					return nil, err
 				}
 
-				var out components.PublicPrompt
+				var out components.V2PromptResponse
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.PublicPrompt = &out
+				res.V2PromptResponse = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1808,7 +1808,7 @@ func (s *Prompts) V2PromptsUpdate(ctx context.Context, request operations.V2Prom
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -1988,7 +1988,7 @@ func (s *Prompts) V2PromptsDelete(ctx context.Context, request operations.V2Prom
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, err
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{

@@ -45,8 +45,16 @@ type V2PromptRunSummary struct {
 	IsBrandMentioned optionalnullable.OptionalNullable[bool]   `json:"is_brand_mentioned,omitzero"`
 	CitationCount    *int64                                    `default:"0" json:"citation_count"`
 	// Coding-agent tool invocations, counting a call and its result once. Matches the length of `tool_calls` on the detail response; null for answer-engine runs.
-	ToolCallCount optionalnullable.OptionalNullable[int64]  `json:"tool_call_count,omitzero"`
-	CreatedAt     optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	ToolCallCount optionalnullable.OptionalNullable[int64] `json:"tool_call_count,omitzero"`
+	// Web access mode requested for this run. Null for runs recorded before web access was tracked.
+	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
+	// Whether the coding agent was observed searching or fetching from the web. Null when not measured, including answer-engine runs.
+	WebRetrievalObserved optionalnullable.OptionalNullable[bool] `json:"web_retrieval_observed,omitzero"`
+	SearchObserved       optionalnullable.OptionalNullable[bool] `json:"search_observed,omitzero"`
+	// Whether the run satisfied the requested web access mode. Null means the default mode was used or isolation could not be proven.
+	GroundingQualified           optionalnullable.OptionalNullable[bool]   `json:"grounding_qualified,omitzero"`
+	GroundingQualificationReason optionalnullable.OptionalNullable[string] `json:"grounding_qualification_reason,omitzero"`
+	CreatedAt                    optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
 }
 
 func (v V2PromptRunSummary) MarshalJSON() ([]byte, error) {
@@ -142,6 +150,41 @@ func (v *V2PromptRunSummary) GetToolCallCount() optionalnullable.OptionalNullabl
 		return nil
 	}
 	return v.ToolCallCount
+}
+
+func (v *V2PromptRunSummary) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {
+	if v == nil {
+		return nil
+	}
+	return v.SearchGrounding
+}
+
+func (v *V2PromptRunSummary) GetWebRetrievalObserved() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.WebRetrievalObserved
+}
+
+func (v *V2PromptRunSummary) GetSearchObserved() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.SearchObserved
+}
+
+func (v *V2PromptRunSummary) GetGroundingQualified() optionalnullable.OptionalNullable[bool] {
+	if v == nil {
+		return nil
+	}
+	return v.GroundingQualified
+}
+
+func (v *V2PromptRunSummary) GetGroundingQualificationReason() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.GroundingQualificationReason
 }
 
 func (v *V2PromptRunSummary) GetCreatedAt() optionalnullable.OptionalNullable[string] {

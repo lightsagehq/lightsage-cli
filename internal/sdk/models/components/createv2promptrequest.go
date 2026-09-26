@@ -4,6 +4,7 @@
 package components
 
 import (
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
@@ -13,6 +14,8 @@ type CreateV2PromptRequest struct {
 	Text    string `json:"text"`
 	// Answer-platform IDs from the prompt configuration. Omit to attach none.
 	PlatformIds []string `json:"platform_ids,omitzero"`
+	// Run settings that apply to coding-agent runs of this prompt. Omitted fields keep their current or default values.
+	RunSettings optionalnullable.OptionalNullable[V2PromptRunSettingsInput] `json:"run_settings,omitzero"`
 }
 
 func (c CreateV2PromptRequest) MarshalJSON() ([]byte, error) {
@@ -45,6 +48,13 @@ func (c *CreateV2PromptRequest) GetPlatformIds() []string {
 		return nil
 	}
 	return c.PlatformIds
+}
+
+func (c *CreateV2PromptRequest) GetRunSettings() optionalnullable.OptionalNullable[V2PromptRunSettingsInput] {
+	if c == nil {
+		return nil
+	}
+	return c.RunSettings
 }
 
 // #region class-body-createv2promptrequest
