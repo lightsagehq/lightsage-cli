@@ -21,15 +21,15 @@ func (e *ServiceUnavailableError) Error() string {
 	return string(data)
 }
 
-// ConflictError - The eval run has already completed or failed.
-type ConflictError struct {
+// V2EvalRunsCancelConflictError - The eval run has already completed or failed.
+type V2EvalRunsCancelConflictError struct {
 	Detail   string                  `json:"detail"`
 	HTTPMeta components.HTTPMetadata `json:"-"`
 }
 
-var _ error = &ConflictError{}
+var _ error = &V2EvalRunsCancelConflictError{}
 
-func (e *ConflictError) Error() string {
+func (e *V2EvalRunsCancelConflictError) Error() string {
 	data, _ := json.Marshal(e)
 	return string(data)
 }

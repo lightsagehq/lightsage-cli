@@ -12,6 +12,7 @@ import (
 	"github.com/lightsagehq/cli/internal/cli/environments"
 	"github.com/lightsagehq/cli/internal/cli/evalruns"
 	"github.com/lightsagehq/cli/internal/cli/evals"
+	"github.com/lightsagehq/cli/internal/cli/evaltemplates"
 	"github.com/lightsagehq/cli/internal/cli/mcpservers"
 	"github.com/lightsagehq/cli/internal/cli/opportunities"
 	"github.com/lightsagehq/cli/internal/cli/prompts"
@@ -58,7 +59,7 @@ func NewRootCommand() (*cobra.Command, error) {
 			if usage.UsageRequested(cmd) {
 				return nil
 			}
-			if err := flagutil.ValidateEnumFlag(cmd, "output-format", output.Formats); err != nil {
+			if err := flagutil.ValidateOutputFormatFlag(cmd, output.Formats); err != nil {
 				return err
 			}
 			if err := flagutil.ValidateEnumFlag(cmd, "color", []string{"auto", "always", "never"}); err != nil {
@@ -95,6 +96,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := evals.InitEvalsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init evals: %w", err)
+	}
+	if err := evaltemplates.InitEvalTemplatesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init eval-templates: %w", err)
 	}
 	if err := evalruns.InitEvalRunsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init eval-runs: %w", err)

@@ -8,20 +8,20 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-type Type string
+type V2InlineMcpDefinitionType string
 
 const (
-	TypeHTTP  Type = "http"
-	TypeSse   Type = "sse"
-	TypeStdio Type = "stdio"
+	V2InlineMcpDefinitionTypeHTTP  V2InlineMcpDefinitionType = "http"
+	V2InlineMcpDefinitionTypeSse   V2InlineMcpDefinitionType = "sse"
+	V2InlineMcpDefinitionTypeStdio V2InlineMcpDefinitionType = "stdio"
 )
 
-func (e Type) ToPointer() *Type {
+func (e V2InlineMcpDefinitionType) ToPointer() *V2InlineMcpDefinitionType {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Type) IsExact() bool {
+func (e *V2InlineMcpDefinitionType) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "http", "sse", "stdio":
@@ -33,8 +33,8 @@ func (e *Type) IsExact() bool {
 
 type V2InlineMcpDefinition struct {
 	// Stable server name used in the selected agent's MCP config.
-	Name string `json:"name"`
-	Type Type   `json:"type"`
+	Name string                    `json:"name"`
+	Type V2InlineMcpDefinitionType `json:"type"`
 	// HTTPS endpoint for an `http` or `sse` MCP server.
 	URL optionalnullable.OptionalNullable[string] `json:"url,omitzero"`
 	// HTTP headers. Reference run secrets with `${VARIABLE_NAME}` instead of embedding credentials.
@@ -64,9 +64,9 @@ func (v *V2InlineMcpDefinition) GetName() string {
 	return v.Name
 }
 
-func (v *V2InlineMcpDefinition) GetType() Type {
+func (v *V2InlineMcpDefinition) GetType() V2InlineMcpDefinitionType {
 	if v == nil {
-		return Type("")
+		return V2InlineMcpDefinitionType("")
 	}
 	return v.Type
 }

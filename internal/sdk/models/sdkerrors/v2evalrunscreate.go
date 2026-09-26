@@ -35,15 +35,15 @@ func (e *PaymentRequiredError) Error() string {
 	return string(data)
 }
 
-// BadRequestError - The saved/direct mode fields, referenced resource, or environment credentials are invalid.
-type BadRequestError struct {
+// V2EvalRunsCreateBadRequestError - The saved/direct mode fields, referenced resource, or environment credentials are invalid.
+type V2EvalRunsCreateBadRequestError struct {
 	Detail   string                  `json:"detail"`
 	HTTPMeta components.HTTPMetadata `json:"-"`
 }
 
-var _ error = &BadRequestError{}
+var _ error = &V2EvalRunsCreateBadRequestError{}
 
-func (e *BadRequestError) Error() string {
+func (e *V2EvalRunsCreateBadRequestError) Error() string {
 	data, _ := json.Marshal(e)
 	return string(data)
 }

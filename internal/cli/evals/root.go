@@ -31,6 +31,10 @@ func InitEvalsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initV2EvalsBatchCreateCmd(EvalsCmd); err != nil {
+		return err
+	}
+
 	if err := initV2EvalsRetrieveCmd(EvalsCmd); err != nil {
 		return err
 	}

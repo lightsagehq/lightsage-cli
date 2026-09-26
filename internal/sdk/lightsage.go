@@ -3,7 +3,7 @@
 
 package sdk
 
-// Generated from OpenAPI doc version 1.0.0 and generator version 2.937.18
+// Generated from OpenAPI doc version 1.0.0 and generator version 2.941.0
 
 import (
 	"context"
@@ -68,6 +68,8 @@ type Lightsage struct {
 	SiteAudits *SiteAudits
 	// Define eval tasks, judges, subjects, and saved configurations.
 	Evals *Evals
+	// Select reusable judges, targets, schedules, metadata, and runtime settings with `POST /v2/eval-templates`, then copy only those settings into prompt-specific evals with `POST /v2/evals/batch`. Templates never contain prompts and remain independent from evals created from them.
+	EvalTemplates *EvalTemplates
 	// Start eval runs and inspect their lifecycle state.
 	EvalRuns *EvalRuns
 	// List runnable coding-agent harness and model combinations.
@@ -157,11 +159,11 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.8.1",
+		SDKVersion: "0.9.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.8.1 2.937.18 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.8.1",
-			GenVersion:        "2.937.18",
+			UserAgent:         "speakeasy-sdk/go 0.9.0 2.941.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
+			SDKVersion:        "0.9.0",
+			GenVersion:        "2.941.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
 		},
@@ -186,6 +188,7 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.Content = newContent(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.SiteAudits = newSiteAudits(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Evals = newEvals(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.EvalTemplates = newEvalTemplates(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalRuns = newEvalRuns(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Agents = newAgents(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Repositories = newRepositories(sdk, sdk.sdkConfiguration, sdk.hooks)
