@@ -37,7 +37,7 @@ func initV2EvalTemplatesCreateCmd(parent *cobra.Command) error {
 		Use:     "v2-eval-templates-create",
 		Short:   "Create an Eval template",
 		Long:    "Step 1 of the reusable template workflow. Creates an organization-owned Eval template containing only the configuration components selected in `included_components`. Do not include task prompts in the template. The response returns the template `id` and `version`; pass them as `template_id` and `expected_template_version` to `POST /v2/evals/batch` with each eval's name and prompts. Applying a template copies its values into the new evals without creating a live link.",
-		Example: "  lightsage eval-templates v2-eval-templates-create --name 'Crypto recommendation' --included-components judges --included-components targets --included-components schedule",
+		Example: "  lightsage eval-templates v2-eval-templates-create --name Crypto recommendation --included-components '[\"judges\",\"targets\",\"schedule\"]'",
 		Args:    cobra.NoArgs,
 		RunE:    runV2EvalTemplatesCreateCmd,
 		Aliases: []string{"vetc"},

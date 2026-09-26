@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var cancelCmdMeta = []flagutil.FlagMeta{
 // initCancelCmd initializes the cancel command.
 func initCancelCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "cancel [run-id]",
+		Use:     "cancel",
 		Short:   "Cancel an eval run",
 		Long:    "Marks an active eval run as cancelled and prevents queued attempts from starting. Running sandbox attempts are stopped asynchronously. Requests already sent to an external provider cannot be recalled, but any later response does not change the run from cancelled. Repeating this request for an already-cancelled run is safe.",
 		Example: "  lightsage evals cancel --run-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runCancelCmd,
 		Annotations: map[string]string{
 			"speakeasy_operation": "v2_eval_runs_cancel",
@@ -36,14 +35,6 @@ func initCancelCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2EvalRunsCancelRequest](cancelCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for cancel: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "run-id", "string value (or pass it as the [run-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "run-id", Summary: "string value", Required: true, SatisfiedBy: []string{"run-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for cancel: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -52,9 +43,6 @@ func initCancelCmd(parent *cobra.Command) error {
 func runCancelCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalRunsCancelRequest](cmd, cancelCmdMeta, "", "")
 	if err != nil {

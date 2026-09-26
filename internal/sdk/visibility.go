@@ -177,7 +177,7 @@ func (s *Visibility) V2VisibilityCurrentRetrieve(ctx context.Context, request *o
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -361,7 +361,7 @@ func (s *Visibility) V2VisibilityOverviewRetrieve(ctx context.Context, request *
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -545,7 +545,7 @@ func (s *Visibility) V2VisibilityCitationsList(ctx context.Context, request *ope
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{
@@ -729,7 +729,7 @@ func (s *Visibility) V2VisibilityPromptsRetrieve(ctx context.Context, request *o
 
 			var out sdkerrors.HTTPValidationError
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
-				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+				return nil, err
 			}
 
 			out.HTTPMeta = components.HTTPMetadata{

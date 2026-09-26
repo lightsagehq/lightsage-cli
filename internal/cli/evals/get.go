@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var getCmdMeta = []flagutil.FlagMeta{
 // initGetCmd initializes the get command.
 func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "get [run-id]",
+		Use:     "get",
 		Short:   "Retrieve an eval run",
 		Long:    "Returns the run's current status and progress. Once its attempts finish, the response also includes their results and analysis. Poll this until the status reaches a terminal value. Use the trace operation for the raw execution event log, or the monitor operation to follow a run live.",
 		Example: "  lightsage evals get --run-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runGetCmd,
 		Annotations: map[string]string{
 			"speakeasy_operation": "v2_eval_runs_retrieve",
@@ -36,14 +35,6 @@ func initGetCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2EvalRunsRetrieveRequest](getCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for get: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "run-id", "string value (or pass it as the [run-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "run-id", Summary: "string value", Required: true, SatisfiedBy: []string{"run-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for get: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -52,9 +43,6 @@ func initGetCmd(parent *cobra.Command) error {
 func runGetCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalRunsRetrieveRequest](cmd, getCmdMeta, "", "")
 	if err != nil {

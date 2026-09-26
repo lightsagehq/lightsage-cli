@@ -15,8 +15,8 @@ import (
 )
 
 var v2EvalConfigurationsUpdateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "eval-id", Shorthand: "e", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
-	{FlagName: "configuration-id", Shorthand: "c", FieldPath: "ConfigurationID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "eval-id", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "configuration-id", FieldPath: "ConfigurationID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "repository-id", Shorthand: "r", FieldPath: "Body.RepositoryID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "environment-id", FieldPath: "Body.EnvironmentID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var runStatusCmdMeta = []flagutil.FlagMeta{
 // initRunStatusCmd initializes the run-status command.
 func initRunStatusCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "run-status [run-id]",
+		Use:     "run-status",
 		Short:   "Get Prompt Run Status",
 		Long:    "Return status and progress for a queued prompt run.\n\nPoll this endpoint until `status` is `completed`, `failed`, or `cancelled`.\nIndividual stored results are available from `GET /v2/prompts/runs`.",
 		Example: "  lightsage prompts run-status --run-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runRunStatusCmd,
 		Aliases: []string{"rs"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initRunStatusCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2PromptRunStatusRetrieveRequest](runStatusCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for run-status: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "run-id", "Run ID returned by `POST /v2/prompts/runs`, not a stored prompt result ID. (or pass it as the [run-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "run-id", Summary: "Run ID returned by `POST /v2/prompts/runs`, not a stored prompt result ID.", Required: true, SatisfiedBy: []string{"run-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for run-status: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initRunStatusCmd(parent *cobra.Command) error {
 func runRunStatusCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2PromptRunStatusRetrieveRequest](cmd, runStatusCmdMeta, "", "")
 	if err != nil {
