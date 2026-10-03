@@ -17,7 +17,6 @@ import (
 	"net/url"
 )
 
-// AgentPreference - Compare your company head-to-head with a tracked competitor. Create a comparison with `POST /v2/agent-preference/evals`, run it with `POST /v2/eval-runs`, then read which company agents recommended.
 type AgentPreference struct {
 	rootSDK          *Lightsage
 	sdkConfiguration config.SDKConfiguration
@@ -32,9 +31,9 @@ func newAgentPreference(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, h
 	}
 }
 
-// V2AgentPreferenceCompetitorsList - List Competitors
+// CompetitorsList - List Competitors
 // Returns the tracked competitors your company can be compared against. Use a returned `id` as `competitor_id` when creating an Agent Preference eval.
-func (s *AgentPreference) V2AgentPreferenceCompetitorsList(ctx context.Context, opts ...operations.Option) (*operations.V2AgentPreferenceCompetitorsListResponse, error) {
+func (s *AgentPreference) CompetitorsList(ctx context.Context, opts ...operations.Option) (*operations.V2AgentPreferenceCompetitorsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -187,9 +186,9 @@ func (s *AgentPreference) V2AgentPreferenceCompetitorsList(ctx context.Context, 
 
 }
 
-// V2AgentPreferenceHeadToHeadRetrieve - Retrieve Head To Head
+// HeadToHeadRetrieve - Retrieve Head To Head
 // Returns how often agents recommended your company over each tracked competitor: wins, losses, ties, and win rate per competitor plus a combined record. Calculated from the most recent attempts across all Agent Preference evals, up to `limit`; `truncated` reports whether older attempts were left out.
-func (s *AgentPreference) V2AgentPreferenceHeadToHeadRetrieve(ctx context.Context, request *operations.V2AgentPreferenceHeadToHeadRetrieveRequest, opts ...operations.Option) (*operations.V2AgentPreferenceHeadToHeadRetrieveResponse, error) {
+func (s *AgentPreference) HeadToHeadRetrieve(ctx context.Context, request *operations.V2AgentPreferenceHeadToHeadRetrieveRequest, opts ...operations.Option) (*operations.V2AgentPreferenceHeadToHeadRetrieveResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -371,9 +370,9 @@ func (s *AgentPreference) V2AgentPreferenceHeadToHeadRetrieve(ctx context.Contex
 
 }
 
-// V2AgentPreferenceEvalsList - List Evals
+// EvalsList - List Evals
 // Returns all active Agent Preference evals owned by the organization.
-func (s *AgentPreference) V2AgentPreferenceEvalsList(ctx context.Context, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsListResponse, error) {
+func (s *AgentPreference) EvalsList(ctx context.Context, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -526,9 +525,9 @@ func (s *AgentPreference) V2AgentPreferenceEvalsList(ctx context.Context, opts .
 
 }
 
-// V2AgentPreferenceEvalsCreate - Create Eval
+// EvalsCreate - Create Eval
 // Creates a head-to-head comparison between your company and one tracked competitor. Each prompt asks an agent to choose, and a fixed judge records which company it recommended. Creating the eval does not start a run; pass the returned `id` as `eval_id` to `POST /v2/eval-runs`.
-func (s *AgentPreference) V2AgentPreferenceEvalsCreate(ctx context.Context, request components.CreateV2AgentPreferenceEvalRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsCreateResponse, error) {
+func (s *AgentPreference) EvalsCreate(ctx context.Context, request components.CreateV2AgentPreferenceEvalRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsCreateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -713,9 +712,9 @@ func (s *AgentPreference) V2AgentPreferenceEvalsCreate(ctx context.Context, requ
 
 }
 
-// V2AgentPreferenceEvalsRetrieve - Retrieve Eval
+// EvalsRetrieve - Retrieve Eval
 // Returns one Agent Preference eval.
-func (s *AgentPreference) V2AgentPreferenceEvalsRetrieve(ctx context.Context, request operations.V2AgentPreferenceEvalsRetrieveRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsRetrieveResponse, error) {
+func (s *AgentPreference) EvalsRetrieve(ctx context.Context, request operations.V2AgentPreferenceEvalsRetrieveRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsRetrieveResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -895,9 +894,9 @@ func (s *AgentPreference) V2AgentPreferenceEvalsRetrieve(ctx context.Context, re
 
 }
 
-// V2AgentPreferenceEvalsUpdate - Update Eval
+// EvalsUpdate - Update Eval
 // Updates an Agent Preference eval. Omitted fields remain unchanged, an empty `agent` or `tags` array clears that collection, and `persona: null` clears the saved persona. The competitor and the judge that decides the comparison cannot be changed.
-func (s *AgentPreference) V2AgentPreferenceEvalsUpdate(ctx context.Context, request operations.V2AgentPreferenceEvalsUpdateRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsUpdateResponse, error) {
+func (s *AgentPreference) EvalsUpdate(ctx context.Context, request operations.V2AgentPreferenceEvalsUpdateRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsUpdateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1084,9 +1083,9 @@ func (s *AgentPreference) V2AgentPreferenceEvalsUpdate(ctx context.Context, requ
 
 }
 
-// V2AgentPreferenceEvalsDelete - Delete Eval
+// EvalsDelete - Delete Eval
 // Permanently deletes an Agent Preference eval and returns its last saved state.
-func (s *AgentPreference) V2AgentPreferenceEvalsDelete(ctx context.Context, request operations.V2AgentPreferenceEvalsDeleteRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsDeleteResponse, error) {
+func (s *AgentPreference) EvalsDelete(ctx context.Context, request operations.V2AgentPreferenceEvalsDeleteRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsDeleteResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1266,9 +1265,9 @@ func (s *AgentPreference) V2AgentPreferenceEvalsDelete(ctx context.Context, requ
 
 }
 
-// V2AgentPreferenceResultsList - List Results
+// EvalsResultsList - List Results
 // Returns recorded attempts for an Agent Preference eval, newest first, each with whether your company won, lost, or tied against the competitor.
-func (s *AgentPreference) V2AgentPreferenceResultsList(ctx context.Context, request operations.V2AgentPreferenceResultsListRequest, opts ...operations.Option) (*operations.V2AgentPreferenceResultsListResponse, error) {
+func (s *AgentPreference) EvalsResultsList(ctx context.Context, request operations.V2AgentPreferenceResultsListRequest, opts ...operations.Option) (*operations.V2AgentPreferenceResultsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,

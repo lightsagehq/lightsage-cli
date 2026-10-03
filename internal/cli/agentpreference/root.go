@@ -11,8 +11,8 @@ import (
 func InitAgentPreferenceRoot(parent *cobra.Command) error {
 	var AgentPreferenceCmd = &cobra.Command{
 		Use:         "agent-preference",
-		Short:       "Compare your company head-to-head with a tracked competitor",
-		Long:        "Compare your company head-to-head with a tracked competitor. Create a comparison with `POST /v2/agent-preference/evals`, run it with `POST /v2/eval-runs`, then read which company agents recommended.",
+		Short:       "Operations for agent-preference",
+		Long:        "Operations for agent-preference",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -24,35 +24,35 @@ func InitAgentPreferenceRoot(parent *cobra.Command) error {
 		Aliases: []string{"ap"},
 	}
 
-	if err := initV2AgentPreferenceCompetitorsListCmd(AgentPreferenceCmd); err != nil {
+	if err := initCompetitorsListCmd(AgentPreferenceCmd); err != nil {
 		return err
 	}
 
-	if err := initV2AgentPreferenceHeadToHeadRetrieveCmd(AgentPreferenceCmd); err != nil {
+	if err := initHeadToHeadRetrieveCmd(AgentPreferenceCmd); err != nil {
 		return err
 	}
 
-	if err := initV2AgentPreferenceEvalsListCmd(AgentPreferenceCmd); err != nil {
+	if err := initEvalsListCmd(AgentPreferenceCmd); err != nil {
 		return err
 	}
 
-	if err := initV2AgentPreferenceEvalsCreateCmd(AgentPreferenceCmd); err != nil {
+	if err := initEvalsCreateCmd(AgentPreferenceCmd); err != nil {
 		return err
 	}
 
-	if err := initV2AgentPreferenceEvalsRetrieveCmd(AgentPreferenceCmd); err != nil {
+	if err := initEvalsRetrieveCmd(AgentPreferenceCmd); err != nil {
 		return err
 	}
 
-	if err := initV2AgentPreferenceEvalsUpdateCmd(AgentPreferenceCmd); err != nil {
+	if err := initEvalsUpdateCmd(AgentPreferenceCmd); err != nil {
 		return err
 	}
 
-	if err := initV2AgentPreferenceEvalsDeleteCmd(AgentPreferenceCmd); err != nil {
+	if err := initEvalsDeleteCmd(AgentPreferenceCmd); err != nil {
 		return err
 	}
 
-	if err := initV2AgentPreferenceResultsListCmd(AgentPreferenceCmd); err != nil {
+	if err := initEvalsResultsListCmd(AgentPreferenceCmd); err != nil {
 		return err
 	}
 

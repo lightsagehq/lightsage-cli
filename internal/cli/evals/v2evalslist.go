@@ -17,7 +17,7 @@ func initV2EvalsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-evals-list",
 		Short:   "List Evals",
-		Long:    "Returns all active eval definitions owned by the organization.",
+		Long:    "Returns all active eval definitions owned by the organization. Agent Preference evals are not included; list them with `GET /v2/agent-preference/evals`.",
 		Example: "  lightsage evals v2-evals-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsListCmd,

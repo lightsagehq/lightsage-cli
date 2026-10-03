@@ -69,8 +69,7 @@ type Lightsage struct {
 	// Select reusable judges, targets, schedules, metadata, and runtime settings with `POST /v2/eval-templates`, then copy only those settings into prompt-specific evals with `POST /v2/evals/batch`. Templates never contain prompts and remain independent from evals created from them.
 	EvalTemplates *EvalTemplates
 	// Start eval runs and inspect their lifecycle state.
-	EvalRuns *EvalRuns
-	// Compare your company head-to-head with a tracked competitor. Create a comparison with `POST /v2/agent-preference/evals`, run it with `POST /v2/eval-runs`, then read which company agents recommended.
+	EvalRuns        *EvalRuns
 	AgentPreference *AgentPreference
 	// List runnable coding-agent harness and model combinations.
 	Agents *Agents
@@ -159,10 +158,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.11.4",
+		SDKVersion: "0.11.5",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.11.4 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.11.4",
+			UserAgent:         "speakeasy-sdk/go 0.11.5 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
+			SDKVersion:        "0.11.5",
 			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,

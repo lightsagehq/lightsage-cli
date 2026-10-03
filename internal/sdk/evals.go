@@ -33,7 +33,7 @@ func newEvals(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *hook
 }
 
 // V2EvalsList - List Evals
-// Returns all active eval definitions owned by the organization.
+// Returns all active eval definitions owned by the organization. Agent Preference evals are not included; list them with `GET /v2/agent-preference/evals`.
 func (s *Evals) V2EvalsList(ctx context.Context, opts ...operations.Option) (*operations.V2EvalsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
