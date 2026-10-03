@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -21,11 +22,11 @@ var v2RepositoriesDeleteCmdMeta = []flagutil.FlagMeta{
 // initV2RepositoriesDeleteCmd initializes the v2-repositories-delete command.
 func initV2RepositoriesDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-repositories-delete",
+		Use:     "v2-repositories-delete [repository-id]",
 		Short:   "Delete Repository",
 		Long:    "Permanently deletes a repository workspace and returns its last saved state.",
 		Example: "  lightsage repositories v2-repositories-delete --repository-id <id>",
-		Args:    cobra.NoArgs,
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2RepositoriesDeleteCmd,
 		Aliases: []string{"vrd"},
 		Annotations: map[string]string{
@@ -36,6 +37,14 @@ func initV2RepositoriesDeleteCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2RepositoriesDeleteRequest](v2RepositoriesDeleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-repositories-delete: %w", err)
 	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "repository-id", "string value (or pass it as the [repository-id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "repository-id", Summary: "string value", Required: true, SatisfiedBy: []string{"repository-id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for v2-repositories-delete: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -44,6 +53,9 @@ func initV2RepositoriesDeleteCmd(parent *cobra.Command) error {
 func runV2RepositoriesDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2RepositoriesDeleteRequest](cmd, v2RepositoriesDeleteCmdMeta, "", "")
 	if err != nil {

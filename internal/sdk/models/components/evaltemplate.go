@@ -6,7 +6,6 @@ package components
 import (
 	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
-	"time"
 )
 
 // EvalTemplateEvalType - Kind of eval the template creates. A template only applies to evals of the same type.
@@ -95,14 +94,14 @@ type EvalTemplate struct {
 	// Attempt count copied when `runs` is included.
 	RunsPerExecution *int64 `default:"1" json:"runs_per_execution"`
 	// Reusable runtime resources copied into each created eval.
-	Runtime   *EvalTemplateRuntime                         `json:"runtime,omitzero"`
-	ID        string                                       `json:"id"`
-	OrgID     string                                       `json:"org_id"`
-	Version   int64                                        `json:"version"`
-	CreatedBy optionalnullable.OptionalNullable[string]    `json:"created_by,omitzero"`
-	CreatedAt time.Time                                    `json:"created_at"`
-	UpdatedAt time.Time                                    `json:"updated_at"`
-	DeletedAt optionalnullable.OptionalNullable[time.Time] `json:"deleted_at,omitzero"`
+	Runtime   *EvalTemplateRuntime                      `json:"runtime,omitzero"`
+	ID        string                                    `json:"id"`
+	OrgID     string                                    `json:"org_id"`
+	Version   int64                                     `json:"version"`
+	CreatedBy optionalnullable.OptionalNullable[string] `json:"created_by,omitzero"`
+	CreatedAt string                                    `json:"created_at"`
+	UpdatedAt string                                    `json:"updated_at"`
+	DeletedAt optionalnullable.OptionalNullable[string] `json:"deleted_at,omitzero"`
 }
 
 func (e EvalTemplate) MarshalJSON() ([]byte, error) {
@@ -235,21 +234,21 @@ func (e *EvalTemplate) GetCreatedBy() optionalnullable.OptionalNullable[string] 
 	return e.CreatedBy
 }
 
-func (e *EvalTemplate) GetCreatedAt() time.Time {
+func (e *EvalTemplate) GetCreatedAt() string {
 	if e == nil {
-		return time.Time{}
+		return ""
 	}
 	return e.CreatedAt
 }
 
-func (e *EvalTemplate) GetUpdatedAt() time.Time {
+func (e *EvalTemplate) GetUpdatedAt() string {
 	if e == nil {
-		return time.Time{}
+		return ""
 	}
 	return e.UpdatedAt
 }
 
-func (e *EvalTemplate) GetDeletedAt() optionalnullable.OptionalNullable[time.Time] {
+func (e *EvalTemplate) GetDeletedAt() optionalnullable.OptionalNullable[string] {
 	if e == nil {
 		return nil
 	}

@@ -23,7 +23,9 @@ type V2EvalResultSummary struct {
 	// Checks that failed, listed even when the result passed overall. Deductions from checks that passed are in `grader_results[].deductions`, not here.
 	FailureReasons optionalnullable.OptionalNullable[[]string] `json:"failure_reasons,omitzero"`
 	// Per-check verdicts behind `score`, including deductions recorded by passing checks.
-	GraderResults        []PublicGraderResult                                   `json:"grader_results,omitzero"`
+	GraderResults []PublicGraderResult `json:"grader_results,omitzero"`
+	// Which company the agent recommended. Present only for Agent Preference evals that produced a usable recommendation.
+	PreferenceResult     optionalnullable.OptionalNullable[V2PreferenceResult]  `json:"preference_result,omitzero"`
 	LatencyMs            optionalnullable.OptionalNullable[int64]               `json:"latency_ms,omitzero"`
 	SearchGrounding      optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
 	WebRetrievalObserved optionalnullable.OptionalNullable[bool]                `json:"web_retrieval_observed,omitzero"`
@@ -115,6 +117,13 @@ func (v *V2EvalResultSummary) GetGraderResults() []PublicGraderResult {
 		return nil
 	}
 	return v.GraderResults
+}
+
+func (v *V2EvalResultSummary) GetPreferenceResult() optionalnullable.OptionalNullable[V2PreferenceResult] {
+	if v == nil {
+		return nil
+	}
+	return v.PreferenceResult
 }
 
 func (v *V2EvalResultSummary) GetLatencyMs() optionalnullable.OptionalNullable[int64] {

@@ -17,8 +17,8 @@ import (
 var v2PromptRunsListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "prompt-id", FieldPath: "PromptID", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional prompt ID."},
 	{FlagName: "platform-id", FieldPath: "PlatformID", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional answer-platform ID."},
-	{FlagName: "start-date", Shorthand: "s", FieldPath: "StartDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive start date in `YYYY-MM-DD` format."},
-	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive end date in `YYYY-MM-DD` format."},
+	{FlagName: "start-date", Shorthand: "s", FieldPath: "StartDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive start date in 'YYYY-MM-DD' format."},
+	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive end date in 'YYYY-MM-DD' format."},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 25, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 100, Description: "integer value"},
 	{FlagName: "offset", FieldPath: "Offset", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "integer value"},
 }

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -15,10 +16,10 @@ import (
 )
 
 var v2PromptsUpdateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "prompt-id", FieldPath: "PromptID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "prompt-id", Shorthand: "p", FieldPath: "PromptID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "text", FieldPath: "Body.Text", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
-	{FlagName: "topic-id", FieldPath: "Body.TopicID", Kind: flagutil.FlagKindString, Optional: true, Description: "Prompt topic ID from `GET /v2/prompts/topics`."},
-	{FlagName: "platform-ids", FieldPath: "Body.PlatformIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"platform_ids,omitempty"`, Description: "Replacement list of answer-platform IDs."},
+	{FlagName: "topic-id", FieldPath: "Body.TopicID", Kind: flagutil.FlagKindString, Optional: true, Description: "Prompt topic ID from 'GET /v2/prompts/topics'."},
+	{FlagName: "platform-ids", FieldPath: "Body.PlatformIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"platform_ids,omitempty"`, Description: "Replacement list of answer-platform IDs. (JSON array)"},
 	{FlagName: "status", Shorthand: "s", FieldPath: "Body.Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"active", "inactive"}, Description: "options: active, inactive"},
 	{FlagName: "run-settings", Shorthand: "r", FieldPath: "Body.RunSettings", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"run_settings,omitempty"`, Description: "Run settings that apply to coding-agent runs of this prompt. Omitted fields keep their current or default values."},
 }
@@ -26,11 +27,11 @@ var v2PromptsUpdateCmdMeta = []flagutil.FlagMeta{
 // initV2PromptsUpdateCmd initializes the v2-prompts-update command.
 func initV2PromptsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-prompts-update",
+		Use:     "v2-prompts-update [prompt-id]",
 		Short:   "Update Prompt",
 		Long:    "Updates a prompt's text, topic, platforms, lifecycle status, or coding-agent run settings. Omitted fields remain unchanged.",
 		Example: "  lightsage prompts v2-prompts-update --prompt-id <id>",
-		Args:    cobra.NoArgs,
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2PromptsUpdateCmd,
 		Aliases: []string{"vpu"},
 		Annotations: map[string]string{
@@ -49,6 +50,14 @@ func initV2PromptsUpdateCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
+	if err := flagutil.DeclarePositionalFlag(cmd, "prompt-id", "string value (or pass it as the [prompt-id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "prompt-id", Summary: "string value", Required: true, SatisfiedBy: []string{"prompt-id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for v2-prompts-update: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -60,6 +69,9 @@ func runV2PromptsUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
 		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_prompts_update")
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2PromptsUpdateRequest](cmd, v2PromptsUpdateCmdMeta, "Body", "body")
 	if err != nil {

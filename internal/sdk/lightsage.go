@@ -3,7 +3,7 @@
 
 package sdk
 
-// Generated from OpenAPI doc version 1.0.0 and generator version 2.937.18
+// Generated from OpenAPI doc version 1.0.0 and generator version 2.943.0
 
 import (
 	"context"
@@ -70,6 +70,8 @@ type Lightsage struct {
 	EvalTemplates *EvalTemplates
 	// Start eval runs and inspect their lifecycle state.
 	EvalRuns *EvalRuns
+	// Compare your company head-to-head with a tracked competitor. Create a comparison with `POST /v2/agent-preference/evals`, run it with `POST /v2/eval-runs`, then read which company agents recommended.
+	AgentPreference *AgentPreference
 	// List runnable coding-agent harness and model combinations.
 	Agents *Agents
 	// Manage reusable Git repository workspaces.
@@ -157,11 +159,11 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.11.3",
+		SDKVersion: "0.11.4",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.11.3 2.937.18 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.11.3",
-			GenVersion:        "2.937.18",
+			UserAgent:         "speakeasy-sdk/go 0.11.4 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
+			SDKVersion:        "0.11.4",
+			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
 		},
@@ -187,6 +189,7 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.Evals = newEvals(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalTemplates = newEvalTemplates(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalRuns = newEvalRuns(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.AgentPreference = newAgentPreference(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Agents = newAgents(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Repositories = newRepositories(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Environments = newEnvironments(sdk, sdk.sdkConfiguration, sdk.hooks)

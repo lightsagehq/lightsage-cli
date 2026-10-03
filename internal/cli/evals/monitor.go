@@ -15,7 +15,7 @@ import (
 )
 
 var monitorCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "run-id", Shorthand: "r", FieldPath: "RunID", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Parent run ID returned by `POST /v2/eval-runs`. Omit to capture all currently active eval runs."},
+	{FlagName: "run-id", Shorthand: "r", FieldPath: "RunID", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Parent run ID returned by 'POST /v2/eval-runs'. Omit to capture all currently active eval runs."},
 	{FlagName: "detail", FieldPath: "Detail", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "summary", EnumValues: []string{"summary", "verbose"}, Description: "Reduced activity or the full sanitized durable trace. (options: summary, verbose)"},
 	{FlagName: "after-id", Shorthand: "a", FieldPath: "AfterID", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "Durable child-event cursor used when reconnecting."},
 }

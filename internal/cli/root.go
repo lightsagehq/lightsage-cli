@@ -6,6 +6,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"github.com/lightsagehq/cli/internal/cli/agentpreference"
 	"github.com/lightsagehq/cli/internal/cli/agents"
 	"github.com/lightsagehq/cli/internal/cli/clis"
 	"github.com/lightsagehq/cli/internal/cli/environments"
@@ -58,7 +59,7 @@ func NewRootCommand() (*cobra.Command, error) {
 			if usage.UsageRequested(cmd) {
 				return nil
 			}
-			if err := flagutil.ValidateEnumFlag(cmd, "output-format", output.Formats); err != nil {
+			if err := flagutil.ValidateOutputFormatFlag(cmd, output.Formats); err != nil {
 				return err
 			}
 			if err := flagutil.ValidateEnumFlag(cmd, "color", []string{"auto", "always", "never"}); err != nil {
@@ -98,6 +99,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := evalruns.InitEvalRunsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init eval-runs: %w", err)
+	}
+	if err := agentpreference.InitAgentPreferenceRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init agent-preference: %w", err)
 	}
 	if err := agents.InitAgentsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init agents: %w", err)

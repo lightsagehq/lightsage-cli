@@ -17,17 +17,17 @@ import (
 
 var v2EvalsCreateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "[required]"},
-	{FlagName: "prompts", FieldPath: "Prompts", Kind: flagutil.FlagKindStringArray, Required: true, Description: "Task prompts. CLI clients expose this as repeatable `--prompt`. [required]"},
-	{FlagName: "judges", Shorthand: "j", FieldPath: "Judges", Kind: flagutil.FlagKindStringArray, Required: true, Description: "Plain-text success criteria. CLI clients expose this as repeatable `--judge`. [required]"},
-	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Runnable agents from `GET /v2/agents`. An empty array saves the eval without default agents. CLI clients expose repeatable `--agent`."},
+	{FlagName: "prompts", FieldPath: "Prompts", Kind: flagutil.FlagKindStringArray, Required: true, Description: "Task prompts. CLI clients expose this as repeatable '--prompt'. [required]"},
+	{FlagName: "judges", Shorthand: "j", FieldPath: "Judges", Kind: flagutil.FlagKindStringArray, Required: true, Description: "Plain-text success criteria. CLI clients expose this as repeatable '--judge'. [required]"},
+	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Runnable agents from 'GET /v2/agents'. An empty array saves the eval without default agents. CLI clients expose repeatable '--agent'."},
 	{FlagName: "persona", FieldPath: "Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional perspective applied to the whole eval. It is stored as metadata and does not change prompts or multiply attempts."},
-	{FlagName: "clis", FieldPath: "Clis", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. CLI clients expose repeatable `--cli`."},
-	{FlagName: "mcps", Shorthand: "m", FieldPath: "Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "Saved MCP references or inline portable MCP definitions."},
-	{FlagName: "setup-commands", FieldPath: "SetupCommands", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Shell commands run sequentially in the prepared repository before the agent starts. CLI clients expose repeatable `--setup-command`."},
-	{FlagName: "cleanup-commands", FieldPath: "CleanupCommands", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. CLI clients expose repeatable `--cleanup-command`."},
+	{FlagName: "clis", FieldPath: "Clis", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from 'GET /v2/clis'; every other value is run as an installation command. CLI clients expose repeatable '--cli'."},
+	{FlagName: "mcps", Shorthand: "m", FieldPath: "Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "Saved MCP references or inline portable MCP definitions. (JSON array)"},
+	{FlagName: "setup-commands", FieldPath: "SetupCommands", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Shell commands run sequentially in the prepared repository before the agent starts. CLI clients expose repeatable '--setup-command'."},
+	{FlagName: "cleanup-commands", FieldPath: "CleanupCommands", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. CLI clients expose repeatable '--cleanup-command'."},
 	{FlagName: "search-grounding", FieldPath: "SearchGrounding", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"disabled", "enabled", "default"}, Description: "Requested web-retrieval behavior for an eval run. (options: disabled, enabled, default)"},
 	{FlagName: "runs", Shorthand: "r", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 1, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "Independent attempts for every prompt-agent pair."},
-	{FlagName: "tags", Shorthand: "t", FieldPath: "Tags", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Optional labels for organizing the eval. CLI clients may expose this string array as a repeatable `--tag` flag."},
+	{FlagName: "tags", Shorthand: "t", FieldPath: "Tags", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Optional labels for organizing the eval. CLI clients may expose this string array as a repeatable '--tag' flag."},
 }
 
 // initV2EvalsCreateCmd initializes the v2-evals-create command.
@@ -36,7 +36,7 @@ func initV2EvalsCreateCmd(parent *cobra.Command) error {
 		Use:     "v2-evals-create",
 		Short:   "Create Eval",
 		Long:    "Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, grounding policy, repeat count, and tags are saved with the eval. `search_grounding` supports `disabled`, `enabled`, and `default`; `default` preserves normal platform behavior. Creating the eval does not start a run and does not accept secret environment values.",
-		Example: "  lightsage evals v2-evals-create --name SDK installation --prompts '[\"Install the SDK and send a successful request.\"]' --judges '[\"The SDK is installed and the request succeeds.\"]'",
+		Example: "  lightsage evals v2-evals-create --name 'SDK installation' --prompts 'Install the SDK and send a successful request.' --judges 'The SDK is installed and the request succeeds.'",
 		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsCreateCmd,
 		Aliases: []string{"vec"},

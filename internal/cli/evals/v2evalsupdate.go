@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -17,27 +18,27 @@ import (
 var v2EvalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "eval-id", Shorthand: "e", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
-	{FlagName: "prompts", FieldPath: "Body.Prompts", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"prompts,omitempty"`, Description: "list of values"},
-	{FlagName: "judges", Shorthand: "j", FieldPath: "Body.Judges", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"judges,omitempty"`, Description: "Replacement success criteria for the eval."},
-	{FlagName: "agent", Shorthand: "a", FieldPath: "Body.Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "list of values"},
+	{FlagName: "prompts", FieldPath: "Body.Prompts", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"prompts,omitempty"`, Description: "JSON array"},
+	{FlagName: "judges", Shorthand: "j", FieldPath: "Body.Judges", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"judges,omitempty"`, Description: "Replacement success criteria for the eval. (JSON array)"},
+	{FlagName: "agent", Shorthand: "a", FieldPath: "Body.Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "JSON array"},
 	{FlagName: "persona", FieldPath: "Body.Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Replacement eval persona. Pass null to clear it; omit it to leave the saved value unchanged."},
-	{FlagName: "clis", FieldPath: "Body.Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Pass an empty array to clear all CLIs."},
-	{FlagName: "mcps", Shorthand: "m", FieldPath: "Body.Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "list of values"},
-	{FlagName: "setup-commands", FieldPath: "Body.SetupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"setup_commands,omitempty"`, Description: "Replacement setup commands. Pass an empty array to clear all saved setup commands."},
-	{FlagName: "cleanup-commands", FieldPath: "Body.CleanupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cleanup_commands,omitempty"`, Description: "Replacement cleanup commands. Pass an empty array to clear all saved cleanup commands."},
+	{FlagName: "clis", FieldPath: "Body.Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Pass an empty array to clear all CLIs. (JSON array)"},
+	{FlagName: "mcps", Shorthand: "m", FieldPath: "Body.Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "JSON array"},
+	{FlagName: "setup-commands", FieldPath: "Body.SetupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"setup_commands,omitempty"`, Description: "Replacement setup commands. Pass an empty array to clear all saved setup commands. (JSON array)"},
+	{FlagName: "cleanup-commands", FieldPath: "Body.CleanupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cleanup_commands,omitempty"`, Description: "Replacement cleanup commands. Pass an empty array to clear all saved cleanup commands. (JSON array)"},
 	{FlagName: "search-grounding", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"search_grounding,omitempty"`, Description: "Replacement web-retrieval policy. Omit it to keep the saved value. (options: disabled, enabled, default)"},
 	{FlagName: "runs", Shorthand: "r", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
-	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "Replacement labels for the eval. Pass an empty array to clear all tags."},
+	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "Replacement labels for the eval. Pass an empty array to clear all tags. (JSON array)"},
 }
 
 // initV2EvalsUpdateCmd initializes the v2-evals-update command.
 func initV2EvalsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-evals-update",
+		Use:     "v2-evals-update [eval-id]",
 		Short:   "Update Eval",
 		Long:    "Updates a reusable eval simulation definition. Omitted fields remain unchanged. Empty `agent`, `clis`, `mcps`, `setup_commands`, `cleanup_commands`, or `tags` arrays clear those collections, and `persona: null` clears the saved persona.",
 		Example: "  lightsage evals v2-evals-update --eval-id <id>",
-		Args:    cobra.NoArgs,
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2EvalsUpdateCmd,
 		Aliases: []string{"veu"},
 		Annotations: map[string]string{
@@ -56,6 +57,14 @@ func initV2EvalsUpdateCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
+	if err := flagutil.DeclarePositionalFlag(cmd, "eval-id", "string value (or pass it as the [eval-id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "eval-id", Summary: "string value", Required: true, SatisfiedBy: []string{"eval-id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for v2-evals-update: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -67,6 +76,9 @@ func runV2EvalsUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
 		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_evals_update")
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalsUpdateRequest](cmd, v2EvalsUpdateCmdMeta, "Body", "body")
 	if err != nil {
