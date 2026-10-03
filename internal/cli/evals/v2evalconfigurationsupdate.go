@@ -15,15 +15,15 @@ import (
 )
 
 var v2EvalConfigurationsUpdateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "eval-id", Shorthand: "e", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
-	{FlagName: "configuration-id", Shorthand: "c", FieldPath: "ConfigurationID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "eval-id", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "configuration-id", FieldPath: "ConfigurationID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "string value"},
 	{FlagName: "repository-id", Shorthand: "r", FieldPath: "Body.RepositoryID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "environment-id", FieldPath: "Body.EnvironmentID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
-	{FlagName: "mcp-server-ids", Shorthand: "m", FieldPath: "Body.McpServerIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcp_server_ids,omitempty"`, Description: "JSON array"},
-	{FlagName: "cli-ids", FieldPath: "Body.CliIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cli_ids,omitempty"`, Description: "JSON array"},
-	{FlagName: "skill-ids", FieldPath: "Body.SkillIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"skill_ids,omitempty"`, Description: "JSON array"},
-	{FlagName: "skills", FieldPath: "Body.Skills", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"skills,omitempty"`, Description: "Public skill packages saved with this configuration, using GitHub 'owner/repository' references. (JSON array)"},
+	{FlagName: "mcp-server-ids", Shorthand: "m", FieldPath: "Body.McpServerIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcp_server_ids,omitempty"`, Description: "list of values"},
+	{FlagName: "cli-ids", FieldPath: "Body.CliIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cli_ids,omitempty"`, Description: "list of values"},
+	{FlagName: "skill-ids", FieldPath: "Body.SkillIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"skill_ids,omitempty"`, Description: "list of values"},
+	{FlagName: "skills", FieldPath: "Body.Skills", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"skills,omitempty"`, Description: "Public skill packages saved with this configuration, using GitHub `owner/repository` references."},
 	{FlagName: "include-docs", Shorthand: "i", FieldPath: "Body.IncludeDocs", Kind: flagutil.FlagKindBool, Optional: true, Description: "boolean flag"},
 	{FlagName: "search-grounding", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"search_grounding,omitempty"`, Description: "Replacement web-retrieval policy. Omit it to keep the saved value. (options: disabled, enabled, default)"},
 }

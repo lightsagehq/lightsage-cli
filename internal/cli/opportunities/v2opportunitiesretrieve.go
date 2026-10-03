@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -18,18 +17,18 @@ import (
 var v2OpportunitiesRetrieveCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "opportunity-id", FieldPath: "OpportunityID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "since", FieldPath: "Since", Kind: flagutil.FlagKindString, Optional: true, Description: "Relative or absolute window start."},
-	{FlagName: "start-date", FieldPath: "StartDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive start date; overrides 'since'."},
+	{FlagName: "start-date", FieldPath: "StartDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive start date; overrides `since`."},
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive end date; defaults to today."},
 }
 
 // initV2OpportunitiesRetrieveCmd initializes the v2-opportunities-retrieve command.
 func initV2OpportunitiesRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-opportunities-retrieve [opportunity-id]",
+		Use:     "v2-opportunities-retrieve",
 		Short:   "Retrieve Opportunity",
 		Long:    "Returns one computed opportunity and its execution context for the selected date window.",
 		Example: "  lightsage opportunities v2-opportunities-retrieve --opportunity-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2OpportunitiesRetrieveCmd,
 		Aliases: []string{"vor"},
 		Annotations: map[string]string{
@@ -40,14 +39,6 @@ func initV2OpportunitiesRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2OpportunitiesRetrieveRequest](v2OpportunitiesRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-opportunities-retrieve: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "opportunity-id", "string value (or pass it as the [opportunity-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "opportunity-id", Summary: "string value", Required: true, SatisfiedBy: []string{"opportunity-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-opportunities-retrieve: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -56,9 +47,6 @@ func initV2OpportunitiesRetrieveCmd(parent *cobra.Command) error {
 func runV2OpportunitiesRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2OpportunitiesRetrieveRequest](cmd, v2OpportunitiesRetrieveCmdMeta, "", "")
 	if err != nil {

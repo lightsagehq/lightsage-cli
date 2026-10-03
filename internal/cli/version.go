@@ -15,7 +15,7 @@ import (
 // which propagates the value here (see cmd/lightsage/main.go):
 //
 //	go build -ldflags "-X main.version=x.y.z" ./cmd/lightsage
-var Version = "0.11.2"
+var Version = "0.11.3"
 
 // BuildTime is optionally set at build time via ldflags targeting the main package.
 var BuildTime string
@@ -36,28 +36,24 @@ overridden at build time using Go linker flags:
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())
 			}
-			return printVersion(cmd)
+			if output.IsMachineMode(cmd) {
+				info := map[string]any{"name": "lightsage", "version": Version}
+				if BuildTime != "" {
+					info["build_time"] = BuildTime
+				}
+				return output.LocalResult(cmd, info)
+			}
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "lightsage %s\n", Version); err != nil {
+				return err
+			}
+			if BuildTime != "" {
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Built: %s\n", BuildTime); err != nil {
+					return err
+				}
+			}
+			return nil
 		},
 	}
 	parent.AddCommand(cmd)
-	return nil
-}
-
-func printVersion(cmd *cobra.Command) error {
-	if output.IsMachineMode(cmd) {
-		info := map[string]any{"name": "lightsage", "version": Version}
-		if BuildTime != "" {
-			info["build_time"] = BuildTime
-		}
-		return output.LocalResult(cmd, info)
-	}
-	if _, err := fmt.Fprintf(cmd.OutOrStdout(), "lightsage %s\n", Version); err != nil {
-		return err
-	}
-	if BuildTime != "" {
-		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Built: %s\n", BuildTime); err != nil {
-			return err
-		}
-	}
 	return nil
 }

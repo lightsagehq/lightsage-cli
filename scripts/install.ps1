@@ -15,6 +15,8 @@
 [CmdletBinding()]
 param()
 
+$ErrorActionPreference = 'Stop'
+
 # Configuration
 $Repo = "lightsagehq/cli"
 $BinaryName = "lightsage.exe"
@@ -38,7 +40,8 @@ function Get-LatestVersion {
         return $response.tag_name
     }
     catch {
-        throw "Failed to get latest version: $_"
+        Write-ColorOutput "Failed to get latest version: $_" -Color Red
+        exit 1
     }
 }
 
@@ -48,7 +51,8 @@ function Get-Architecture {
         "AMD64" { return "x86_64" }
         "ARM64" { return "arm64" }
         default {
-            throw "Unsupported architecture: $arch"
+            Write-ColorOutput "Unsupported architecture: $arch" -Color Red
+            exit 1
         }
     }
 }
@@ -83,7 +87,9 @@ function Install-CLI {
             Invoke-WebRequest -Uri $downloadUrl -OutFile $archivePath -UseBasicParsing
         }
         catch {
-            throw "Failed to download from ${downloadUrl}: $_"
+            Write-ColorOutput "Failed to download from $downloadUrl" -Color Red
+            Write-ColorOutput "Error: $_" -Color Red
+            exit 1
         }
 
         Write-ColorOutput "Download complete" -Color Green
@@ -136,13 +142,10 @@ function Install-CLI {
 }
 
 # Main execution
-& {
-    $ErrorActionPreference = 'Stop'
-
-    try {
-        Install-CLI
-    }
-    catch {
-        throw "Installation failed: $_"
-    }
+try {
+    Install-CLI
+}
+catch {
+    Write-ColorOutput "Installation failed: $_" -Color Red
+    exit 1
 }

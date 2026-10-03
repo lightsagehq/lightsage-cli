@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var v2PromptsDeleteCmdMeta = []flagutil.FlagMeta{
 // initV2PromptsDeleteCmd initializes the v2-prompts-delete command.
 func initV2PromptsDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-prompts-delete [prompt-id]",
+		Use:     "v2-prompts-delete",
 		Short:   "Delete Prompt",
 		Long:    "Archives the prompt and excludes it from normal listings while preserving its historical run data.",
 		Example: "  lightsage prompts v2-prompts-delete --prompt-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2PromptsDeleteCmd,
 		Aliases: []string{"vpd"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initV2PromptsDeleteCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2PromptsDeleteRequest](v2PromptsDeleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-prompts-delete: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "prompt-id", "string value (or pass it as the [prompt-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "prompt-id", Summary: "string value", Required: true, SatisfiedBy: []string{"prompt-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-prompts-delete: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initV2PromptsDeleteCmd(parent *cobra.Command) error {
 func runV2PromptsDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2PromptsDeleteRequest](cmd, v2PromptsDeleteCmdMeta, "", "")
 	if err != nil {

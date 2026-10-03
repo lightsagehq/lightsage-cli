@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var v2SiteAuditsRetrieveCmdMeta = []flagutil.FlagMeta{
 // initV2SiteAuditsRetrieveCmd initializes the v2-site-audits-retrieve command.
 func initV2SiteAuditsRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-site-audits-retrieve [site-id]",
+		Use:     "v2-site-audits-retrieve",
 		Short:   "Retrieve Site Audit",
 		Long:    "Returns one audited page with its score, priority, supporting evidence, and recommended fixes.",
 		Example: "  lightsage site-audits v2-site-audits-retrieve --site-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2SiteAuditsRetrieveCmd,
 		Aliases: []string{"vsar"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initV2SiteAuditsRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2SiteAuditsRetrieveRequest](v2SiteAuditsRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-site-audits-retrieve: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "site-id", "string value (or pass it as the [site-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "site-id", Summary: "string value", Required: true, SatisfiedBy: []string{"site-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-site-audits-retrieve: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initV2SiteAuditsRetrieveCmd(parent *cobra.Command) error {
 func runV2SiteAuditsRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2SiteAuditsRetrieveRequest](cmd, v2SiteAuditsRetrieveCmdMeta, "", "")
 	if err != nil {

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var v2RepositoriesRetrieveCmdMeta = []flagutil.FlagMeta{
 // initV2RepositoriesRetrieveCmd initializes the v2-repositories-retrieve command.
 func initV2RepositoriesRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-repositories-retrieve [repository-id]",
+		Use:     "v2-repositories-retrieve",
 		Short:   "Retrieve Repository",
 		Long:    "Returns one reusable repository workspace.",
 		Example: "  lightsage repositories v2-repositories-retrieve --repository-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2RepositoriesRetrieveCmd,
 		Aliases: []string{"vrr"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initV2RepositoriesRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2RepositoriesRetrieveRequest](v2RepositoriesRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-repositories-retrieve: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "repository-id", "string value (or pass it as the [repository-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "repository-id", Summary: "string value", Required: true, SatisfiedBy: []string{"repository-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-repositories-retrieve: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initV2RepositoriesRetrieveCmd(parent *cobra.Command) error {
 func runV2RepositoriesRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2RepositoriesRetrieveRequest](cmd, v2RepositoriesRetrieveCmdMeta, "", "")
 	if err != nil {

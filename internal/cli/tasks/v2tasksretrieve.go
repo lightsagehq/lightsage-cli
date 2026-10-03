@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +21,11 @@ var v2TasksRetrieveCmdMeta = []flagutil.FlagMeta{
 // initV2TasksRetrieveCmd initializes the v2-tasks-retrieve command.
 func initV2TasksRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-tasks-retrieve [task-id]",
+		Use:     "v2-tasks-retrieve",
 		Short:   "Retrieve Task",
 		Long:    "Returns one persisted task and its execution prompt.",
 		Example: "  lightsage tasks v2-tasks-retrieve --task-id <id>",
-		Args:    flagutil.PositionalFlagArgs,
+		Args:    cobra.NoArgs,
 		RunE:    runV2TasksRetrieveCmd,
 		Aliases: []string{"vtr"},
 		Annotations: map[string]string{
@@ -37,14 +36,6 @@ func initV2TasksRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2TasksRetrieveRequest](v2TasksRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-tasks-retrieve: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "task-id", "string value (or pass it as the [task-id] argument)", true); err != nil {
-		return err
-	}
-	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "task-id", Summary: "string value", Required: true, SatisfiedBy: []string{"task-id"}},
-	}}); err != nil {
-		return fmt.Errorf("declare interactive arguments for v2-tasks-retrieve: %w", err)
-	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -53,9 +44,6 @@ func initV2TasksRetrieveCmd(parent *cobra.Command) error {
 func runV2TasksRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
-	}
-	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
-		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2TasksRetrieveRequest](cmd, v2TasksRetrieveCmdMeta, "", "")
 	if err != nil {

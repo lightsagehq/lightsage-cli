@@ -16,7 +16,7 @@ import (
 )
 
 var runCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "prompt-ids", Shorthand: "p", FieldPath: "PromptIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"prompt_ids,omitempty"`, Description: "Prompt IDs from 'GET /v2/prompts'. Omit this field to run all active prompts. (JSON array)"},
+	{FlagName: "prompt-ids", Shorthand: "p", FieldPath: "PromptIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"prompt_ids,omitempty"`, Description: "Prompt IDs from `GET /v2/prompts`. Omit this field to run all active prompts."},
 	{FlagName: "force", Shorthand: "f", FieldPath: "Force", Kind: flagutil.FlagKindBool, Optional: true, HasDefault: true, Description: "Run even when a prompt already ran today on the configured platform and model."},
 }
 

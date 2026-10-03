@@ -320,75 +320,6 @@ func OverridePromptRequirement(cmd *cobra.Command, name string, required, prompt
 	return nil
 }
 
-const (
-	AnnotationPositionalFlag     = "speakeasy_positional_flag"
-	annotationPositionalRequired = "speakeasy_positional_required"
-)
-
-func DeclarePositionalFlag(cmd *cobra.Command, name, usage string, required bool) error {
-	f := cmd.Flags().Lookup(name)
-	if f == nil {
-		return fmt.Errorf("cannot declare positional for unknown flag --%s", name)
-	}
-	if err := OverridePromptRequirement(cmd, name, false, false); err != nil {
-		return err
-	}
-	f.Usage = usage
-	if cmd.Annotations == nil {
-		cmd.Annotations = map[string]string{}
-	}
-	cmd.Annotations[AnnotationPositionalFlag] = name
-	if required {
-		cmd.Annotations[annotationPositionalRequired] = "true"
-	}
-	return nil
-}
-
-func PositionalFlagArgs(cmd *cobra.Command, args []string) error {
-	name := cmd.Annotations[AnnotationPositionalFlag]
-	if name == "" {
-		return cobra.NoArgs(cmd, args)
-	}
-	if err := cobra.MaximumNArgs(1)(cmd, args); err != nil {
-		return err
-	}
-	if len(args) == 0 {
-		return nil
-	}
-	value := args[0]
-	if FlagChanged(cmd, name) {
-		return fmt.Errorf("pass %s once: as the [%s] argument or via --%s, not both", name, name, name)
-	}
-	// Only reachable after "--": "op -- --dry-run" must not send a live request.
-	if strings.HasPrefix(value, "-") {
-		f := cmd.Flags().Lookup(name)
-		if f.Value.Type() != "int64" && f.Value.Type() != "float64" {
-			return fmt.Errorf("argument %q looks like a flag; pass a value starting with \"-\" as --%s=%s", value, name, value)
-		}
-		if _, err := strconv.ParseFloat(value, 64); err != nil {
-			return fmt.Errorf("argument %q looks like a flag; pass a value starting with \"-\" as --%s=%s", value, name, value)
-		}
-	}
-	return cmd.Flags().Set(name, value)
-}
-
-func ResolvePositionalFlag(cmd *cobra.Command, args []string) error {
-	name := cmd.Annotations[AnnotationPositionalFlag]
-	if name == "" {
-		return nil
-	}
-	// An interactive answer arrives as an argument: Args validation ran before the prompt.
-	if len(args) == 1 && !FlagChanged(cmd, name) {
-		if err := cmd.Flags().Set(name, args[0]); err != nil {
-			return WithCLIValidation(err)
-		}
-	}
-	if !FlagChanged(cmd, name) && cmd.Annotations[annotationPositionalRequired] == "true" {
-		return &MissingRequiredFlagError{FlagName: name, Detail: fmt.Sprintf("(or pass it as the [%s] argument)", name)}
-	}
-	return nil
-}
-
 func SetPromptOptional(cmd *cobra.Command, name string, promptOptional bool) error {
 	f := cmd.Flags().Lookup(name)
 	if f == nil {
@@ -724,7 +655,7 @@ func BuildRequest[T any](cmd *cobra.Command, meta []FlagMeta, bodyFieldPath stri
 	// When body provided via --body flag or stdin, relax Required checks for body fields
 	// so builders don't error for fields already populated
 	if bodyPrePopulated {
-		meta = relaxRequiredForBodyFields(meta, v.Type(), bodyFieldPath, true)
+		meta = relaxRequiredForBodyFields(meta, bodyFieldPath, true)
 	}
 
 	// When the entire struct IS the body (bodyFieldPath == "") and no body was
@@ -740,7 +671,7 @@ func BuildRequest[T any](cmd *cobra.Command, meta []FlagMeta, bodyFieldPath stri
 			}
 		}
 		if !anyChanged {
-			meta = relaxRequiredForBodyFields(meta, v.Type(), "", false)
+			meta = relaxRequiredForBodyFields(meta, "", false)
 		}
 	}
 
@@ -1297,11 +1228,11 @@ func unmarshalIntoField(field reflect.Value, data []byte) error {
 	return nil
 }
 
-func relaxRequiredForBodyFields(meta []FlagMeta, reqType reflect.Type, bodyFieldPath string, clearDefaults bool) []FlagMeta {
+func relaxRequiredForBodyFields(meta []FlagMeta, bodyFieldPath string, clearDefaults bool) []FlagMeta {
 	result := make([]FlagMeta, len(meta))
 	copy(result, meta)
 	for i := range result {
-		if isBodyFieldPath(result[i].FieldPath, bodyFieldPath) && requestParamTag(reqType, result[i].FieldPath) == "" {
+		if isBodyFieldPath(result[i].FieldPath, bodyFieldPath) {
 			result[i].Required = false
 			if clearDefaults {
 				result[i].HasDefault = false
@@ -1333,31 +1264,6 @@ func isBodyFieldPath(fieldPath, bodyFieldPath string) bool {
 		return true // entire struct is body
 	}
 	return fieldPath == bodyFieldPath || strings.HasPrefix(fieldPath, bodyFieldPath+".")
-}
-
-// Body models tag every location alongside their json/form tags, so those never count as params.
-func requestParamTag(reqType reflect.Type, fieldPath string) string {
-	for reqType.Kind() == reflect.Ptr {
-		reqType = reqType.Elem()
-	}
-	if reqType.Kind() != reflect.Struct {
-		return ""
-	}
-	field, ok := reqType.FieldByName(strings.Split(fieldPath, ".")[0])
-	if !ok {
-		return ""
-	}
-	for _, tag := range []string{"json", "form", "multipartForm"} {
-		if _, ok := field.Tag.Lookup(tag); ok {
-			return ""
-		}
-	}
-	for _, tag := range []string{"pathParam", "queryParam", "header"} {
-		if _, ok := field.Tag.Lookup(tag); ok {
-			return tag
-		}
-	}
-	return ""
 }
 
 // setFieldByPath navigates nested struct fields via a dot-delimited path and sets the leaf value.
@@ -1407,12 +1313,11 @@ func setFieldByPath(v reflect.Value, path string, val reflect.Value) error {
 					elemType := field.Type().Elem()
 					newSlice := reflect.MakeSlice(field.Type(), val.Len(), val.Len())
 					for j := 0; j < val.Len(); j++ {
-						elem, err := convertSliceElem(val.Index(j), elemType)
-						if err != nil {
-							return fmt.Errorf("cannot convert slice element %s to %s for field %q at path %q: %w",
-								val.Index(j).Type(), elemType, part, path, err)
+						if !val.Index(j).Type().ConvertibleTo(elemType) {
+							return fmt.Errorf("cannot convert slice element %s to %s for field %q at path %q",
+								val.Index(j).Type(), elemType, part, path)
 						}
-						newSlice.Index(j).Set(elem)
+						newSlice.Index(j).Set(val.Index(j).Convert(elemType))
 					}
 					field.Set(newSlice)
 				}
@@ -1428,33 +1333,6 @@ func setFieldByPath(v reflect.Value, path string, val reflect.Value) error {
 		}
 	}
 	return nil
-}
-
-// convertSliceElem converts a repeatable flag's string element to the slice
-// element type; reflect cannot convert a string to an integer kind.
-func convertSliceElem(elem reflect.Value, elemType reflect.Type) (reflect.Value, error) {
-	if elemType.Kind() == reflect.Ptr {
-		inner, err := convertSliceElem(elem, elemType.Elem())
-		if err != nil {
-			return reflect.Value{}, err
-		}
-		ptr := reflect.New(elemType.Elem())
-		ptr.Elem().Set(inner)
-		return ptr, nil
-	}
-	if elem.Kind() == reflect.String && elemType.Kind() >= reflect.Int && elemType.Kind() <= reflect.Int64 {
-		n, err := strconv.ParseInt(elem.String(), 10, elemType.Bits())
-		if err != nil {
-			return reflect.Value{}, err
-		}
-		out := reflect.New(elemType).Elem()
-		out.SetInt(n)
-		return out, nil
-	}
-	if !elem.Type().ConvertibleTo(elemType) {
-		return reflect.Value{}, fmt.Errorf("incompatible types")
-	}
-	return elem.Convert(elemType), nil
 }
 
 // navigateToField resolves a dot-delimited field path and returns the leaf field.
@@ -1551,108 +1429,6 @@ func validateRequiredPresence(m FlagMeta, changed bool) error {
 	return nil
 }
 
-func isChangedRequiredPathParam(v reflect.Value, m FlagMeta, changed bool) bool {
-	return m.Required && changed && requestParamTag(v.Type(), m.FieldPath) == "pathParam"
-}
-
-// A blank path segment would address the parent collection instead of the item.
-func validateRequiredPathParam(v reflect.Value, m FlagMeta, changed bool, values ...string) error {
-	if !isChangedRequiredPathParam(v, m, changed) {
-		return nil
-	}
-	for _, value := range values {
-		if strings.TrimSpace(value) == "" {
-			return WithCLIValidation(fmt.Errorf("invalid value for --%s: blank; path parameters require a non-empty value", m.FlagName))
-		}
-	}
-	return nil
-}
-
-func validateRequiredJSONPathParam(v reflect.Value, m FlagMeta, changed bool, val string) error {
-	if !isChangedRequiredPathParam(v, m, changed) {
-		return nil
-	}
-	if strings.TrimSpace(val) == "null" {
-		return WithCLIValidation(fmt.Errorf("invalid value for --%s: null; path parameters require a non-empty value", m.FlagName))
-	}
-	var elems []string
-	if json.Unmarshal([]byte(val), &elems) != nil {
-		return nil
-	}
-	if len(elems) == 0 {
-		elems = []string{""}
-	}
-	return validateRequiredPathParam(v, m, changed, elems...)
-}
-
-func validateJSONArrayInput(m FlagMeta, fieldType reflect.Type, paramTag, val string) error {
-	// OptionalNullable[T] is a map[bool]*T
-	if fieldType.Kind() == reflect.Map && fieldType.Key().Kind() == reflect.Bool && fieldType.Elem().Kind() == reflect.Ptr {
-		fieldType = fieldType.Elem().Elem()
-	}
-	if fieldType.Kind() != reflect.Slice || fieldType.Elem().Kind() == reflect.Uint8 {
-		return nil
-	}
-	trimmed := strings.TrimSpace(val)
-	if trimmed == "null" {
-		if m.Required {
-			return WithCLIValidation(fmt.Errorf("invalid value for --%s: null; the field is required", m.FlagName))
-		}
-		return nil
-	}
-	if !strings.HasPrefix(trimmed, "[") {
-		return WithCLIValidation(fmt.Errorf(`invalid value for --%s: expected a JSON array, e.g. --%s '["value"]'`, m.FlagName, m.FlagName))
-	}
-	var raw []json.RawMessage
-	rawErr := json.Unmarshal([]byte(trimmed), &raw)
-	if rawErr == nil {
-		if m.Required && len(raw) == 0 && (paramTag == "queryParam" || paramTag == "header") {
-			return WithCLIValidation(fmt.Errorf(`invalid value for --%s: empty array; a required parameter cannot be sent empty, e.g. --%s '["value"]'`, m.FlagName, m.FlagName))
-		}
-		if !keepsJSONNull(fieldType.Elem().Kind()) && slices.ContainsFunc(raw, isJSONNull) {
-			return WithCLIValidation(fmt.Errorf("invalid value for --%s: null element; array elements cannot be null", m.FlagName))
-		}
-	}
-	elemType := fieldType.Elem()
-	if elemType.Kind() == reflect.Ptr {
-		elemType = elemType.Elem()
-	}
-	if kind := elemType.Kind(); kind >= reflect.Int && kind <= reflect.Int64 && rawErr == nil {
-		for _, elem := range raw {
-			if isJSONNull(elem) {
-				continue
-			}
-			if err := validateEnumValue(m, string(elem), true); err != nil {
-				return err
-			}
-		}
-	}
-	if elemType.Kind() != reflect.String {
-		return nil
-	}
-	var elems []*string
-	if err := json.Unmarshal([]byte(trimmed), &elems); err != nil {
-		return WithCLIValidation(fmt.Errorf(`invalid value for --%s: expected a JSON array of strings, e.g. --%s '["value"]': %v`, m.FlagName, m.FlagName, err))
-	}
-	for _, elem := range elems {
-		if elem == nil {
-			continue
-		}
-		if err := validateEnumValue(m, *elem, true); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func keepsJSONNull(k reflect.Kind) bool {
-	return k == reflect.Ptr || k == reflect.Interface || k == reflect.Map || k == reflect.Slice
-}
-
-func isJSONNull(raw json.RawMessage) bool {
-	return bytes.Equal(bytes.TrimSpace(raw), []byte("null"))
-}
-
 func validateEnumValue(m FlagMeta, val string, changed bool) error {
 	if m.EnumValues == nil {
 		return nil
@@ -1679,9 +1455,6 @@ func buildStringField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 		return err
 	}
 	if err := validateRequiredPresence(m, changed); err != nil {
-		return err
-	}
-	if err := validateRequiredPathParam(v, m, changed, val); err != nil {
 		return err
 	}
 	if shouldSkipUnchanged(m, changed) {
@@ -1753,14 +1526,6 @@ func buildStringArrayField(cmd *cobra.Command, v reflect.Value, m FlagMeta) erro
 	if m.Required && len(val) == 0 {
 		return &MissingRequiredFlagError{FlagName: m.FlagName}
 	}
-	if err := validateRequiredPathParam(v, m, changed, val...); err != nil {
-		return err
-	}
-	for _, elem := range val {
-		if err := validateEnumValue(m, elem, true); err != nil {
-			return err
-		}
-	}
 
 	if !changed {
 		return nil
@@ -1771,9 +1536,6 @@ func buildStringArrayField(cmd *cobra.Command, v reflect.Value, m FlagMeta) erro
 
 func buildDateTimeField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 	val, changed := GetStringFlag(cmd, m.FlagName)
-	if err := validateRequiredPathParam(v, m, changed, val); err != nil {
-		return err
-	}
 	if err := validateRequiredString(m, val); err != nil {
 		return err
 	}
@@ -1816,9 +1578,6 @@ func buildDateTimeField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 
 func buildDateField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 	val, changed := GetStringFlag(cmd, m.FlagName)
-	if err := validateRequiredPathParam(v, m, changed, val); err != nil {
-		return err
-	}
 	if err := validateRequiredString(m, val); err != nil {
 		return err
 	}
@@ -1865,9 +1624,6 @@ func buildDateField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 
 func buildEnumField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 	val, changed := GetStringFlag(cmd, m.FlagName)
-	if err := validateRequiredPathParam(v, m, changed, val); err != nil {
-		return err
-	}
 	if err := validateEnumValue(m, val, changed); err != nil {
 		return err
 	}
@@ -1887,9 +1643,6 @@ func buildEnumField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 
 func buildIntEnumField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 	val, changed := GetStringFlag(cmd, m.FlagName)
-	if err := validateRequiredPathParam(v, m, changed, val); err != nil {
-		return err
-	}
 	if err := validateEnumValue(m, val, changed); err != nil {
 		return err
 	}
@@ -1929,10 +1682,6 @@ func buildJSONField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 
 	if val == "" {
 		return nil
-	}
-
-	if err := validateRequiredJSONPathParam(v, m, changed, val); err != nil {
-		return err
 	}
 
 	// Navigate to the target field to get its type
@@ -1979,10 +1728,6 @@ func buildJSONField(cmd *cobra.Command, v reflect.Value, m FlagMeta) error {
 		}
 		field.Set(reflect.ValueOf(parsed))
 		return nil
-	}
-
-	if err := validateJSONArrayInput(m, fieldType, requestParamTag(v.Type(), m.FieldPath), val); err != nil {
-		return err
 	}
 
 	// If the annotation specifies bigint:"string" or decimal:"string", the SDK's

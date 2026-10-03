@@ -15,7 +15,7 @@ import (
 )
 
 var v2TasksListCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "action-date", Shorthand: "a", FieldPath: "ActionDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Optional queue date in 'YYYY-MM-DD' format."},
+	{FlagName: "action-date", Shorthand: "a", FieldPath: "ActionDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Optional queue date in `YYYY-MM-DD` format."},
 	{FlagName: "status", Shorthand: "s", FieldPath: "Status", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "active", EnumValues: []string{"active", "todo", "new", "in_progress", "completed", "done", "dismissed", "all"}, Description: "options: active, todo, new, in_progress, completed, done, dismissed, all"},
 }
 
