@@ -15,7 +15,7 @@ import (
 )
 
 var v2VisibilityOverviewRetrieveCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "start-date", Shorthand: "s", FieldPath: "StartDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range start; defaults to 30 days before the end date."},
+	{FlagName: "start-date", Shorthand: "s", FieldPath: "StartDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range start; defaults to 30 days before the end date. The range may span at most 90 days."},
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range end; defaults to today."},
 }
 

@@ -16,9 +16,9 @@ import (
 )
 
 var v2EvalsBatchCreateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "template-id", Shorthand: "t", FieldPath: "TemplateID", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "Template `id` returned by `POST /v2/eval-templates`. [required]"},
-	{FlagName: "expected-template-version", FieldPath: "ExpectedTemplateVersion", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, Description: "Template `version` returned when the template was read or created. When supplied, creation fails if the template changed before reuse."},
-	{FlagName: "evals", FieldPath: "Evals", Kind: flagutil.FlagKindJSON, Required: true, Annotations: `json:"evals"`, Description: "Prompt-specific evals to create from the referenced template. Template-owned fields are intentionally rejected here to avoid ambiguous overrides. [required]"},
+	{FlagName: "template-id", Shorthand: "t", FieldPath: "TemplateID", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "Template 'id' returned by 'POST /v2/eval-templates'. [required]"},
+	{FlagName: "expected-template-version", FieldPath: "ExpectedTemplateVersion", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, Description: "Template 'version' returned when the template was read or created. When supplied, creation fails if the template changed before reuse."},
+	{FlagName: "evals", FieldPath: "Evals", Kind: flagutil.FlagKindJSON, Required: true, Annotations: `json:"evals"`, Description: "Prompt-specific evals to create from the referenced template. Template-owned fields are intentionally rejected here to avoid ambiguous overrides. (JSON array) [required]"},
 }
 
 // initV2EvalsBatchCreateCmd initializes the v2-evals-batch-create command.

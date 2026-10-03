@@ -10,7 +10,7 @@ import (
 )
 
 type V2VisibilityCurrentRetrieveRequest struct {
-	// Inclusive range start; defaults to 30 days before the end date.
+	// Inclusive range start; defaults to 30 days before the end date. The range may span at most 90 days.
 	StartDate *types.Date `queryParam:"style=form,explode=true,name=start_date"`
 	// Inclusive range end; defaults to today.
 	EndDate *types.Date `queryParam:"style=form,explode=true,name=end_date"`

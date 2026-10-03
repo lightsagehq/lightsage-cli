@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/cli/agents"
 	"github.com/lightsagehq/cli/internal/cli/clis"
-	"github.com/lightsagehq/cli/internal/cli/content"
 	"github.com/lightsagehq/cli/internal/cli/environments"
 	"github.com/lightsagehq/cli/internal/cli/evalruns"
 	"github.com/lightsagehq/cli/internal/cli/evals"
@@ -59,7 +58,7 @@ func NewRootCommand() (*cobra.Command, error) {
 			if usage.UsageRequested(cmd) {
 				return nil
 			}
-			if err := flagutil.ValidateEnumFlag(cmd, "output-format", output.Formats); err != nil {
+			if err := flagutil.ValidateOutputFormatFlag(cmd, output.Formats); err != nil {
 				return err
 			}
 			if err := flagutil.ValidateEnumFlag(cmd, "color", []string{"auto", "always", "never"}); err != nil {
@@ -87,9 +86,6 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := tasks.InitTasksRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init tasks: %w", err)
-	}
-	if err := content.InitContentRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init content: %w", err)
 	}
 	if err := siteaudits.InitSiteAuditsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init site-audits: %w", err)

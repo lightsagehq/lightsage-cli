@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -22,11 +23,11 @@ var v2PromptTopicsDeleteCmdMeta = []flagutil.FlagMeta{
 // initV2PromptTopicsDeleteCmd initializes the v2-prompt-topics-delete command.
 func initV2PromptTopicsDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-prompt-topics-delete",
+		Use:     "v2-prompt-topics-delete [topic-id]",
 		Short:   "Delete Topic",
 		Long:    "Archives a prompt topic. Set `archive_prompts` to archive remaining prompts; otherwise the request fails with `400` if prompts remain.",
 		Example: "  lightsage prompts v2-prompt-topics-delete --topic-id <id>",
-		Args:    cobra.NoArgs,
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2PromptTopicsDeleteCmd,
 		Aliases: []string{"vptd"},
 		Annotations: map[string]string{
@@ -37,6 +38,14 @@ func initV2PromptTopicsDeleteCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2PromptTopicsDeleteRequest](v2PromptTopicsDeleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-prompt-topics-delete: %w", err)
 	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "topic-id", "Prompt topic ID. (or pass it as the [topic-id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "topic-id", Summary: "Prompt topic ID.", Required: true, SatisfiedBy: []string{"topic-id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for v2-prompt-topics-delete: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -45,6 +54,9 @@ func initV2PromptTopicsDeleteCmd(parent *cobra.Command) error {
 func runV2PromptTopicsDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2PromptTopicsDeleteRequest](cmd, v2PromptTopicsDeleteCmdMeta, "", "")
 	if err != nil {

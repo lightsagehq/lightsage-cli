@@ -3,7 +3,7 @@
 
 package sdk
 
-// Generated from OpenAPI doc version 1.0.0 and generator version 2.937.18
+// Generated from OpenAPI doc version 1.0.0 and generator version 2.943.0
 
 import (
 	"context"
@@ -62,8 +62,6 @@ type Lightsage struct {
 	Opportunities *Opportunities
 	// Manage the persisted action queue and task lifecycle.
 	Tasks *Tasks
-	// Generate, finalize, and retrieve article content.
-	Content *Content
 	// Review website audit results and page-level findings.
 	SiteAudits *SiteAudits
 	// Define eval tasks, judges, subjects, and saved configurations.
@@ -159,11 +157,11 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.11.1",
+		SDKVersion: "0.11.2",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.11.1 2.937.18 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.11.1",
-			GenVersion:        "2.937.18",
+			UserAgent:         "speakeasy-sdk/go 0.11.2 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
+			SDKVersion:        "0.11.2",
+			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
 		},
@@ -185,7 +183,6 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.Prompts = newPrompts(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Opportunities = newOpportunities(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Tasks = newTasks(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.Content = newContent(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.SiteAudits = newSiteAudits(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Evals = newEvals(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalTemplates = newEvalTemplates(sdk, sdk.sdkConfiguration, sdk.hooks)

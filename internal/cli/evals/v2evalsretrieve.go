@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
 	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/cli/internal/interactive"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -21,11 +22,11 @@ var v2EvalsRetrieveCmdMeta = []flagutil.FlagMeta{
 // initV2EvalsRetrieveCmd initializes the v2-evals-retrieve command.
 func initV2EvalsRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "v2-evals-retrieve",
+		Use:     "v2-evals-retrieve [eval-id]",
 		Short:   "Retrieve Eval",
 		Long:    "Returns one reusable eval simulation definition.",
 		Example: "  lightsage evals v2-evals-retrieve --eval-id <id>",
-		Args:    cobra.NoArgs,
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2EvalsRetrieveCmd,
 		Aliases: []string{"ver"},
 		Annotations: map[string]string{
@@ -36,6 +37,14 @@ func initV2EvalsRetrieveCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2EvalsRetrieveRequest](v2EvalsRetrieveCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for v2-evals-retrieve: %w", err)
 	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "eval-id", "string value (or pass it as the [eval-id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "eval-id", Summary: "string value", Required: true, SatisfiedBy: []string{"eval-id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for v2-evals-retrieve: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -44,6 +53,9 @@ func initV2EvalsRetrieveCmd(parent *cobra.Command) error {
 func runV2EvalsRetrieveCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.V2EvalsRetrieveRequest](cmd, v2EvalsRetrieveCmdMeta, "", "")
 	if err != nil {

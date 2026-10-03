@@ -16,7 +16,7 @@ import (
 )
 
 var v2PromptsCreateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "prompts", Shorthand: "p", FieldPath: "Prompts", Kind: flagutil.FlagKindJSON, Required: true, Annotations: `json:"prompts"`, Description: "[required]"},
+	{FlagName: "prompts", Shorthand: "p", FieldPath: "Prompts", Kind: flagutil.FlagKindJSON, Required: true, Annotations: `json:"prompts"`, Description: "JSON array [required]"},
 }
 
 // initV2PromptsCreateCmd initializes the v2-prompts-create command.

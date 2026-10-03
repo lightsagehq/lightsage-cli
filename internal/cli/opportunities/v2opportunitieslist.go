@@ -15,8 +15,8 @@ import (
 )
 
 var v2OpportunitiesListCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "since", FieldPath: "Since", Kind: flagutil.FlagKindString, Optional: true, Description: "Relative or absolute window start, such as `30d` or `2026-08-01`."},
-	{FlagName: "start-date", FieldPath: "StartDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive start date; overrides `since`."},
+	{FlagName: "since", FieldPath: "Since", Kind: flagutil.FlagKindString, Optional: true, Description: "Relative or absolute window start, such as '30d' or '2026-08-01'."},
+	{FlagName: "start-date", FieldPath: "StartDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive start date; overrides 'since'."},
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindString, Optional: true, Description: "Inclusive end date; defaults to today."},
 	{FlagName: "category", Shorthand: "c", FieldPath: "Category", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"quick_wins", "growth", "refresh", "citations"}, Description: "options: quick_wins, growth, refresh, citations"},
 	{FlagName: "opportunity-type", FieldPath: "OpportunityType", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"almost_winning", "negative_sentiment", "lost_wins", "competitor_gaps", "untapped_topics", "platform_blind_spots", "content_gaps", "declining_visibility", "volatile_visibility", "citation_gaps", "high_citation_sources", "listicle_targets"}, Description: "options: almost_winning, negative_sentiment, lost_wins, competitor_gaps, untapped_topics, platform_blind_spots, content_gaps, declining_visibility, volatile_visibility, citation_gaps, high_citation_sources, listicle_targets"},
