@@ -14,6 +14,8 @@ type PublicPromptVisibilityMetrics struct {
 	RecommendationScoreRank optionalnullable.OptionalNullable[int64]   `json:"recommendation_score_rank,omitzero"`
 	// Fraction of successful prompt runs that mention the company, from 0 to 1; for example, 0.25 means one in four runs. Failed provider runs are excluded.
 	VisibilityScore optionalnullable.OptionalNullable[float64] `json:"visibility_score,omitzero"`
+	// The company's share of all mentions of tracked companies (your company plus configured competitors) in the same prompt runs, from 0 to 1; tracked companies add up to 1. Each company counts once per run. `null` for companies you do not track. Not the `share_of_voice` field removed in October 2026, which held the mention rate now returned as `visibility_score`.
+	ShareOfVoice optionalnullable.OptionalNullable[float64] `json:"share_of_voice,omitzero"`
 	// Mean mention position in AI responses; 1 is first and lower is better. 0 when runs produced no mentions.
 	AveragePosition optionalnullable.OptionalNullable[float64] `json:"average_position,omitzero"`
 	// Owned-domain citations only.
@@ -52,6 +54,13 @@ func (p *PublicPromptVisibilityMetrics) GetVisibilityScore() optionalnullable.Op
 		return nil
 	}
 	return p.VisibilityScore
+}
+
+func (p *PublicPromptVisibilityMetrics) GetShareOfVoice() optionalnullable.OptionalNullable[float64] {
+	if p == nil {
+		return nil
+	}
+	return p.ShareOfVoice
 }
 
 func (p *PublicPromptVisibilityMetrics) GetAveragePosition() optionalnullable.OptionalNullable[float64] {
