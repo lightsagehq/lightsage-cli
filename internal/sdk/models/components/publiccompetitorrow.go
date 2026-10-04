@@ -15,14 +15,6 @@ type PublicCompetitorRow struct {
 	// Fraction of successful prompt runs that mention the company, from 0 to 1; for example, 0.25 means one in four runs. Failed provider runs are excluded. A run can mention several companies, so rows do not sum to 1.
 	VisibilityScore     optionalnullable.OptionalNullable[float64] `json:"visibility_score,omitzero"`
 	VisibilityScoreRank optionalnullable.OptionalNullable[int64]   `json:"visibility_score_rank,omitzero"`
-	// Deprecated: use `visibility_score`. Same value; this field will be removed in a future release.
-	//
-	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
-	ShareOfVoice optionalnullable.OptionalNullable[float64] `json:"share_of_voice,omitzero"`
-	// Deprecated: use `visibility_score_rank`. Same value; this field will be removed in a future release.
-	//
-	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
-	ShareOfVoiceRank optionalnullable.OptionalNullable[int64] `json:"share_of_voice_rank,omitzero"`
 	// Mean mention position in AI responses; 1 is first and lower is better. 0 when never mentioned.
 	AveragePosition optionalnullable.OptionalNullable[float64] `json:"average_position,omitzero"`
 	// Companies with an `average_position` of 0 rank last.
@@ -62,20 +54,6 @@ func (p *PublicCompetitorRow) GetVisibilityScoreRank() optionalnullable.Optional
 		return nil
 	}
 	return p.VisibilityScoreRank
-}
-
-func (p *PublicCompetitorRow) GetShareOfVoice() optionalnullable.OptionalNullable[float64] {
-	if p == nil {
-		return nil
-	}
-	return p.ShareOfVoice
-}
-
-func (p *PublicCompetitorRow) GetShareOfVoiceRank() optionalnullable.OptionalNullable[int64] {
-	if p == nil {
-		return nil
-	}
-	return p.ShareOfVoiceRank
 }
 
 func (p *PublicCompetitorRow) GetAveragePosition() optionalnullable.OptionalNullable[float64] {
