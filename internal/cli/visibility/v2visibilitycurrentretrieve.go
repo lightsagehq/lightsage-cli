@@ -24,7 +24,7 @@ func initV2VisibilityCurrentRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-visibility-current-retrieve",
 		Short:   "Retrieve Current Visibility",
-		Long:    "Returns visibility score, share of voice, ranks, and date-range metadata for the configured primary company. Metrics are computed from active prompts only; when no data exists, values are `null`.",
+		Long:    "Returns recommendation score, share of voice, ranks, and date-range metadata for the configured primary company. Metrics are computed from active prompts only; when no data exists, values are `null`.",
 		Example: "  lightsage visibility v2-visibility-current-retrieve",
 		Args:    cobra.NoArgs,
 		RunE:    runV2VisibilityCurrentRetrieveCmd,

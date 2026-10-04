@@ -10,8 +10,16 @@ import (
 
 type PublicVisibilitySnapshot struct {
 	// Mean recommendation strength across successful prompt runs, from 0 to 1. Each run contributes the company's recommendation strength (0 to 1) when it is mentioned and 0 when it is not. Failed provider runs are excluded.
-	VisibilityScore     optionalnullable.OptionalNullable[float64] `json:"visibility_score,omitzero"`
-	VisibilityScoreRank optionalnullable.OptionalNullable[int64]   `json:"visibility_score_rank,omitzero"`
+	RecommendationScore     optionalnullable.OptionalNullable[float64] `json:"recommendation_score,omitzero"`
+	RecommendationScoreRank optionalnullable.OptionalNullable[int64]   `json:"recommendation_score_rank,omitzero"`
+	// Deprecated: use `recommendation_score`. Same value; this field will be removed in a future release.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
+	VisibilityScore optionalnullable.OptionalNullable[float64] `json:"visibility_score,omitzero"`
+	// Deprecated: use `recommendation_score_rank`. Same value; this field will be removed in a future release.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
+	VisibilityScoreRank optionalnullable.OptionalNullable[int64] `json:"visibility_score_rank,omitzero"`
 	// Fraction of successful prompt runs that mention the company, from 0 to 1; for example, 0.25 means one in four runs. Failed provider runs are excluded.
 	ShareOfVoice     optionalnullable.OptionalNullable[float64] `json:"share_of_voice,omitzero"`
 	ShareOfVoiceRank optionalnullable.OptionalNullable[int64]   `json:"share_of_voice_rank,omitzero"`
@@ -31,6 +39,20 @@ func (p *PublicVisibilitySnapshot) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (p *PublicVisibilitySnapshot) GetRecommendationScore() optionalnullable.OptionalNullable[float64] {
+	if p == nil {
+		return nil
+	}
+	return p.RecommendationScore
+}
+
+func (p *PublicVisibilitySnapshot) GetRecommendationScoreRank() optionalnullable.OptionalNullable[int64] {
+	if p == nil {
+		return nil
+	}
+	return p.RecommendationScoreRank
 }
 
 func (p *PublicVisibilitySnapshot) GetVisibilityScore() optionalnullable.OptionalNullable[float64] {

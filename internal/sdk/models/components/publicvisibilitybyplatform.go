@@ -9,7 +9,11 @@ import (
 
 type PublicVisibilityByPlatform struct {
 	Platforms []PublicPlatformRef `json:"platforms,omitzero"`
-	// Visibility score series keyed by `platform_id`.
+	// Recommendation score series keyed by `platform_id`.
+	RecommendationScore map[string][]PublicSeriesPoint `json:"recommendation_score,omitzero"`
+	// Deprecated: use `recommendation_score`. Same value; this field will be removed in a future release.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	VisibilityScore map[string][]PublicSeriesPoint `json:"visibility_score,omitzero"`
 	// Owned-domain citation counts keyed by platform_id.
 	Citations map[string][]PublicSeriesPoint `json:"citations,omitzero"`
@@ -31,6 +35,13 @@ func (p *PublicVisibilityByPlatform) GetPlatforms() []PublicPlatformRef {
 		return nil
 	}
 	return p.Platforms
+}
+
+func (p *PublicVisibilityByPlatform) GetRecommendationScore() map[string][]PublicSeriesPoint {
+	if p == nil {
+		return nil
+	}
+	return p.RecommendationScore
 }
 
 func (p *PublicVisibilityByPlatform) GetVisibilityScore() map[string][]PublicSeriesPoint {
