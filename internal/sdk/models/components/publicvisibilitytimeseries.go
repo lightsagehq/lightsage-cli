@@ -9,10 +9,6 @@ import (
 
 type PublicVisibilityTimeseries struct {
 	RecommendationScore []PublicSeriesPoint `json:"recommendation_score,omitzero"`
-	// Deprecated: use `recommendation_score`. Same value; this field will be removed in a future release.
-	//
-	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
-	VisibilityScore []PublicSeriesPoint `json:"visibility_score,omitzero"`
 }
 
 func (p PublicVisibilityTimeseries) MarshalJSON() ([]byte, error) {
@@ -31,11 +27,4 @@ func (p *PublicVisibilityTimeseries) GetRecommendationScore() []PublicSeriesPoin
 		return nil
 	}
 	return p.RecommendationScore
-}
-
-func (p *PublicVisibilityTimeseries) GetVisibilityScore() []PublicSeriesPoint {
-	if p == nil {
-		return nil
-	}
-	return p.VisibilityScore
 }

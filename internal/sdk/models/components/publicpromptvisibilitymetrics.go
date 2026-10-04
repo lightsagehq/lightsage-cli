@@ -12,15 +12,11 @@ type PublicPromptVisibilityMetrics struct {
 	// Mean recommendation strength across successful prompt runs, from 0 to 1. Each run contributes the company's recommendation strength (0 to 1) when it is mentioned and 0 when it is not. Failed provider runs are excluded.
 	RecommendationScore     optionalnullable.OptionalNullable[float64] `json:"recommendation_score,omitzero"`
 	RecommendationScoreRank optionalnullable.OptionalNullable[int64]   `json:"recommendation_score_rank,omitzero"`
-	// Deprecated: use `recommendation_score`. Same value; this field will be removed in a future release.
-	//
-	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
-	VisibilityScore optionalnullable.OptionalNullable[float64] `json:"visibility_score,omitzero"`
-	// Deprecated: use `recommendation_score_rank`. Same value; this field will be removed in a future release.
-	//
-	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
-	VisibilityScoreRank optionalnullable.OptionalNullable[int64] `json:"visibility_score_rank,omitzero"`
 	// Fraction of successful prompt runs that mention the company, from 0 to 1; for example, 0.25 means one in four runs. Failed provider runs are excluded.
+	VisibilityScore optionalnullable.OptionalNullable[float64] `json:"visibility_score,omitzero"`
+	// Deprecated: use `visibility_score`. Same value; this field will be removed in a future release.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	ShareOfVoice optionalnullable.OptionalNullable[float64] `json:"share_of_voice,omitzero"`
 	// Mean mention position in AI responses; 1 is first and lower is better. 0 when runs produced no mentions.
 	AveragePosition optionalnullable.OptionalNullable[float64] `json:"average_position,omitzero"`
@@ -60,13 +56,6 @@ func (p *PublicPromptVisibilityMetrics) GetVisibilityScore() optionalnullable.Op
 		return nil
 	}
 	return p.VisibilityScore
-}
-
-func (p *PublicPromptVisibilityMetrics) GetVisibilityScoreRank() optionalnullable.OptionalNullable[int64] {
-	if p == nil {
-		return nil
-	}
-	return p.VisibilityScoreRank
 }
 
 func (p *PublicPromptVisibilityMetrics) GetShareOfVoice() optionalnullable.OptionalNullable[float64] {

@@ -33,7 +33,7 @@ func newVisibility(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks 
 }
 
 // V2VisibilityCurrentRetrieve - Retrieve Current Visibility
-// Returns recommendation score, share of voice, ranks, and date-range metadata for the configured primary company. Metrics are computed from active prompts only; when no data exists, values are `null`.
+// Returns recommendation score, visibility score, ranks, and date-range metadata for the configured primary company. Metrics are computed from active prompts only; when no data exists, values are `null`.
 func (s *Visibility) V2VisibilityCurrentRetrieve(ctx context.Context, request *operations.V2VisibilityCurrentRetrieveRequest, opts ...operations.Option) (*operations.V2VisibilityCurrentRetrieveResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -585,7 +585,7 @@ func (s *Visibility) V2VisibilityCitationsList(ctx context.Context, request *ope
 }
 
 // V2VisibilityPromptsRetrieve - Retrieve Prompt Visibility Report
-// Returns per-topic and per-prompt visibility metrics including score, rank, share of voice, average position, and citation counts.
+// Returns per-topic and per-prompt visibility metrics including recommendation score, rank, visibility score, average position, and citation counts.
 func (s *Visibility) V2VisibilityPromptsRetrieve(ctx context.Context, request *operations.V2VisibilityPromptsRetrieveRequest, opts ...operations.Option) (*operations.V2VisibilityPromptsRetrieveResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

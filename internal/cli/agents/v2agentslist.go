@@ -17,7 +17,7 @@ func initV2AgentsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-agents-list",
 		Short:   "List Agents",
-		Long:    "Returns all runnable harness-and-model combinations as single agent IDs for use in eval runs.",
+		Long:    "Returns the harness-and-model combinations your plan can run, as single agent IDs for use in eval runs.",
 		Example: "  lightsage agents v2-agents-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2AgentsListCmd,

@@ -24,7 +24,7 @@ func initV2VisibilityPromptsRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-visibility-prompts-retrieve",
 		Short:   "Retrieve Prompt Visibility Report",
-		Long:    "Returns per-topic and per-prompt visibility metrics including score, rank, share of voice, average position, and citation counts.",
+		Long:    "Returns per-topic and per-prompt visibility metrics including recommendation score, rank, visibility score, average position, and citation counts.",
 		Example: "  lightsage visibility v2-visibility-prompts-retrieve",
 		Args:    cobra.NoArgs,
 		RunE:    runV2VisibilityPromptsRetrieveCmd,

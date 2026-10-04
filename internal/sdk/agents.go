@@ -33,7 +33,7 @@ func newAgents(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *hoo
 }
 
 // V2AgentsList - List Agents
-// Returns all runnable harness-and-model combinations as single agent IDs for use in eval runs.
+// Returns the harness-and-model combinations your plan can run, as single agent IDs for use in eval runs.
 func (s *Agents) V2AgentsList(ctx context.Context, opts ...operations.Option) (*operations.V2AgentsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
