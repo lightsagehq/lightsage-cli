@@ -9,7 +9,7 @@ import (
 )
 
 type PublicVisibilitySnapshot struct {
-	// Mean recommendation strength across successful prompt runs, from 0 to 1. Each run contributes the company's recommendation strength (0 to 1) when it is mentioned and 0 when it is not. Failed provider runs are excluded.
+	// Mean recommendation strength across successful prompt runs, from 0 to 1. Each run contributes the company's recommendation strength (0 to 1) when it is mentioned and 0 when it is not. Failed provider runs are excluded. `null` unless the organization turns on Recommendation Score under Settings › Navigation.
 	RecommendationScore     optionalnullable.OptionalNullable[float64] `json:"recommendation_score,omitzero"`
 	RecommendationScoreRank optionalnullable.OptionalNullable[int64]   `json:"recommendation_score_rank,omitzero"`
 	// Fraction of successful prompt runs that mention the company, from 0 to 1; for example, 0.25 means one in four runs. Failed provider runs are excluded.

@@ -9,8 +9,10 @@ import (
 
 type PublicVisibilityByPlatform struct {
 	Platforms []PublicPlatformRef `json:"platforms,omitzero"`
-	// Recommendation score series keyed by `platform_id`.
+	// Recommendation score series keyed by `platform_id`. Empty unless the organization turns on Recommendation Score under Settings › Navigation.
 	RecommendationScore map[string][]PublicSeriesPoint `json:"recommendation_score,omitzero"`
+	// Visibility score series keyed by `platform_id`: the share of that platform's prompt runs each day that mention the company (0 to 1).
+	VisibilityScore map[string][]PublicSeriesPoint `json:"visibility_score,omitzero"`
 	// Owned-domain citation counts keyed by platform_id.
 	Citations map[string][]PublicSeriesPoint `json:"citations,omitzero"`
 }
@@ -38,6 +40,13 @@ func (p *PublicVisibilityByPlatform) GetRecommendationScore() map[string][]Publi
 		return nil
 	}
 	return p.RecommendationScore
+}
+
+func (p *PublicVisibilityByPlatform) GetVisibilityScore() map[string][]PublicSeriesPoint {
+	if p == nil {
+		return nil
+	}
+	return p.VisibilityScore
 }
 
 func (p *PublicVisibilityByPlatform) GetCitations() map[string][]PublicSeriesPoint {

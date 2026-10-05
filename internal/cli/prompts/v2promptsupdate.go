@@ -21,6 +21,7 @@ var v2PromptsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "topic-id", FieldPath: "Body.TopicID", Kind: flagutil.FlagKindString, Optional: true, Description: "Prompt topic ID from 'GET /v2/prompts/topics'."},
 	{FlagName: "platform-ids", FieldPath: "Body.PlatformIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"platform_ids,omitempty"`, Description: "Replacement list of answer-platform IDs. (JSON array)"},
 	{FlagName: "status", Shorthand: "s", FieldPath: "Body.Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"active", "inactive"}, Description: "options: active, inactive"},
+	{FlagName: "is-branded", Shorthand: "i", FieldPath: "Body.IsBranded", Kind: flagutil.FlagKindBool, Optional: true, Description: "Marks the prompt as branded or unbranded. Omit to keep the current value; changing 'text' does not change it."},
 	{FlagName: "run-settings", Shorthand: "r", FieldPath: "Body.RunSettings", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"run_settings,omitempty"`, Description: "Run settings that apply to coding-agent runs of this prompt. Omitted fields keep their current or default values."},
 }
 

@@ -43,6 +43,8 @@ type UpdateV2PromptRequest struct {
 	// Replacement list of answer-platform IDs.
 	PlatformIds optionalnullable.OptionalNullable[[]string] `json:"platform_ids,omitzero"`
 	Status      *UpdateV2PromptRequestStatus                `json:"status,omitzero"`
+	// Marks the prompt as branded or unbranded. Omit to keep the current value; changing `text` does not change it.
+	IsBranded *bool `json:"is_branded,omitzero"`
 	// Run settings that apply to coding-agent runs of this prompt. Omitted fields keep their current or default values.
 	RunSettings optionalnullable.OptionalNullable[V2PromptRunSettingsInput] `json:"run_settings,omitzero"`
 }
@@ -84,6 +86,13 @@ func (u *UpdateV2PromptRequest) GetStatus() *UpdateV2PromptRequestStatus {
 		return nil
 	}
 	return u.Status
+}
+
+func (u *UpdateV2PromptRequest) GetIsBranded() *bool {
+	if u == nil {
+		return nil
+	}
+	return u.IsBranded
 }
 
 func (u *UpdateV2PromptRequest) GetRunSettings() optionalnullable.OptionalNullable[V2PromptRunSettingsInput] {

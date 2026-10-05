@@ -8,7 +8,10 @@ import (
 )
 
 type PublicVisibilityTimeseries struct {
+	// Company recommendation score per day. Empty unless the organization turns on Recommendation Score under Settings › Navigation.
 	RecommendationScore []PublicSeriesPoint `json:"recommendation_score,omitzero"`
+	// Company visibility score per day: the share of prompt runs that mention the company (0 to 1).
+	VisibilityScore []PublicSeriesPoint `json:"visibility_score,omitzero"`
 }
 
 func (p PublicVisibilityTimeseries) MarshalJSON() ([]byte, error) {
@@ -27,4 +30,11 @@ func (p *PublicVisibilityTimeseries) GetRecommendationScore() []PublicSeriesPoin
 		return nil
 	}
 	return p.RecommendationScore
+}
+
+func (p *PublicVisibilityTimeseries) GetVisibilityScore() []PublicSeriesPoint {
+	if p == nil {
+		return nil
+	}
+	return p.VisibilityScore
 }

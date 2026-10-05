@@ -33,9 +33,11 @@ func (e *V2PromptResponseStatus) IsExact() bool {
 }
 
 type V2PromptResponse struct {
-	ID         string                                    `json:"id"`
-	TopicID    string                                    `json:"topic_id"`
-	Text       string                                    `json:"text"`
+	ID      string `json:"id"`
+	TopicID string `json:"topic_id"`
+	Text    string `json:"text"`
+	// Whether the prompt text names your own brand. Detected when the prompt is created, and can be set explicitly.
+	IsBranded  *bool                                     `default:"false" json:"is_branded"`
 	LanguageID optionalnullable.OptionalNullable[string] `json:"language_id,omitzero"`
 	RegionID   optionalnullable.OptionalNullable[string] `json:"region_id,omitzero"`
 	// The prompt lifecycle status. Only `active` prompts run on schedule.
@@ -78,6 +80,13 @@ func (v *V2PromptResponse) GetText() string {
 		return ""
 	}
 	return v.Text
+}
+
+func (v *V2PromptResponse) GetIsBranded() *bool {
+	if v == nil {
+		return nil
+	}
+	return v.IsBranded
 }
 
 func (v *V2PromptResponse) GetLanguageID() optionalnullable.OptionalNullable[string] {
