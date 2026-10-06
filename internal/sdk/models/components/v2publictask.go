@@ -31,7 +31,7 @@ type V2PublicTask struct {
 	// A free-form effort estimate such as `Low` or `Medium`; this field is not an enum.
 	Effort   string                                    `json:"effort"`
 	Priority optionalnullable.OptionalNullable[string] `json:"priority,omitzero"`
-	// The workflow status. New tasks start as `new`; `added_to_sheet` and `snoozed` tasks are listed only when `status=all`.
+	// The workflow status. New tasks start as `new`. A task is `in_review` while its content waits to go live, as an open pull request or a CMS draft; it is listed with `in_progress` tasks. `added_to_sheet` and `snoozed` tasks are listed only when `status=all`.
 	Status         string                                    `json:"status"`
 	AssigneeUserID optionalnullable.OptionalNullable[string] `json:"assignee_user_id,omitzero"`
 	FunctionArea   optionalnullable.OptionalNullable[string] `json:"function_area,omitzero"`
