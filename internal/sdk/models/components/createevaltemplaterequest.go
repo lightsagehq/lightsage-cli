@@ -107,12 +107,14 @@ func (e *CreateEvalTemplateRequestIncludedComponent) UnmarshalJSON(data []byte) 
 	}
 }
 
-// CreateEvalTemplateRequest - Create reusable configuration before supplying prompt-specific evals.
+// CreateEvalTemplateRequest - Create a reusable eval that can be applied to many brands or prompts.
 type CreateEvalTemplateRequest struct {
 	// Organization-visible name for this reusable template.
 	Name string `json:"name"`
 	// Optional guidance describing when to use the template.
 	Description *string `json:"description,omitzero"`
+	// Prompt filled into the new eval form when the template is applied, or the scenario for Agent Preference, where `{{competitor_name}}` names the brand each comparison is against. Requests that create evals from a template still supply their own prompts.
+	Prompt *string `json:"prompt,omitzero"`
 	// Kind of eval the template creates. A template only applies to evals of the same type.
 	EvalType *CreateEvalTemplateRequestEvalType `default:"custom_eval" json:"eval_type"`
 	// Settings copied when the template is applied. Omitted components do not override the new eval; included components copy their saved value, including an empty value.
@@ -160,6 +162,13 @@ func (c *CreateEvalTemplateRequest) GetDescription() *string {
 		return nil
 	}
 	return c.Description
+}
+
+func (c *CreateEvalTemplateRequest) GetPrompt() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Prompt
 }
 
 func (c *CreateEvalTemplateRequest) GetEvalType() *CreateEvalTemplateRequestEvalType {

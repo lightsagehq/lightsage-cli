@@ -73,6 +73,8 @@ type EvalTemplate struct {
 	Name string `json:"name"`
 	// Optional guidance describing when to use the template.
 	Description optionalnullable.OptionalNullable[string] `json:"description,omitzero"`
+	// Prompt filled into the new eval form when the template is applied, or the scenario for Agent Preference, where `{{competitor_name}}` names the brand each comparison is against. Requests that create evals from a template still supply their own prompts.
+	Prompt optionalnullable.OptionalNullable[string] `json:"prompt,omitzero"`
 	// Kind of eval the template creates. A template only applies to evals of the same type.
 	EvalType *EvalTemplateEvalType `default:"custom_eval" json:"eval_type"`
 	// Settings copied when the template is applied. Omitted components do not override the new eval; included components copy their saved value, including an empty value.
@@ -127,6 +129,13 @@ func (e *EvalTemplate) GetDescription() optionalnullable.OptionalNullable[string
 		return nil
 	}
 	return e.Description
+}
+
+func (e *EvalTemplate) GetPrompt() optionalnullable.OptionalNullable[string] {
+	if e == nil {
+		return nil
+	}
+	return e.Prompt
 }
 
 func (e *EvalTemplate) GetEvalType() *EvalTemplateEvalType {

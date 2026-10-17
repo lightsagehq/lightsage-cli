@@ -8,6 +8,31 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+// ContentStatus - Progress of the Markdown write-up in `content`.
+type ContentStatus string
+
+const (
+	ContentStatusNone    ContentStatus = "none"
+	ContentStatusWriting ContentStatus = "writing"
+	ContentStatusReady   ContentStatus = "ready"
+	ContentStatusFailed  ContentStatus = "failed"
+)
+
+func (e ContentStatus) ToPointer() *ContentStatus {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ContentStatus) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "none", "writing", "ready", "failed":
+			return true
+		}
+	}
+	return false
+}
+
 type V2PublicTask struct {
 	ID          string `json:"id"`
 	ActionDate  string `json:"action_date"`
@@ -23,7 +48,15 @@ type V2PublicTask struct {
 	NextAction      string                                    `json:"next_action"`
 	Description     optionalnullable.OptionalNullable[string] `json:"description,omitzero"`
 	ExecutionPrompt string                                    `json:"execution_prompt"`
-	Reasoning       optionalnullable.OptionalNullable[string] `json:"reasoning,omitzero"`
+	// The task's Markdown write-up covering what went wrong, how to fix it, the impact, and the evidence. Null until the write-up is generated; see `content_status`.
+	Content optionalnullable.OptionalNullable[string] `json:"content,omitzero"`
+	// The page the fix should be made on, when the task targets one.
+	TargetURL optionalnullable.OptionalNullable[string] `json:"target_url,omitzero"`
+	// Progress of the Markdown write-up in `content`.
+	ContentStatus *ContentStatus `default:"none" json:"content_status"`
+	// When the write-up in `content` was last generated.
+	ContentWrittenAt optionalnullable.OptionalNullable[string] `json:"content_written_at,omitzero"`
+	Reasoning        optionalnullable.OptionalNullable[string] `json:"reasoning,omitzero"`
 	// Supporting evidence with keys such as `expected_lift`, `failure_traces`, `source_prompts`, and `source_urls`.
 	Evidence map[string]any `json:"evidence,omitzero"`
 	// Planner impact score; manually created tasks may be unscored.
@@ -134,6 +167,34 @@ func (v *V2PublicTask) GetExecutionPrompt() string {
 		return ""
 	}
 	return v.ExecutionPrompt
+}
+
+func (v *V2PublicTask) GetContent() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.Content
+}
+
+func (v *V2PublicTask) GetTargetURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.TargetURL
+}
+
+func (v *V2PublicTask) GetContentStatus() *ContentStatus {
+	if v == nil {
+		return nil
+	}
+	return v.ContentStatus
+}
+
+func (v *V2PublicTask) GetContentWrittenAt() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.ContentWrittenAt
 }
 
 func (v *V2PublicTask) GetReasoning() optionalnullable.OptionalNullable[string] {

@@ -33,7 +33,7 @@ func newEvalRuns(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *h
 }
 
 // V2EvalRunsList - List Runs
-// Returns jobs created through `POST /v2/eval-runs`, ordered newest first, with lifecycle state and progress.
+// Returns custom eval runs, ordered newest first, with lifecycle state and progress. Includes scheduled, onboarding, and pull request runs and runs started in the Lightsage app, as well as runs started through `POST /v2/eval-runs`.
 func (s *EvalRuns) V2EvalRunsList(ctx context.Context, request *operations.V2EvalRunsListRequest, opts ...operations.Option) (*operations.V2EvalRunsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

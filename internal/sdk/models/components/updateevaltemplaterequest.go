@@ -111,6 +111,7 @@ type UpdateEvalTemplateRequest struct {
 	ExpectedTemplateVersion *int64                                                                          `json:"expected_template_version,omitzero"`
 	Name                    *string                                                                         `json:"name,omitzero"`
 	Description             *string                                                                         `json:"description,omitzero"`
+	Prompt                  *string                                                                         `json:"prompt,omitzero"`
 	EvalType                *UpdateEvalTemplateRequestEvalType                                              `json:"eval_type,omitzero"`
 	IncludedComponents      optionalnullable.OptionalNullable[[]UpdateEvalTemplateRequestIncludedComponent] `json:"included_components,omitzero"`
 	Persona                 *string                                                                         `json:"persona,omitzero"`
@@ -154,6 +155,13 @@ func (u *UpdateEvalTemplateRequest) GetDescription() *string {
 		return nil
 	}
 	return u.Description
+}
+
+func (u *UpdateEvalTemplateRequest) GetPrompt() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Prompt
 }
 
 func (u *UpdateEvalTemplateRequest) GetEvalType() *UpdateEvalTemplateRequestEvalType {
