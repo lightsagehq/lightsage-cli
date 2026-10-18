@@ -8,6 +8,29 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type Metric string
+
+const (
+	MetricToolCalls Metric = "tool_calls"
+	MetricTime      Metric = "time"
+	MetricCost      Metric = "cost"
+)
+
+func (e Metric) ToPointer() *Metric {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *Metric) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "tool_calls", "time", "cost":
+			return true
+		}
+	}
+	return false
+}
+
 type GraderDefinition struct {
 	Name          string                                      `json:"name"`
 	Type          string                                      `json:"type"`
@@ -16,6 +39,8 @@ type GraderDefinition struct {
 	Pattern       optionalnullable.OptionalNullable[string]   `json:"pattern,omitzero"`
 	CaseSensitive *bool                                       `default:"false" json:"case_sensitive"`
 	Criteria      optionalnullable.OptionalNullable[string]   `json:"criteria,omitzero"`
+	Metric        optionalnullable.OptionalNullable[Metric]   `json:"metric,omitzero"`
+	MinScore      optionalnullable.OptionalNullable[float64]  `json:"min_score,omitzero"`
 	Weight        *float64                                    `default:"1" json:"weight"`
 	// Whether a failed or missing result from this grader fails the entire eval regardless of the aggregate score.
 	Blocking *bool `default:"false" json:"blocking"`
@@ -79,6 +104,20 @@ func (g *GraderDefinition) GetCriteria() optionalnullable.OptionalNullable[strin
 		return nil
 	}
 	return g.Criteria
+}
+
+func (g *GraderDefinition) GetMetric() optionalnullable.OptionalNullable[Metric] {
+	if g == nil {
+		return nil
+	}
+	return g.Metric
+}
+
+func (g *GraderDefinition) GetMinScore() optionalnullable.OptionalNullable[float64] {
+	if g == nil {
+		return nil
+	}
+	return g.MinScore
 }
 
 func (g *GraderDefinition) GetWeight() *float64 {

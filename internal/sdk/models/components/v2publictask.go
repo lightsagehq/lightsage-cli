@@ -74,7 +74,7 @@ type V2PublicTask struct {
 	SourceType optionalnullable.OptionalNullable[string] `json:"source_type,omitzero"`
 	// Source references needed to understand or execute the task.
 	SourceRefs map[string]any `json:"source_refs,omitzero"`
-	// Additional task metadata, including `source_key`, `impact_score`, `disposition`, `target_urls`, `evidence_summary`, `source_start_date`, and `source_end_date`.
+	// Additional task metadata, including `source_key`, `impact_score`, `disposition`, `target_urls`, `edit_locations` (where on the target page each change goes: `url`, `anchor` heading, `placement` of `in`, `after`, or `before`, and `change`), `evidence_summary`, `source_start_date`, and `source_end_date`.
 	Metadata             map[string]any                            `json:"metadata,omitzero"`
 	CreatedAt            optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
 	UpdatedAt            optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
