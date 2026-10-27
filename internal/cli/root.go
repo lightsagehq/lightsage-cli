@@ -6,6 +6,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"github.com/lightsagehq/cli/internal/cli/agentanalytics"
 	"github.com/lightsagehq/cli/internal/cli/agentpreference"
 	"github.com/lightsagehq/cli/internal/cli/agents"
 	"github.com/lightsagehq/cli/internal/cli/clis"
@@ -90,6 +91,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := siteaudits.InitSiteAuditsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init site-audits: %w", err)
+	}
+	if err := agentanalytics.InitAgentAnalyticsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init agent-analytics: %w", err)
 	}
 	if err := evals.InitEvalsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init evals: %w", err)

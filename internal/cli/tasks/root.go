@@ -27,6 +27,10 @@ func InitTasksRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initV2TasksCreateCmd(TasksCmd); err != nil {
+		return err
+	}
+
 	if err := initV2TasksRetrieveCmd(TasksCmd); err != nil {
 		return err
 	}

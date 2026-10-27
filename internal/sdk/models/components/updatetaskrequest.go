@@ -47,19 +47,19 @@ func (e *UpdateTaskRequestStatus) UnmarshalJSON(data []byte) error {
 	}
 }
 
-type Priority string
+type UpdateTaskRequestPriority string
 
 const (
-	PriorityUrgent Priority = "urgent"
-	PriorityHigh   Priority = "high"
-	PriorityMedium Priority = "medium"
-	PriorityLow    Priority = "low"
+	UpdateTaskRequestPriorityUrgent UpdateTaskRequestPriority = "urgent"
+	UpdateTaskRequestPriorityHigh   UpdateTaskRequestPriority = "high"
+	UpdateTaskRequestPriorityMedium UpdateTaskRequestPriority = "medium"
+	UpdateTaskRequestPriorityLow    UpdateTaskRequestPriority = "low"
 )
 
-func (e Priority) ToPointer() *Priority {
+func (e UpdateTaskRequestPriority) ToPointer() *UpdateTaskRequestPriority {
 	return &e
 }
-func (e *Priority) UnmarshalJSON(data []byte) error {
+func (e *UpdateTaskRequestPriority) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
@@ -72,24 +72,24 @@ func (e *Priority) UnmarshalJSON(data []byte) error {
 	case "medium":
 		fallthrough
 	case "low":
-		*e = Priority(v)
+		*e = UpdateTaskRequestPriority(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for Priority: %v", v)
+		return fmt.Errorf("invalid value for UpdateTaskRequestPriority: %v", v)
 	}
 }
 
-type ActionType string
+type UpdateTaskRequestActionType string
 
 const (
-	ActionTypeAgentDiscovery ActionType = "agent_discovery"
-	ActionTypeAgentUsability ActionType = "agent_usability"
+	UpdateTaskRequestActionTypeAgentDiscovery UpdateTaskRequestActionType = "agent_discovery"
+	UpdateTaskRequestActionTypeAgentUsability UpdateTaskRequestActionType = "agent_usability"
 )
 
-func (e ActionType) ToPointer() *ActionType {
+func (e UpdateTaskRequestActionType) ToPointer() *UpdateTaskRequestActionType {
 	return &e
 }
-func (e *ActionType) UnmarshalJSON(data []byte) error {
+func (e *UpdateTaskRequestActionType) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
@@ -98,19 +98,19 @@ func (e *ActionType) UnmarshalJSON(data []byte) error {
 	case "agent_discovery":
 		fallthrough
 	case "agent_usability":
-		*e = ActionType(v)
+		*e = UpdateTaskRequestActionType(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for ActionType: %v", v)
+		return fmt.Errorf("invalid value for UpdateTaskRequestActionType: %v", v)
 	}
 }
 
 type UpdateTaskRequest struct {
 	// The new task status. `added_to_sheet` and `snoozed` tasks are listed only when `status=all`.
-	Status         *UpdateTaskRequestStatus `json:"status,omitzero"`
-	Priority       *Priority                `json:"priority,omitzero"`
-	AssigneeUserID *string                  `json:"assignee_user_id,omitzero"`
-	ActionType     *ActionType              `json:"action_type,omitzero"`
+	Status         *UpdateTaskRequestStatus     `json:"status,omitzero"`
+	Priority       *UpdateTaskRequestPriority   `json:"priority,omitzero"`
+	AssigneeUserID *string                      `json:"assignee_user_id,omitzero"`
+	ActionType     *UpdateTaskRequestActionType `json:"action_type,omitzero"`
 }
 
 func (u *UpdateTaskRequest) GetStatus() *UpdateTaskRequestStatus {
@@ -120,7 +120,7 @@ func (u *UpdateTaskRequest) GetStatus() *UpdateTaskRequestStatus {
 	return u.Status
 }
 
-func (u *UpdateTaskRequest) GetPriority() *Priority {
+func (u *UpdateTaskRequest) GetPriority() *UpdateTaskRequestPriority {
 	if u == nil {
 		return nil
 	}
@@ -134,7 +134,7 @@ func (u *UpdateTaskRequest) GetAssigneeUserID() *string {
 	return u.AssigneeUserID
 }
 
-func (u *UpdateTaskRequest) GetActionType() *ActionType {
+func (u *UpdateTaskRequest) GetActionType() *UpdateTaskRequestActionType {
 	if u == nil {
 		return nil
 	}

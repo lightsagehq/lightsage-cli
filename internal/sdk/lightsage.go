@@ -64,6 +64,8 @@ type Lightsage struct {
 	Tasks *Tasks
 	// Review website audit results and page-level findings.
 	SiteAudits *SiteAudits
+	// See which coding agents, AI bots, and people visit your tracked sites, which pages they read, which pages return errors, and where the visits come from.
+	AgentAnalytics *AgentAnalytics
 	// Define eval tasks, judges, subjects, and saved configurations.
 	Evals *Evals
 	// Select reusable judges, targets, schedules, metadata, and runtime settings with `POST /v2/eval-templates`, then copy only those settings into prompt-specific evals with `POST /v2/evals/batch`. Templates never contain prompts and remain independent from evals created from them.
@@ -158,10 +160,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.11.13",
+		SDKVersion: "0.11.14",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.11.13 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.11.13",
+			UserAgent:         "speakeasy-sdk/go 0.11.14 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
+			SDKVersion:        "0.11.14",
 			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
@@ -185,6 +187,7 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.Opportunities = newOpportunities(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Tasks = newTasks(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.SiteAudits = newSiteAudits(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.AgentAnalytics = newAgentAnalytics(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Evals = newEvals(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalTemplates = newEvalTemplates(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalRuns = newEvalRuns(sdk, sdk.sdkConfiguration, sdk.hooks)

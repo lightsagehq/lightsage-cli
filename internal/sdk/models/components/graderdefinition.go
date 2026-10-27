@@ -41,6 +41,7 @@ type GraderDefinition struct {
 	Criteria      optionalnullable.OptionalNullable[string]   `json:"criteria,omitzero"`
 	Metric        optionalnullable.OptionalNullable[Metric]   `json:"metric,omitzero"`
 	MinScore      optionalnullable.OptionalNullable[float64]  `json:"min_score,omitzero"`
+	MaxValue      optionalnullable.OptionalNullable[float64]  `json:"max_value,omitzero"`
 	Weight        *float64                                    `default:"1" json:"weight"`
 	// Whether a failed or missing result from this grader fails the entire eval regardless of the aggregate score.
 	Blocking *bool `default:"false" json:"blocking"`
@@ -118,6 +119,13 @@ func (g *GraderDefinition) GetMinScore() optionalnullable.OptionalNullable[float
 		return nil
 	}
 	return g.MinScore
+}
+
+func (g *GraderDefinition) GetMaxValue() optionalnullable.OptionalNullable[float64] {
+	if g == nil {
+		return nil
+	}
+	return g.MaxValue
 }
 
 func (g *GraderDefinition) GetWeight() *float64 {

@@ -8,20 +8,20 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-// Kind - Whether the repository is a read-only built-in template or an organization-owned saved repository.
-type Kind string
+// V2RepositoryKind - Whether the repository is a read-only built-in template or an organization-owned saved repository.
+type V2RepositoryKind string
 
 const (
-	KindTemplate Kind = "template"
-	KindSaved    Kind = "saved"
+	V2RepositoryKindTemplate V2RepositoryKind = "template"
+	V2RepositoryKindSaved    V2RepositoryKind = "saved"
 )
 
-func (e Kind) ToPointer() *Kind {
+func (e V2RepositoryKind) ToPointer() *V2RepositoryKind {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Kind) IsExact() bool {
+func (e *V2RepositoryKind) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "template", "saved":
@@ -65,7 +65,7 @@ type V2Repository struct {
 	// Value to pass as `repository` in a direct eval run. Built-in templates use aliases such as `nextjs-starter`; saved repositories use their persisted IDs.
 	ID string `json:"id"`
 	// Whether the repository is a read-only built-in template or an organization-owned saved repository.
-	Kind         Kind                                      `json:"kind"`
+	Kind         V2RepositoryKind                          `json:"kind"`
 	Name         string                                    `json:"name"`
 	RepoURL      string                                    `json:"repo_url"`
 	Ref          string                                    `json:"ref"`
@@ -95,9 +95,9 @@ func (v *V2Repository) GetID() string {
 	return v.ID
 }
 
-func (v *V2Repository) GetKind() Kind {
+func (v *V2Repository) GetKind() V2RepositoryKind {
 	if v == nil {
-		return Kind("")
+		return V2RepositoryKind("")
 	}
 	return v.Kind
 }

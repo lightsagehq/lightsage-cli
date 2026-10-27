@@ -42,7 +42,7 @@ type V2InlineMcpDefinition struct {
 	// Executable command for a `stdio` MCP server.
 	Command optionalnullable.OptionalNullable[string] `json:"command,omitzero"`
 	Args    []string                                  `json:"args,omitzero"`
-	// Environment mapping for a `stdio` MCP server. Values may reference run secrets with `${VARIABLE_NAME}`.
+	// Environment mapping for a `stdio` MCP server. Values may reference the run environment's variables with `${VARIABLE_NAME}`; secrets (names ending in KEY, TOKEN, SECRET or PASSWORD) must.
 	Env map[string]string `json:"env,omitzero"`
 }
 
