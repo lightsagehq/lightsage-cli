@@ -4,6 +4,7 @@
 package components
 
 import (
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
@@ -13,6 +14,12 @@ type PublicPromptVisibilityReportResponse struct {
 	HasData   bool                            `json:"has_data"`
 	Summary   PublicPromptVisibilitySummary   `json:"summary"`
 	Topics    []PublicTopicVisibilityRow      `json:"topics,omitzero"`
+	// The resolved period and the previous period it is compared with.
+	Period optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
+	// Runs per day against expected runs for both periods. Check `comparable` before comparing totals.
+	Coverage optionalnullable.OptionalNullable[PublicCoverage] `json:"coverage,omitzero"`
+	// Runs, owned citations, and per-run rates for both periods. Lead with `headline_metric`.
+	Rates optionalnullable.OptionalNullable[PublicRates] `json:"rates,omitzero"`
 }
 
 func (p PublicPromptVisibilityReportResponse) MarshalJSON() ([]byte, error) {
@@ -59,4 +66,25 @@ func (p *PublicPromptVisibilityReportResponse) GetTopics() []PublicTopicVisibili
 		return nil
 	}
 	return p.Topics
+}
+
+func (p *PublicPromptVisibilityReportResponse) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
+}
+
+func (p *PublicPromptVisibilityReportResponse) GetCoverage() optionalnullable.OptionalNullable[PublicCoverage] {
+	if p == nil {
+		return nil
+	}
+	return p.Coverage
+}
+
+func (p *PublicPromptVisibilityReportResponse) GetRates() optionalnullable.OptionalNullable[PublicRates] {
+	if p == nil {
+		return nil
+	}
+	return p.Rates
 }

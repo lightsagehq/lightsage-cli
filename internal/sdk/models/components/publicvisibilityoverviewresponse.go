@@ -4,6 +4,7 @@
 package components
 
 import (
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
@@ -16,6 +17,12 @@ type PublicVisibilityOverviewResponse struct {
 	ByPlatform PublicVisibilityByPlatform `json:"by_platform"`
 	// Includes the primary company.
 	Competitors []PublicCompetitorRow `json:"competitors,omitzero"`
+	// The resolved period and the previous period it is compared with.
+	Period optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
+	// Runs per day against expected runs for both periods. Check `comparable` before comparing totals.
+	Coverage optionalnullable.OptionalNullable[PublicCoverage] `json:"coverage,omitzero"`
+	// Runs, owned citations, and per-run rates for both periods. Lead with `headline_metric`.
+	Rates optionalnullable.OptionalNullable[PublicRates] `json:"rates,omitzero"`
 }
 
 func (p PublicVisibilityOverviewResponse) MarshalJSON() ([]byte, error) {
@@ -76,4 +83,25 @@ func (p *PublicVisibilityOverviewResponse) GetCompetitors() []PublicCompetitorRo
 		return nil
 	}
 	return p.Competitors
+}
+
+func (p *PublicVisibilityOverviewResponse) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
+}
+
+func (p *PublicVisibilityOverviewResponse) GetCoverage() optionalnullable.OptionalNullable[PublicCoverage] {
+	if p == nil {
+		return nil
+	}
+	return p.Coverage
+}
+
+func (p *PublicVisibilityOverviewResponse) GetRates() optionalnullable.OptionalNullable[PublicRates] {
+	if p == nil {
+		return nil
+	}
+	return p.Rates
 }

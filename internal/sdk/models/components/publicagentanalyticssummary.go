@@ -4,16 +4,19 @@
 package components
 
 import (
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 	"github.com/lightsagehq/cli/internal/sdk/types"
 )
 
 type PublicAgentAnalyticsSummary struct {
-	SiteID    string                   `json:"site_id"`
-	StartDate types.Date               `json:"start_date"`
-	EndDate   types.Date               `json:"end_date"`
-	Current   PublicAgentTrafficTotals `json:"current"`
-	Previous  PublicAgentTrafficTotals `json:"previous"`
+	SiteID    string     `json:"site_id"`
+	StartDate types.Date `json:"start_date"`
+	EndDate   types.Date `json:"end_date"`
+	// The resolved period and the previous period it is compared with.
+	Period   optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
+	Current  PublicAgentTrafficTotals                                `json:"current"`
+	Previous PublicAgentTrafficTotals                                `json:"previous"`
 }
 
 func (p PublicAgentAnalyticsSummary) MarshalJSON() ([]byte, error) {
@@ -46,6 +49,13 @@ func (p *PublicAgentAnalyticsSummary) GetEndDate() types.Date {
 		return types.Date{}
 	}
 	return p.EndDate
+}
+
+func (p *PublicAgentAnalyticsSummary) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
 }
 
 func (p *PublicAgentAnalyticsSummary) GetCurrent() PublicAgentTrafficTotals {

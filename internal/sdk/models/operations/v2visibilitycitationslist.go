@@ -11,18 +11,18 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/types"
 )
 
-type SourceType string
+type V2VisibilityCitationsListSourceType string
 
 const (
-	SourceTypeAll      SourceType = "all"
-	SourceTypeOwned    SourceType = "owned"
-	SourceTypeExternal SourceType = "external"
+	V2VisibilityCitationsListSourceTypeAll      V2VisibilityCitationsListSourceType = "all"
+	V2VisibilityCitationsListSourceTypeOwned    V2VisibilityCitationsListSourceType = "owned"
+	V2VisibilityCitationsListSourceTypeExternal V2VisibilityCitationsListSourceType = "external"
 )
 
-func (e SourceType) ToPointer() *SourceType {
+func (e V2VisibilityCitationsListSourceType) ToPointer() *V2VisibilityCitationsListSourceType {
 	return &e
 }
-func (e *SourceType) UnmarshalJSON(data []byte) error {
+func (e *V2VisibilityCitationsListSourceType) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
@@ -33,10 +33,10 @@ func (e *SourceType) UnmarshalJSON(data []byte) error {
 	case "owned":
 		fallthrough
 	case "external":
-		*e = SourceType(v)
+		*e = V2VisibilityCitationsListSourceType(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for SourceType: %v", v)
+		return fmt.Errorf("invalid value for V2VisibilityCitationsListSourceType: %v", v)
 	}
 }
 
@@ -46,9 +46,11 @@ type V2VisibilityCitationsListRequest struct {
 	// Inclusive range end; defaults to today.
 	EndDate *types.Date `queryParam:"style=form,explode=true,name=end_date"`
 	// Optional answer-platform ID, name, or slug.
-	Platform   *string     `queryParam:"style=form,explode=true,name=platform"`
-	SourceType *SourceType `default:"all" queryParam:"style=form,explode=true,name=source_type"`
-	Limit      *int64      `default:"20" queryParam:"style=form,explode=true,name=limit"`
+	Platform   *string                              `queryParam:"style=form,explode=true,name=platform"`
+	SourceType *V2VisibilityCitationsListSourceType `default:"all" queryParam:"style=form,explode=true,name=source_type"`
+	Limit      *int64                               `default:"20" queryParam:"style=form,explode=true,name=limit"`
+	// Named period, resolved in UTC by the server: `last_7_days`, `last_14_days`, `last_30_days`, `last_90_days` (N days ending today), `this_week`, `last_week`, an ISO week such as `2026-W43` (Monday to Sunday), `this_month`, `last_month`, a month such as `2026-10`, `this_quarter`, `last_quarter`, or a quarter such as `2026Q4`. A current week, month, or quarter ends today. The response's `period` gives the resolved dates and the matching previous period. Do not combine with `start_date` or `end_date`.
+	Period *string `queryParam:"style=form,explode=true,name=period"`
 }
 
 func (v V2VisibilityCitationsListRequest) MarshalJSON() ([]byte, error) {
@@ -83,7 +85,7 @@ func (v *V2VisibilityCitationsListRequest) GetPlatform() *string {
 	return v.Platform
 }
 
-func (v *V2VisibilityCitationsListRequest) GetSourceType() *SourceType {
+func (v *V2VisibilityCitationsListRequest) GetSourceType() *V2VisibilityCitationsListSourceType {
 	if v == nil {
 		return nil
 	}
@@ -95,6 +97,13 @@ func (v *V2VisibilityCitationsListRequest) GetLimit() *int64 {
 		return nil
 	}
 	return v.Limit
+}
+
+func (v *V2VisibilityCitationsListRequest) GetPeriod() *string {
+	if v == nil {
+		return nil
+	}
+	return v.Period
 }
 
 // #region class-body-v2visibilitycitationslistrequest

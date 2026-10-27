@@ -17,9 +17,10 @@ import (
 var v2VisibilityCitationsListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "start-date", FieldPath: "StartDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range start."},
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range end; defaults to today."},
-	{FlagName: "platform", Shorthand: "p", FieldPath: "Platform", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional answer-platform ID, name, or slug."},
+	{FlagName: "platform", FieldPath: "Platform", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional answer-platform ID, name, or slug."},
 	{FlagName: "source-type", FieldPath: "SourceType", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "all", EnumValues: []string{"all", "owned", "external"}, Description: "options: all, owned, external"},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 20, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 100, Description: "integer value"},
+	{FlagName: "period", FieldPath: "Period", Kind: flagutil.FlagKindString, Optional: true, Description: "Named period, resolved in UTC by the server: 'last_7_days', 'last_14_days', 'last_30_days', 'last_90_days' (N days ending today), 'this_week', 'last_week', an ISO week such as '2026-W43' (Monday to Sunday), 'this_month', 'last_month', a month such as '2026-10', 'this_quarter', 'last_quarter', or a quarter such as '2026Q4'. A current week, month, or quarter ends today. The response's 'period' gives the resolved dates and the matching previous period. Do not combine with 'start_date' or 'end_date'."},
 }
 
 // initV2VisibilityCitationsListCmd initializes the v2-visibility-citations-list command.
@@ -27,7 +28,7 @@ func initV2VisibilityCitationsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-visibility-citations-list",
 		Short:   "List Top Cited Urls",
-		Long:    "Returns URL-level citation counts ranked from most to least cited. Results can be filtered by platform and to owned or external sources.",
+		Long:    "Returns URL-level citation counts ranked from most to least cited. Results can be filtered by platform and to owned or external sources. For totals by URL prefix, domain, or day compared with the previous period, use the citations summary.",
 		Example: "  lightsage visibility v2-visibility-citations-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2VisibilityCitationsListCmd,

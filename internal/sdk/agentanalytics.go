@@ -188,7 +188,7 @@ func (s *AgentAnalytics) V2AgentAnalyticsSitesList(ctx context.Context, opts ...
 }
 
 // V2AgentAnalyticsSummaryRetrieve - Retrieve Agent Analytics Summary
-// Returns a site's visits by traffic type (coding agents, user-requested AI fetches, AI search, AI training, other bots, and people) for the date range and for the same number of days before it.
+// Returns a site's visits by traffic type (coding agents, user-requested AI fetches, AI search, AI training, other bots, and people) for the date range and for the previous period (the same number of days before it, or the previous calendar week, month, or quarter for a named `period`).
 func (s *AgentAnalytics) V2AgentAnalyticsSummaryRetrieve(ctx context.Context, request operations.V2AgentAnalyticsSummaryRetrieveRequest, opts ...operations.Option) (*operations.V2AgentAnalyticsSummaryRetrieveResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

@@ -101,7 +101,9 @@ type V2AgentAnalyticsPagesListRequest struct {
 	StartDate *types.Date `queryParam:"style=form,explode=true,name=start_date"`
 	// Inclusive range end in UTC; defaults to today.
 	EndDate *types.Date `queryParam:"style=form,explode=true,name=end_date"`
-	Limit   *int64      `default:"20" queryParam:"style=form,explode=true,name=limit"`
+	// Named period, resolved in UTC by the server: `last_7_days`, `last_14_days`, `last_30_days`, `last_90_days` (N days ending today), `this_week`, `last_week`, an ISO week such as `2026-W43` (Monday to Sunday), `this_month`, `last_month`, a month such as `2026-10`, `this_quarter`, `last_quarter`, or a quarter such as `2026Q4`. A current week, month, or quarter ends today. The response's `period` gives the resolved dates and the matching previous period. Do not combine with `start_date` or `end_date`.
+	Period *string `queryParam:"style=form,explode=true,name=period"`
+	Limit  *int64  `default:"20" queryParam:"style=form,explode=true,name=limit"`
 	// Only pages whose path contains this text.
 	Search *string `queryParam:"style=form,explode=true,name=search"`
 	// Traffic type to sort by, most visits first, or `last_seen` for the latest visit first.
@@ -142,6 +144,13 @@ func (v *V2AgentAnalyticsPagesListRequest) GetEndDate() *types.Date {
 		return nil
 	}
 	return v.EndDate
+}
+
+func (v *V2AgentAnalyticsPagesListRequest) GetPeriod() *string {
+	if v == nil {
+		return nil
+	}
+	return v.Period
 }
 
 func (v *V2AgentAnalyticsPagesListRequest) GetLimit() *int64 {

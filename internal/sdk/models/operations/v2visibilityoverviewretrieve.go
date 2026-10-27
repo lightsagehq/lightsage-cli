@@ -14,6 +14,8 @@ type V2VisibilityOverviewRetrieveRequest struct {
 	StartDate *types.Date `queryParam:"style=form,explode=true,name=start_date"`
 	// Inclusive range end; defaults to today.
 	EndDate *types.Date `queryParam:"style=form,explode=true,name=end_date"`
+	// Named period, resolved in UTC by the server: `last_7_days`, `last_14_days`, `last_30_days`, `last_90_days` (N days ending today), `this_week`, `last_week`, an ISO week such as `2026-W43` (Monday to Sunday), `this_month`, `last_month`, a month such as `2026-10`, `this_quarter`, `last_quarter`, or a quarter such as `2026Q4`. A current week, month, or quarter ends today. The response's `period` gives the resolved dates and the matching previous period. Do not combine with `start_date` or `end_date`.
+	Period *string `queryParam:"style=form,explode=true,name=period"`
 }
 
 func (v V2VisibilityOverviewRetrieveRequest) MarshalJSON() ([]byte, error) {
@@ -39,6 +41,13 @@ func (v *V2VisibilityOverviewRetrieveRequest) GetEndDate() *types.Date {
 		return nil
 	}
 	return v.EndDate
+}
+
+func (v *V2VisibilityOverviewRetrieveRequest) GetPeriod() *string {
+	if v == nil {
+		return nil
+	}
+	return v.Period
 }
 
 // #region class-body-v2visibilityoverviewretrieverequest

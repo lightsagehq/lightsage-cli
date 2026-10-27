@@ -39,6 +39,10 @@ func InitVisibilityRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initV2VisibilityCitationsSummaryRetrieveCmd(VisibilityCmd); err != nil {
+		return err
+	}
+
 	parent.AddCommand(VisibilityCmd)
 	return nil
 }

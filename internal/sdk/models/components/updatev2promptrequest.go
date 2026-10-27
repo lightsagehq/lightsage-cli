@@ -40,7 +40,7 @@ type UpdateV2PromptRequest struct {
 	Text *string `json:"text,omitzero"`
 	// Prompt topic ID from `GET /v2/prompts/topics`.
 	TopicID *string `json:"topic_id,omitzero"`
-	// Replacement list of answer-platform IDs.
+	// Replacement list of platform IDs, as returned in `platforms` on `GET /v2/prompts`.
 	PlatformIds optionalnullable.OptionalNullable[[]string] `json:"platform_ids,omitzero"`
 	Status      *UpdateV2PromptRequestStatus                `json:"status,omitzero"`
 	// Marks the prompt as branded or unbranded. Omit to keep the current value; changing `text` does not change it.

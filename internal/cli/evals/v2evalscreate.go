@@ -35,7 +35,7 @@ func initV2EvalsCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-evals-create",
 		Short:   "Create Eval",
-		Long:    "Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, grounding policy, repeat count, and tags are saved with the eval. `search_grounding` supports `disabled`, `enabled`, and `default`; `default` preserves normal platform behavior. Creating the eval does not start a run and does not accept secret environment values.",
+		Long:    "Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, grounding policy, repeat count, and tags are saved with the eval. `search_grounding` supports `disabled`, `enabled`, and `default`; `default` preserves normal platform behavior. Creating the eval does not start a run and does not accept secret environment values.\n\nEvals measure how well agents complete tasks with your product. To track how agents and answer engines answer research questions, including which brands they mention and cite, run prompts with `POST /v2/prompts/runs` instead.",
 		Example: "  lightsage evals v2-evals-create --name 'SDK installation' --prompts 'Install the SDK and send a successful request.' --judges 'The SDK is installed and the request succeeds.'",
 		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsCreateCmd,

@@ -4,6 +4,7 @@
 package components
 
 import (
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 	"github.com/lightsagehq/cli/internal/sdk/types"
 )
@@ -12,6 +13,8 @@ type PublicAgentAnalyticsErrorPageListResponse struct {
 	SiteID    string     `json:"site_id"`
 	StartDate types.Date `json:"start_date"`
 	EndDate   types.Date `json:"end_date"`
+	// The resolved period and the previous period it is compared with.
+	Period optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
 	// Whether any request to the site in the date range reported a status code. Status codes come from server-side tracking such as a log drain or middleware; when this is false, an empty `pages` list does not mean there were no errors.
 	StatusCodesTracked bool `json:"status_codes_tracked"`
 	// Most error requests first.
@@ -48,6 +51,13 @@ func (p *PublicAgentAnalyticsErrorPageListResponse) GetEndDate() types.Date {
 		return types.Date{}
 	}
 	return p.EndDate
+}
+
+func (p *PublicAgentAnalyticsErrorPageListResponse) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
 }
 
 func (p *PublicAgentAnalyticsErrorPageListResponse) GetStatusCodesTracked() bool {

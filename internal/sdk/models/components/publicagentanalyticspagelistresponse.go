@@ -13,6 +13,8 @@ type PublicAgentAnalyticsPageListResponse struct {
 	SiteID    string     `json:"site_id"`
 	StartDate types.Date `json:"start_date"`
 	EndDate   types.Date `json:"end_date"`
+	// The resolved period and the previous period it is compared with.
+	Period optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
 	// The coding agent the pages were filtered to, when `agent` was set. Its visits are in `coding` and `ai_total`; the other counts are 0.
 	Agent optionalnullable.OptionalNullable[string] `json:"agent,omitzero"`
 	Pages []PublicAgentTrafficPage                  `json:"pages,omitzero"`
@@ -48,6 +50,13 @@ func (p *PublicAgentAnalyticsPageListResponse) GetEndDate() types.Date {
 		return types.Date{}
 	}
 	return p.EndDate
+}
+
+func (p *PublicAgentAnalyticsPageListResponse) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
 }
 
 func (p *PublicAgentAnalyticsPageListResponse) GetAgent() optionalnullable.OptionalNullable[string] {

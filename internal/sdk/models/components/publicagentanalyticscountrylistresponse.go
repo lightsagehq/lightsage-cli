@@ -4,6 +4,7 @@
 package components
 
 import (
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 	"github.com/lightsagehq/cli/internal/sdk/types"
 )
@@ -12,6 +13,8 @@ type PublicAgentAnalyticsCountryListResponse struct {
 	SiteID    string     `json:"site_id"`
 	StartDate types.Date `json:"start_date"`
 	EndDate   types.Date `json:"end_date"`
+	// The resolved period and the previous period it is compared with.
+	Period optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
 	// Visits from coding agents and AI assistants per country, most visits first. The country is located from the IP address the request came from. For hosted assistants such as ChatGPT that is usually the provider's servers, not the person who asked; for coding agents it is usually the developer's machine.
 	Countries []PublicAgentCountry `json:"countries,omitzero"`
 }
@@ -46,6 +49,13 @@ func (p *PublicAgentAnalyticsCountryListResponse) GetEndDate() types.Date {
 		return types.Date{}
 	}
 	return p.EndDate
+}
+
+func (p *PublicAgentAnalyticsCountryListResponse) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
 }
 
 func (p *PublicAgentAnalyticsCountryListResponse) GetCountries() []PublicAgentCountry {

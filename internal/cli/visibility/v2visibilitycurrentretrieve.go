@@ -17,6 +17,7 @@ import (
 var v2VisibilityCurrentRetrieveCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "start-date", Shorthand: "s", FieldPath: "StartDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range start; defaults to 30 days before the end date. The range may span at most 90 days."},
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range end; defaults to today."},
+	{FlagName: "period", Shorthand: "p", FieldPath: "Period", Kind: flagutil.FlagKindString, Optional: true, Description: "Named period, resolved in UTC by the server: 'last_7_days', 'last_14_days', 'last_30_days', 'last_90_days' (N days ending today), 'this_week', 'last_week', an ISO week such as '2026-W43' (Monday to Sunday), 'this_month', 'last_month', a month such as '2026-10', 'this_quarter', 'last_quarter', or a quarter such as '2026Q4'. A current week, month, or quarter ends today. The response's 'period' gives the resolved dates and the matching previous period. Do not combine with 'start_date' or 'end_date'."},
 }
 
 // initV2VisibilityCurrentRetrieveCmd initializes the v2-visibility-current-retrieve command.
@@ -24,7 +25,7 @@ func initV2VisibilityCurrentRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-visibility-current-retrieve",
 		Short:   "Retrieve Current Visibility",
-		Long:    "Returns recommendation score, visibility score, ranks, and date-range metadata for the configured primary company. Metrics are computed from active prompts only; when no data exists, values are `null`.",
+		Long:    "Returns recommendation score, visibility score, ranks, and date-range metadata for the configured primary company, with the same metrics for the previous period, run coverage, and per-run rates. Metrics are computed from active prompts only; when no data exists, values are `null`. Pass `period` (for example `last_30_days` or `2026Q4`) instead of computing dates.",
 		Example: "  lightsage visibility v2-visibility-current-retrieve",
 		Args:    cobra.NoArgs,
 		RunE:    runV2VisibilityCurrentRetrieveCmd,

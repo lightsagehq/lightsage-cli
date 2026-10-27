@@ -17,6 +17,7 @@ import (
 var v2VisibilityPromptsRetrieveCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "start-date", Shorthand: "s", FieldPath: "StartDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range start; defaults to 30 days before the end date. The range may span at most 90 days."},
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range end; defaults to today."},
+	{FlagName: "period", Shorthand: "p", FieldPath: "Period", Kind: flagutil.FlagKindString, Optional: true, Description: "Named period, resolved in UTC by the server: 'last_7_days', 'last_14_days', 'last_30_days', 'last_90_days' (N days ending today), 'this_week', 'last_week', an ISO week such as '2026-W43' (Monday to Sunday), 'this_month', 'last_month', a month such as '2026-10', 'this_quarter', 'last_quarter', or a quarter such as '2026Q4'. A current week, month, or quarter ends today. The response's 'period' gives the resolved dates and the matching previous period. Do not combine with 'start_date' or 'end_date'."},
 }
 
 // initV2VisibilityPromptsRetrieveCmd initializes the v2-visibility-prompts-retrieve command.

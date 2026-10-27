@@ -4,6 +4,7 @@
 package components
 
 import (
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 	"github.com/lightsagehq/cli/internal/sdk/types"
 )
@@ -12,6 +13,8 @@ type PublicAgentAnalyticsSourceListResponse struct {
 	SiteID    string     `json:"site_id"`
 	StartDate types.Date `json:"start_date"`
 	EndDate   types.Date `json:"end_date"`
+	// The resolved period and the previous period it is compared with.
+	Period optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
 	// Most visits first.
 	Sources []PublicAgentTrafficSource `json:"sources,omitzero"`
 }
@@ -46,6 +49,13 @@ func (p *PublicAgentAnalyticsSourceListResponse) GetEndDate() types.Date {
 		return types.Date{}
 	}
 	return p.EndDate
+}
+
+func (p *PublicAgentAnalyticsSourceListResponse) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
 }
 
 func (p *PublicAgentAnalyticsSourceListResponse) GetSources() []PublicAgentTrafficSource {

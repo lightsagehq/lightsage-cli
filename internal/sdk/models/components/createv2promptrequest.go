@@ -12,7 +12,7 @@ type CreateV2PromptRequest struct {
 	// Prompt topic ID from `GET /v2/prompts/topics`.
 	TopicID string `json:"topic_id"`
 	Text    string `json:"text"`
-	// Answer-platform IDs from the prompt configuration. Omit to attach none.
+	// Platform IDs, as returned in `platforms` on `GET /v2/prompts`. Omit to attach none. To choose which coding-agent models a run uses, pass `agent` to `POST /v2/prompts/runs`.
 	PlatformIds []string `json:"platform_ids,omitzero"`
 	// Run settings that apply to coding-agent runs of this prompt. Omitted fields keep their current or default values.
 	RunSettings optionalnullable.OptionalNullable[V2PromptRunSettingsInput] `json:"run_settings,omitzero"`

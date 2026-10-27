@@ -19,6 +19,7 @@ var v2AgentAnalyticsSummaryRetrieveCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "site-id", Shorthand: "s", FieldPath: "SiteID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
 	{FlagName: "start-date", FieldPath: "StartDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range start; defaults to 6 days before the end date. The range may span at most 90 days."},
 	{FlagName: "end-date", Shorthand: "e", FieldPath: "EndDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Inclusive range end in UTC; defaults to today."},
+	{FlagName: "period", Shorthand: "p", FieldPath: "Period", Kind: flagutil.FlagKindString, Optional: true, Description: "Named period, resolved in UTC by the server: 'last_7_days', 'last_14_days', 'last_30_days', 'last_90_days' (N days ending today), 'this_week', 'last_week', an ISO week such as '2026-W43' (Monday to Sunday), 'this_month', 'last_month', a month such as '2026-10', 'this_quarter', 'last_quarter', or a quarter such as '2026Q4'. A current week, month, or quarter ends today. The response's 'period' gives the resolved dates and the matching previous period. Do not combine with 'start_date' or 'end_date'."},
 }
 
 // initV2AgentAnalyticsSummaryRetrieveCmd initializes the v2-agent-analytics-summary-retrieve command.
@@ -26,7 +27,7 @@ func initV2AgentAnalyticsSummaryRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-agent-analytics-summary-retrieve [site-id]",
 		Short:   "Retrieve Agent Analytics Summary",
-		Long:    "Returns a site's visits by traffic type (coding agents, user-requested AI fetches, AI search, AI training, other bots, and people) for the date range and for the same number of days before it.",
+		Long:    "Returns a site's visits by traffic type (coding agents, user-requested AI fetches, AI search, AI training, other bots, and people) for the date range and for the previous period (the same number of days before it, or the previous calendar week, month, or quarter for a named `period`).",
 		Example: "  lightsage agent-analytics v2-agent-analytics-summary-retrieve --site-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2AgentAnalyticsSummaryRetrieveCmd,

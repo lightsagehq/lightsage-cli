@@ -11,7 +11,9 @@ import (
 type CreateV2PromptRunRequest struct {
 	// Prompt IDs from `GET /v2/prompts`. Omit this field to run all active prompts.
 	PromptIds optionalnullable.OptionalNullable[[]string] `json:"prompt_ids,omitzero"`
-	// Run even when a prompt already ran today on the configured platform and model.
+	// Runnable agents from `GET /v2/agents`, each a coding-agent harness and model such as `claude-code:claude-opus-5-5`. Every selected prompt runs once on each agent, so you can compare how several coding tools and models answer the same question. When set, this run uses only these agents instead of the organization's configured targets, including answer engines. Omit it to use the configured targets. CLI clients expose repeatable `--agent`.
+	Agent optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
+	// Run even when a prompt already ran today on the same platform and model.
 	Force *bool `default:"false" json:"force"`
 }
 
@@ -31,6 +33,13 @@ func (c *CreateV2PromptRunRequest) GetPromptIds() optionalnullable.OptionalNulla
 		return nil
 	}
 	return c.PromptIds
+}
+
+func (c *CreateV2PromptRunRequest) GetAgent() optionalnullable.OptionalNullable[[]string] {
+	if c == nil {
+		return nil
+	}
+	return c.Agent
 }
 
 func (c *CreateV2PromptRunRequest) GetForce() *bool {

@@ -8,21 +8,21 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-// SourceType - Whether the results include all, owned, or external URLs.
-type SourceType string
+// PublicTopCitedUrlsResponseSourceType - Whether the results include all, owned, or external URLs.
+type PublicTopCitedUrlsResponseSourceType string
 
 const (
-	SourceTypeAll      SourceType = "all"
-	SourceTypeOwned    SourceType = "owned"
-	SourceTypeExternal SourceType = "external"
+	PublicTopCitedUrlsResponseSourceTypeAll      PublicTopCitedUrlsResponseSourceType = "all"
+	PublicTopCitedUrlsResponseSourceTypeOwned    PublicTopCitedUrlsResponseSourceType = "owned"
+	PublicTopCitedUrlsResponseSourceTypeExternal PublicTopCitedUrlsResponseSourceType = "external"
 )
 
-func (e SourceType) ToPointer() *SourceType {
+func (e PublicTopCitedUrlsResponseSourceType) ToPointer() *PublicTopCitedUrlsResponseSourceType {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *SourceType) IsExact() bool {
+func (e *PublicTopCitedUrlsResponseSourceType) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "all", "owned", "external":
@@ -37,13 +37,19 @@ type PublicTopCitedUrlsResponse struct {
 	// Platform selector applied to the results, or null for all platforms.
 	Platform optionalnullable.OptionalNullable[string] `json:"platform,omitzero"`
 	// Whether the results include all, owned, or external URLs.
-	SourceType SourceType `json:"source_type"`
+	SourceType PublicTopCitedUrlsResponseSourceType `json:"source_type"`
 	// Whether any citations matched the selected filters.
 	HasData bool `json:"has_data"`
 	// Number of URL rows returned.
 	Count int64 `json:"count"`
 	// Cited URLs ranked by citation count in descending order.
 	Data []PublicCitedURL `json:"data,omitzero"`
+	// The resolved period and the previous period it is compared with.
+	Period optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
+	// Runs per day against expected runs for both periods. Check `comparable` before comparing totals.
+	Coverage optionalnullable.OptionalNullable[PublicCoverage] `json:"coverage,omitzero"`
+	// Runs, owned citations, and per-run rates for both periods. Lead with `headline_metric`.
+	Rates optionalnullable.OptionalNullable[PublicRates] `json:"rates,omitzero"`
 }
 
 func (p PublicTopCitedUrlsResponse) MarshalJSON() ([]byte, error) {
@@ -71,9 +77,9 @@ func (p *PublicTopCitedUrlsResponse) GetPlatform() optionalnullable.OptionalNull
 	return p.Platform
 }
 
-func (p *PublicTopCitedUrlsResponse) GetSourceType() SourceType {
+func (p *PublicTopCitedUrlsResponse) GetSourceType() PublicTopCitedUrlsResponseSourceType {
 	if p == nil {
-		return SourceType("")
+		return PublicTopCitedUrlsResponseSourceType("")
 	}
 	return p.SourceType
 }
@@ -97,4 +103,25 @@ func (p *PublicTopCitedUrlsResponse) GetData() []PublicCitedURL {
 		return nil
 	}
 	return p.Data
+}
+
+func (p *PublicTopCitedUrlsResponse) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
+}
+
+func (p *PublicTopCitedUrlsResponse) GetCoverage() optionalnullable.OptionalNullable[PublicCoverage] {
+	if p == nil {
+		return nil
+	}
+	return p.Coverage
+}
+
+func (p *PublicTopCitedUrlsResponse) GetRates() optionalnullable.OptionalNullable[PublicRates] {
+	if p == nil {
+		return nil
+	}
+	return p.Rates
 }

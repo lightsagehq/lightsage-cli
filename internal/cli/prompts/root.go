@@ -75,6 +75,10 @@ func InitPromptsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initRunCancelCmd(PromptsCmd); err != nil {
+		return err
+	}
+
 	parent.AddCommand(PromptsCmd)
 	return nil
 }

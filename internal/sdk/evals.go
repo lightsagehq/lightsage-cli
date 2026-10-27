@@ -189,6 +189,8 @@ func (s *Evals) V2EvalsList(ctx context.Context, opts ...operations.Option) (*op
 
 // V2EvalsCreate - Create Eval
 // Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, grounding policy, repeat count, and tags are saved with the eval. `search_grounding` supports `disabled`, `enabled`, and `default`; `default` preserves normal platform behavior. Creating the eval does not start a run and does not accept secret environment values.
+//
+// Evals measure how well agents complete tasks with your product. To track how agents and answer engines answer research questions, including which brands they mention and cite, run prompts with `POST /v2/prompts/runs` instead.
 func (s *Evals) V2EvalsCreate(ctx context.Context, request components.CreateV2EvalRequest, opts ...operations.Option) (*operations.V2EvalsCreateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2099,6 +2101,8 @@ func (s *Evals) V2EvalConfigurationsDelete(ctx context.Context, request operatio
 
 // Run - Start an eval run
 // Queues a durable eval job and returns immediately with a polling ID. Poll `GET /v2/eval-runs/{run_id}` until its status reaches a terminal value; once finished it also returns the results and analysis. Follow a run live with the monitor operation.
+//
+// Eval runs measure how well agents complete tasks with your product. To compare how coding agents and answer engines answer the same research question, with mentions and citations, use `POST /v2/prompts/runs` with `agent` instead.
 //
 // Send one of these flat request forms:
 //

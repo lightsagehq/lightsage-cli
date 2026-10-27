@@ -29,6 +29,14 @@ type PublicCurrentVisibilityResponse struct {
 	EndDate           string                                    `json:"end_date"`
 	ActivePromptsOnly *bool                                     `default:"true" json:"active_prompts_only"`
 	HasData           bool                                      `json:"has_data"`
+	// The resolved period and the previous period it is compared with.
+	Period optionalnullable.OptionalNullable[PublicResolvedPeriod] `json:"period,omitzero"`
+	// The same metrics for the previous period.
+	Previous optionalnullable.OptionalNullable[PublicPreviousVisibility] `json:"previous,omitzero"`
+	// Runs per day against expected runs for both periods. Check `comparable` before comparing totals.
+	Coverage optionalnullable.OptionalNullable[PublicCoverage] `json:"coverage,omitzero"`
+	// Runs, owned citations, and per-run rates for both periods. Lead with `headline_metric`.
+	Rates optionalnullable.OptionalNullable[PublicRates] `json:"rates,omitzero"`
 }
 
 func (p PublicCurrentVisibilityResponse) MarshalJSON() ([]byte, error) {
@@ -138,4 +146,32 @@ func (p *PublicCurrentVisibilityResponse) GetHasData() bool {
 		return false
 	}
 	return p.HasData
+}
+
+func (p *PublicCurrentVisibilityResponse) GetPeriod() optionalnullable.OptionalNullable[PublicResolvedPeriod] {
+	if p == nil {
+		return nil
+	}
+	return p.Period
+}
+
+func (p *PublicCurrentVisibilityResponse) GetPrevious() optionalnullable.OptionalNullable[PublicPreviousVisibility] {
+	if p == nil {
+		return nil
+	}
+	return p.Previous
+}
+
+func (p *PublicCurrentVisibilityResponse) GetCoverage() optionalnullable.OptionalNullable[PublicCoverage] {
+	if p == nil {
+		return nil
+	}
+	return p.Coverage
+}
+
+func (p *PublicCurrentVisibilityResponse) GetRates() optionalnullable.OptionalNullable[PublicRates] {
+	if p == nil {
+		return nil
+	}
+	return p.Rates
 }

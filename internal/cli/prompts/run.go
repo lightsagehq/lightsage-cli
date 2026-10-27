@@ -17,7 +17,8 @@ import (
 
 var runCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "prompt-ids", Shorthand: "p", FieldPath: "PromptIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"prompt_ids,omitempty"`, Description: "Prompt IDs from 'GET /v2/prompts'. Omit this field to run all active prompts. (JSON array)"},
-	{FlagName: "force", Shorthand: "f", FieldPath: "Force", Kind: flagutil.FlagKindBool, Optional: true, HasDefault: true, Description: "Run even when a prompt already ran today on the configured platform and model."},
+	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "Runnable agents from 'GET /v2/agents', each a coding-agent harness and model such as 'claude-code:claude-opus-5-5'. Every selected prompt runs once on each agent, so you can compare how several coding tools and models answer the same question. When set, this run uses only these agents instead of the organization's configured targets, including answer engines. Omit it to use the configured targets. CLI clients expose repeatable '--agent'. (JSON array)"},
+	{FlagName: "force", Shorthand: "f", FieldPath: "Force", Kind: flagutil.FlagKindBool, Optional: true, HasDefault: true, Description: "Run even when a prompt already ran today on the same platform and model."},
 }
 
 // initRunCmd initializes the run command.
@@ -25,7 +26,7 @@ func initRunCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "run",
 		Short:   "Run Prompts",
-		Long:    "Queue saved prompts using the organization's configured targets.\n\nProvide `prompt_ids` to run selected prompts, or omit them to run all active\nprompts. Saved prompt run settings apply to coding-agent targets. The\nresponse returns a run ID to poll with\n`GET /v2/prompts/runs/{run_id}/status`.",
+		Long:    "Queue saved prompts on answer engines and coding agents.\n\nProvide `prompt_ids` to run selected prompts, or omit them to run all active\nprompts. By default the run uses the organization's configured targets.\nProvide `agent` with IDs from `GET /v2/agents` to run the prompts on\nspecific coding-agent harnesses and models instead, for example to compare\nhow several coding tools answer the same developer question. Results\ninclude mentions and citations. Saved prompt run settings apply to\ncoding-agent targets. The response returns a run ID to poll with\n`GET /v2/prompts/runs/{run_id}/status`.",
 		Example: "  lightsage prompts run",
 		Args:    cobra.NoArgs,
 		RunE:    runRunCmd,
