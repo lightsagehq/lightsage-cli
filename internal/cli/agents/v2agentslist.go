@@ -17,7 +17,7 @@ func initV2AgentsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-agents-list",
 		Short:   "List Agents",
-		Long:    "Returns the coding-agent harness-and-model combinations your plan can run, as single agent IDs. Pass them as `agent` to `POST /v2/prompts/runs` to see how coding agents answer your prompts, with mentions and citations; to `POST /v2/agent-preference/evals` to see whether agents recommend your company over one competitor; or to `POST /v2/evals` and `POST /v2/eval-runs` to measure how well agents complete tasks with your product.",
+		Long:    "Returns the coding-agent harness-and-model combinations your plan can run, as single agent IDs. Pass them as `agent` to `POST /v2/prompts/runs` to see how coding agents answer your prompts, with mentions and citations, or to `PUT /v2/prompts/targets` to run them on a schedule; to `POST /v2/agent-preference/evals` to see whether agents recommend your company over one competitor; or to `POST /v2/evals` and `POST /v2/eval-runs` to measure how well agents complete tasks with your product.",
 		Example: "  lightsage agents v2-agents-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2AgentsListCmd,

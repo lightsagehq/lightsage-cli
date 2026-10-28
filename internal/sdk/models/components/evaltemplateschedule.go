@@ -7,21 +7,21 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-// Frequency - Schedule cadence used when `enabled` is true.
-type Frequency string
+// EvalTemplateScheduleFrequency - Schedule cadence used when `enabled` is true.
+type EvalTemplateScheduleFrequency string
 
 const (
-	FrequencyDaily         Frequency = "daily"
-	FrequencyEveryOtherDay Frequency = "every_other_day"
-	FrequencyWeekly        Frequency = "weekly"
+	EvalTemplateScheduleFrequencyDaily         EvalTemplateScheduleFrequency = "daily"
+	EvalTemplateScheduleFrequencyEveryOtherDay EvalTemplateScheduleFrequency = "every_other_day"
+	EvalTemplateScheduleFrequencyWeekly        EvalTemplateScheduleFrequency = "weekly"
 )
 
-func (e Frequency) ToPointer() *Frequency {
+func (e EvalTemplateScheduleFrequency) ToPointer() *EvalTemplateScheduleFrequency {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Frequency) IsExact() bool {
+func (e *EvalTemplateScheduleFrequency) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "daily", "every_other_day", "weekly":
@@ -36,7 +36,7 @@ type EvalTemplateSchedule struct {
 	// Whether each eval created from the template receives a schedule.
 	Enabled *bool `default:"false" json:"enabled"`
 	// Schedule cadence used when `enabled` is true.
-	Frequency *Frequency `default:"weekly" json:"frequency"`
+	Frequency *EvalTemplateScheduleFrequency `default:"weekly" json:"frequency"`
 }
 
 func (e EvalTemplateSchedule) MarshalJSON() ([]byte, error) {
@@ -57,7 +57,7 @@ func (e *EvalTemplateSchedule) GetEnabled() *bool {
 	return e.Enabled
 }
 
-func (e *EvalTemplateSchedule) GetFrequency() *Frequency {
+func (e *EvalTemplateSchedule) GetFrequency() *EvalTemplateScheduleFrequency {
 	if e == nil {
 		return nil
 	}
