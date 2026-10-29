@@ -33,7 +33,7 @@ func newPrompts(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *ho
 }
 
 // V2PromptsList - List Prompts
-// Returns active and inactive prompts by default. Set `include_archived` to include archived prompts.
+// Returns active and inactive prompts by default, newest first. Set `include_archived` to include archived prompts. Without `limit`, every matching prompt is returned in one response. Set `limit` to page through them: `count` is the total across every page, so request the next page with `offset` until `offset + limit` reaches `count`.
 func (s *Prompts) V2PromptsList(ctx context.Context, request *operations.V2PromptsListRequest, opts ...operations.Option) (*operations.V2PromptsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

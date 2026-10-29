@@ -3,9 +3,29 @@
 
 package components
 
+import (
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+)
+
 type V2ListPromptsResponse struct {
-	Data  []V2PromptResponse `json:"data"`
-	Count int64              `json:"count"`
+	Data []V2PromptResponse `json:"data"`
+	// Total prompts that match the filters, across every page.
+	Count int64 `json:"count"`
+	// Page size, or null when every prompt was returned.
+	Limit  optionalnullable.OptionalNullable[int64] `json:"limit,omitzero"`
+	Offset *int64                                   `default:"0" json:"offset"`
+}
+
+func (v V2ListPromptsResponse) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(v, "", false)
+}
+
+func (v *V2ListPromptsResponse) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &v, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (v *V2ListPromptsResponse) GetData() []V2PromptResponse {
@@ -20,6 +40,20 @@ func (v *V2ListPromptsResponse) GetCount() int64 {
 		return 0
 	}
 	return v.Count
+}
+
+func (v *V2ListPromptsResponse) GetLimit() optionalnullable.OptionalNullable[int64] {
+	if v == nil {
+		return nil
+	}
+	return v.Limit
+}
+
+func (v *V2ListPromptsResponse) GetOffset() *int64 {
+	if v == nil {
+		return nil
+	}
+	return v.Offset
 }
 
 // #region class-body-v2listpromptsresponse

@@ -44,6 +44,10 @@ type V2PromptsListRequest struct {
 	TopicID         *string              `queryParam:"style=form,explode=true,name=topic_id"`
 	Status          *V2PromptsListStatus `queryParam:"style=form,explode=true,name=status"`
 	IncludeArchived *bool                `default:"false" queryParam:"style=form,explode=true,name=include_archived"`
+	// Prompts per page. Omit to return every prompt.
+	Limit *int64 `queryParam:"style=form,explode=true,name=limit"`
+	// Prompts to skip. Used with `limit`.
+	Offset *int64 `default:"0" queryParam:"style=form,explode=true,name=offset"`
 }
 
 func (v V2PromptsListRequest) MarshalJSON() ([]byte, error) {
@@ -76,6 +80,20 @@ func (v *V2PromptsListRequest) GetIncludeArchived() *bool {
 		return nil
 	}
 	return v.IncludeArchived
+}
+
+func (v *V2PromptsListRequest) GetLimit() *int64 {
+	if v == nil {
+		return nil
+	}
+	return v.Limit
+}
+
+func (v *V2PromptsListRequest) GetOffset() *int64 {
+	if v == nil {
+		return nil
+	}
+	return v.Offset
 }
 
 // #region class-body-v2promptslistrequest

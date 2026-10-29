@@ -18,6 +18,8 @@ var v2PromptsListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "topic-id", Shorthand: "t", FieldPath: "TopicID", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional prompt topic ID."},
 	{FlagName: "status", Shorthand: "s", FieldPath: "Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"active", "inactive", "archived"}, Description: "options: active, inactive, archived"},
 	{FlagName: "include-archived", Shorthand: "i", FieldPath: "IncludeArchived", Kind: flagutil.FlagKindBool, Optional: true, HasDefault: true, Description: "boolean flag"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 1000, Description: "Prompts per page. Omit to return every prompt."},
+	{FlagName: "offset", FieldPath: "Offset", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "Prompts to skip. Used with 'limit'."},
 }
 
 // initV2PromptsListCmd initializes the v2-prompts-list command.
@@ -25,7 +27,7 @@ func initV2PromptsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompts-list",
 		Short:   "List Prompts",
-		Long:    "Returns active and inactive prompts by default. Set `include_archived` to include archived prompts.",
+		Long:    "Returns active and inactive prompts by default, newest first. Set `include_archived` to include archived prompts. Without `limit`, every matching prompt is returned in one response. Set `limit` to page through them: `count` is the total across every page, so request the next page with `offset` until `offset + limit` reaches `count`.",
 		Example: "  lightsage prompts v2-prompts-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2PromptsListCmd,
