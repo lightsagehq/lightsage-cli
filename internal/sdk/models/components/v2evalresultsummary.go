@@ -25,8 +25,10 @@ type V2EvalResultSummary struct {
 	// Per-check verdicts behind `score`, including deductions recorded by passing checks.
 	GraderResults []PublicGraderResult `json:"grader_results,omitzero"`
 	// Which company the agent recommended. Present only for Agent Preference evals that produced a usable recommendation.
-	PreferenceResult     optionalnullable.OptionalNullable[V2PreferenceResult]  `json:"preference_result,omitzero"`
-	LatencyMs            optionalnullable.OptionalNullable[int64]               `json:"latency_ms,omitzero"`
+	PreferenceResult optionalnullable.OptionalNullable[V2PreferenceResult] `json:"preference_result,omitzero"`
+	LatencyMs        optionalnullable.OptionalNullable[int64]              `json:"latency_ms,omitzero"`
+	// Every tool call the agent made, in order, with how long each took. Empty when the agent made no tool calls or the model does not use tools.
+	ToolCalls            []V2EvalResultToolCall                                 `json:"tool_calls,omitzero"`
 	SearchGrounding      optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
 	WebRetrievalObserved optionalnullable.OptionalNullable[bool]                `json:"web_retrieval_observed,omitzero"`
 	SearchObserved       optionalnullable.OptionalNullable[bool]                `json:"search_observed,omitzero"`
@@ -131,6 +133,13 @@ func (v *V2EvalResultSummary) GetLatencyMs() optionalnullable.OptionalNullable[i
 		return nil
 	}
 	return v.LatencyMs
+}
+
+func (v *V2EvalResultSummary) GetToolCalls() []V2EvalResultToolCall {
+	if v == nil {
+		return nil
+	}
+	return v.ToolCalls
 }
 
 func (v *V2EvalResultSummary) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {
