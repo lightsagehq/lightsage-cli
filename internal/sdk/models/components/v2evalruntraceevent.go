@@ -21,9 +21,11 @@ type V2EvalRunTraceEvent struct {
 	EventID    int64                                     `json:"event_id"`
 	Timestamp  optionalnullable.OptionalNullable[string] `json:"timestamp,omitzero"`
 	Category   string                                    `json:"category"`
-	// Event type. Events are not tool invocations: one invocation usually emits a `tool_call` event and a `tool_result` event, and can emit extra `tool_call` updates as its arguments stream. Count invocations with the result's `tool_calls`, not with trace events.
-	Type    string `json:"type"`
-	Message string `json:"message"`
+	// Event type. Events are not tool invocations: one invocation usually emits a `tool_call` event and a `tool_result` event, and can emit extra `tool_call` updates as its arguments stream. Use `tool_call_id` to pair a call with its result and to count invocations.
+	Type string `json:"type"`
+	// ID of the tool invocation this event belongs to. Set on `tool_call`, `tool_call_rejected` and `tool_result` events; a call and its result share the same ID, so replies can be matched to calls when the agent makes several at once. IDs are unique within one `child_job_id`. Null on other events, and on tool events when the agent's log did not include call IDs.
+	ToolCallID optionalnullable.OptionalNullable[string] `json:"tool_call_id,omitzero"`
+	Message    string                                    `json:"message"`
 	// Sanitized event payload.
 	Data map[string]any `json:"data,omitzero"`
 }
@@ -121,6 +123,13 @@ func (v *V2EvalRunTraceEvent) GetType() string {
 		return ""
 	}
 	return v.Type
+}
+
+func (v *V2EvalRunTraceEvent) GetToolCallID() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.ToolCallID
 }
 
 func (v *V2EvalRunTraceEvent) GetMessage() string {
