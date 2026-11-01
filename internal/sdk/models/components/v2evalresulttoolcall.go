@@ -7,13 +7,13 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 )
 
-// TimingBasis - How the time was measured. `agent_reported`: the agent timed the call itself; `completed_at` is when its result reached us and `started_at` is that duration earlier. `event_receipt`: when the call and its result reached us as the agent streamed them, so times include streaming delay. `unavailable`: the agent's log has no timing for this call, for example because the agent reported the call only after it finished, so the times are null.
+// TimingBasis - How the time was measured. `timed_by_agent`: the agent timed the call itself; `completed_at` is when its result reached us and `started_at` is that duration earlier. `timed_from_messages`: the time between the agent's call message and its result message reaching us, so it includes message delay and runs slightly long. `not_timed`: there is no reliable time for this call, for example because the agent reported the call only after it finished, so the times are null.
 type TimingBasis string
 
 const (
-	TimingBasisAgentReported TimingBasis = "agent_reported"
-	TimingBasisEventReceipt  TimingBasis = "event_receipt"
-	TimingBasisUnavailable   TimingBasis = "unavailable"
+	TimingBasisTimedByAgent      TimingBasis = "timed_by_agent"
+	TimingBasisTimedFromMessages TimingBasis = "timed_from_messages"
+	TimingBasisNotTimed          TimingBasis = "not_timed"
 )
 
 func (e TimingBasis) ToPointer() *TimingBasis {
@@ -24,7 +24,7 @@ func (e TimingBasis) ToPointer() *TimingBasis {
 func (e *TimingBasis) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "agent_reported", "event_receipt", "unavailable":
+		case "timed_by_agent", "timed_from_messages", "not_timed":
 			return true
 		}
 	}
@@ -43,7 +43,7 @@ type V2EvalResultToolCall struct {
 	StartedAt optionalnullable.OptionalNullable[string] `json:"started_at,omitzero"`
 	// When the call's result was received. Null when not measured or the call never returned.
 	CompletedAt optionalnullable.OptionalNullable[string] `json:"completed_at,omitzero"`
-	// How the time was measured. `agent_reported`: the agent timed the call itself; `completed_at` is when its result reached us and `started_at` is that duration earlier. `event_receipt`: when the call and its result reached us as the agent streamed them, so times include streaming delay. `unavailable`: the agent's log has no timing for this call, for example because the agent reported the call only after it finished, so the times are null.
+	// How the time was measured. `timed_by_agent`: the agent timed the call itself; `completed_at` is when its result reached us and `started_at` is that duration earlier. `timed_from_messages`: the time between the agent's call message and its result message reaching us, so it includes message delay and runs slightly long. `not_timed`: there is no reliable time for this call, for example because the agent reported the call only after it finished, so the times are null.
 	TimingBasis TimingBasis `json:"timing_basis"`
 }
 
