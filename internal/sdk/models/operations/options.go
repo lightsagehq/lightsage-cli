@@ -25,6 +25,7 @@ type AcceptHeaderEnum string
 const (
 	AcceptHeaderEnumApplicationJson AcceptHeaderEnum = "application/json"
 	AcceptHeaderEnumTextEventStream AcceptHeaderEnum = "text/event-stream"
+	AcceptHeaderEnumApplicationZip  AcceptHeaderEnum = "application/zip"
 )
 
 func (e AcceptHeaderEnum) ToPointer() *AcceptHeaderEnum {

@@ -16,6 +16,7 @@ import (
 	"github.com/lightsagehq/cli/internal/cli/evaltemplates"
 	"github.com/lightsagehq/cli/internal/cli/mcpservers"
 	"github.com/lightsagehq/cli/internal/cli/opportunities"
+	"github.com/lightsagehq/cli/internal/cli/pluginevals"
 	"github.com/lightsagehq/cli/internal/cli/prompts"
 	"github.com/lightsagehq/cli/internal/cli/repositories"
 	"github.com/lightsagehq/cli/internal/cli/siteaudits"
@@ -106,6 +107,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := agentpreference.InitAgentPreferenceRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init agent-preference: %w", err)
+	}
+	if err := pluginevals.InitPluginEvalsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init plugin-evals: %w", err)
 	}
 	if err := agents.InitAgentsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init agents: %w", err)
