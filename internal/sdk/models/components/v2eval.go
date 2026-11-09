@@ -243,11 +243,13 @@ func (u V2EvalMcp) MarshalJSON() ([]byte, error) {
 }
 
 type V2Eval struct {
-	ID              string                                    `json:"id"`
-	Name            string                                    `json:"name"`
-	Prompts         []string                                  `json:"prompts,omitzero"`
-	Judges          []string                                  `json:"judges,omitzero"`
-	Agent           []string                                  `json:"agent,omitzero"`
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	Prompts []string `json:"prompts,omitzero"`
+	Judges  []string `json:"judges,omitzero"`
+	Agent   []string `json:"agent,omitzero"`
+	// Whether runs get environment variables. false means runs use no environment, as Environment: Off in the app.
+	IncludeEnvVars  *bool                                     `default:"true" json:"include_env_vars"`
 	Persona         optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
 	Clis            []Cli                                     `json:"clis,omitzero"`
 	Mcps            []V2EvalMcp                               `json:"mcps,omitzero"`
@@ -305,6 +307,13 @@ func (v *V2Eval) GetAgent() []string {
 		return nil
 	}
 	return v.Agent
+}
+
+func (v *V2Eval) GetIncludeEnvVars() *bool {
+	if v == nil {
+		return nil
+	}
+	return v.IncludeEnvVars
 }
 
 func (v *V2Eval) GetPersona() optionalnullable.OptionalNullable[string] {

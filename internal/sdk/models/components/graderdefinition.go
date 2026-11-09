@@ -39,6 +39,7 @@ type GraderDefinition struct {
 	Pattern       optionalnullable.OptionalNullable[string]   `json:"pattern,omitzero"`
 	CaseSensitive *bool                                       `default:"false" json:"case_sensitive"`
 	Criteria      optionalnullable.OptionalNullable[string]   `json:"criteria,omitzero"`
+	Plugin        optionalnullable.OptionalNullable[string]   `json:"plugin,omitzero"`
 	Metric        optionalnullable.OptionalNullable[Metric]   `json:"metric,omitzero"`
 	MinScore      optionalnullable.OptionalNullable[float64]  `json:"min_score,omitzero"`
 	MaxValue      optionalnullable.OptionalNullable[float64]  `json:"max_value,omitzero"`
@@ -105,6 +106,13 @@ func (g *GraderDefinition) GetCriteria() optionalnullable.OptionalNullable[strin
 		return nil
 	}
 	return g.Criteria
+}
+
+func (g *GraderDefinition) GetPlugin() optionalnullable.OptionalNullable[string] {
+	if g == nil {
+		return nil
+	}
+	return g.Plugin
 }
 
 func (g *GraderDefinition) GetMetric() optionalnullable.OptionalNullable[Metric] {

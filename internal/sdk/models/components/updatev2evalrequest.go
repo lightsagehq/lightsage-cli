@@ -114,6 +114,8 @@ type UpdateV2EvalRequest struct {
 	Agent  optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 	// Replacement eval persona. Pass null to clear it; omit it to leave the saved value unchanged.
 	Persona *string `json:"persona,omitzero"`
+	// Replacement environment setting. false runs the eval with no environment; omit it to keep the saved value.
+	IncludeEnvVars *bool `json:"include_env_vars,omitzero"`
 	// Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Pass an empty array to clear all CLIs.
 	Clis optionalnullable.OptionalNullable[[]string]                 `json:"clis,omitzero"`
 	Mcps optionalnullable.OptionalNullable[[]UpdateV2EvalRequestMcp] `json:"mcps,omitzero"`
@@ -172,6 +174,13 @@ func (u *UpdateV2EvalRequest) GetPersona() *string {
 		return nil
 	}
 	return u.Persona
+}
+
+func (u *UpdateV2EvalRequest) GetIncludeEnvVars() *bool {
+	if u == nil {
+		return nil
+	}
+	return u.IncludeEnvVars
 }
 
 func (u *UpdateV2EvalRequest) GetClis() optionalnullable.OptionalNullable[[]string] {

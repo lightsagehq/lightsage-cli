@@ -113,6 +113,8 @@ type CreateV2EvalRequest struct {
 	Judges []string `json:"judges"`
 	// Runnable agents from `GET /v2/agents`. An empty array saves the eval without default agents. CLI clients expose repeatable `--agent`.
 	Agent []string `json:"agent,omitzero"`
+	// Whether runs get environment variables. Set false to run with no environment: neither a configuration's environment nor the organization's default environment is attached. This is the same setting as Environment: Off in the app.
+	IncludeEnvVars *bool `default:"true" json:"include_env_vars"`
 	// Optional perspective applied to the whole eval. It is stored as metadata and does not change prompts or multiply attempts.
 	Persona *string `json:"persona,omitzero"`
 	// Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. CLI clients expose repeatable `--cli`.
@@ -168,6 +170,13 @@ func (c *CreateV2EvalRequest) GetAgent() []string {
 		return nil
 	}
 	return c.Agent
+}
+
+func (c *CreateV2EvalRequest) GetIncludeEnvVars() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.IncludeEnvVars
 }
 
 func (c *CreateV2EvalRequest) GetPersona() *string {

@@ -7,13 +7,14 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 )
 
-// Verdict - `PASS` when the evidence shows the requirement was met, `FAIL` when it shows it was not, and `NOT_VERIFIED` when the evidence cannot confirm it. Any `FAIL` or `NOT_VERIFIED` fails the run, whatever the score.
+// Verdict - `PASS` when the evidence shows the requirement was met, `FAIL` when it shows it was not, and `NOT_VERIFIED` when the evidence cannot confirm it. Any `FAIL` or `NOT_VERIFIED` fails the run, whatever the score. `NOT_APPLICABLE` when the requirement states its own condition ("If X is used, ...") and that condition did not occur; it neither passes nor fails the run.
 type Verdict string
 
 const (
-	VerdictPass        Verdict = "PASS"
-	VerdictFail        Verdict = "FAIL"
-	VerdictNotVerified Verdict = "NOT_VERIFIED"
+	VerdictPass          Verdict = "PASS"
+	VerdictFail          Verdict = "FAIL"
+	VerdictNotVerified   Verdict = "NOT_VERIFIED"
+	VerdictNotApplicable Verdict = "NOT_APPLICABLE"
 )
 
 func (e Verdict) ToPointer() *Verdict {
@@ -24,7 +25,7 @@ func (e Verdict) ToPointer() *Verdict {
 func (e *Verdict) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "PASS", "FAIL", "NOT_VERIFIED":
+		case "PASS", "FAIL", "NOT_VERIFIED", "NOT_APPLICABLE":
 			return true
 		}
 	}
@@ -34,7 +35,7 @@ func (e *Verdict) IsExact() bool {
 type PublicCriterionVerdict struct {
 	// One mandatory requirement from the judge criteria.
 	Criterion string `json:"criterion"`
-	// `PASS` when the evidence shows the requirement was met, `FAIL` when it shows it was not, and `NOT_VERIFIED` when the evidence cannot confirm it. Any `FAIL` or `NOT_VERIFIED` fails the run, whatever the score.
+	// `PASS` when the evidence shows the requirement was met, `FAIL` when it shows it was not, and `NOT_VERIFIED` when the evidence cannot confirm it. Any `FAIL` or `NOT_VERIFIED` fails the run, whatever the score. `NOT_APPLICABLE` when the requirement states its own condition ("If X is used, ...") and that condition did not occur; it neither passes nor fails the run.
 	Verdict Verdict `json:"verdict"`
 	// Short evidence the judge gave for the verdict.
 	Evidence optionalnullable.OptionalNullable[string] `json:"evidence,omitzero"`

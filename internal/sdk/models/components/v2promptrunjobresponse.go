@@ -169,7 +169,7 @@ type V2PromptRunJobResponse struct {
 	Stage      optionalnullable.OptionalNullable[string] `json:"stage,omitzero"`
 	DispatchID optionalnullable.OptionalNullable[string] `json:"dispatch_id,omitzero"`
 	Progress   *PublicEvalRunProgress                    `json:"progress,omitzero"`
-	// The estimated credit cost for prompt jobs or estimated USD cost for API Performance jobs. Null when no estimate is available.
+	// Estimated credits for the run, worked out when it was queued. Credits actually used can differ by agent and model. Null when no estimate is available.
 	EstimatedCost optionalnullable.OptionalNullable[float64] `json:"estimated_cost,omitzero"`
 	EvalCount     optionalnullable.OptionalNullable[int64]   `json:"eval_count,omitzero"`
 	ModelCount    optionalnullable.OptionalNullable[int64]   `json:"model_count,omitzero"`

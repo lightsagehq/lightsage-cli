@@ -138,6 +138,8 @@ type CreateV2EvalRunRequest struct {
 	Repository *string `json:"repository,omitzero"`
 	// Write-only environment variables for this launch. Values are stored only in the queued job's private configuration.
 	Env map[string]string `json:"env,omitzero"`
+	// Either request form. false runs this launch with no environment: neither the configuration's environment nor the organization's default environment is attached. Omit it to use the eval's saved setting. Cannot be false when `env` is sent.
+	IncludeEnvVars *bool `json:"include_env_vars,omitzero"`
 	// Additional public skill packages to install before the agent starts in either request form, using GitHub `owner/repository` references such as `resend/resend-skills`. CLI clients may expose this string array as a repeatable `--skill` flag.
 	Skills []string `json:"skills,omitzero"`
 	// Direct create-and-run form only. Reusable skill IDs from `GET /v2/skills` to install before the agent starts.
@@ -260,6 +262,13 @@ func (c *CreateV2EvalRunRequest) GetEnv() map[string]string {
 		return nil
 	}
 	return c.Env
+}
+
+func (c *CreateV2EvalRunRequest) GetIncludeEnvVars() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.IncludeEnvVars
 }
 
 func (c *CreateV2EvalRunRequest) GetSkills() []string {

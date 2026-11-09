@@ -23,6 +23,8 @@ type PublicGraderResult struct {
 	Details optionalnullable.OptionalNullable[string] `json:"details,omitzero"`
 	// Judges only: a verdict for each mandatory requirement in the judge criteria. Empty for other checks and for runs graded before per-requirement verdicts were recorded.
 	CriteriaVerdicts []PublicCriterionVerdict `json:"criteria_verdicts,omitzero"`
+	// Judges only: true when every requirement was `NOT_APPLICABLE`. The check is left out of the run's score and does not fail the run.
+	NotApplicable *bool `default:"false" json:"not_applicable"`
 }
 
 func (p PublicGraderResult) MarshalJSON() ([]byte, error) {
@@ -83,4 +85,11 @@ func (p *PublicGraderResult) GetCriteriaVerdicts() []PublicCriterionVerdict {
 		return nil
 	}
 	return p.CriteriaVerdicts
+}
+
+func (p *PublicGraderResult) GetNotApplicable() *bool {
+	if p == nil {
+		return nil
+	}
+	return p.NotApplicable
 }

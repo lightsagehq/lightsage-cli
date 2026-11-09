@@ -38,6 +38,8 @@ type V2EvalResultSummary struct {
 	CreatedAt                    optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
 	// The environment this attempt used, without secret values. Null when the attempt had no environment.
 	Environment optionalnullable.OptionalNullable[PublicEvalRunEnvironment] `json:"environment,omitzero"`
+	// Setup commands run before the agent started, in order, with the end of what each printed. Secret values are redacted. Empty when the eval has no setup commands or the attempt ran before setup output was recorded.
+	SetupOutput []V2SetupCommandOutput `json:"setup_output,omitzero"`
 }
 
 func (v V2EvalResultSummary) MarshalJSON() ([]byte, error) {
@@ -189,6 +191,13 @@ func (v *V2EvalResultSummary) GetEnvironment() optionalnullable.OptionalNullable
 		return nil
 	}
 	return v.Environment
+}
+
+func (v *V2EvalResultSummary) GetSetupOutput() []V2SetupCommandOutput {
+	if v == nil {
+		return nil
+	}
+	return v.SetupOutput
 }
 
 // #region class-body-v2evalresultsummary
