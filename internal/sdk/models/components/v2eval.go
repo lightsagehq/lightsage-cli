@@ -255,6 +255,8 @@ type V2Eval struct {
 	Mcps            []V2EvalMcp                               `json:"mcps,omitzero"`
 	SetupCommands   []string                                  `json:"setup_commands,omitzero"`
 	CleanupCommands []string                                  `json:"cleanup_commands,omitzero"`
+	// Saved repository ID or built-in alias every run starts from; null for an empty workspace.
+	Repository optionalnullable.OptionalNullable[string] `json:"repository,omitzero"`
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode                      `json:"search_grounding,omitzero"`
 	Runs            *int64                                    `default:"1" json:"runs"`
@@ -349,6 +351,13 @@ func (v *V2Eval) GetCleanupCommands() []string {
 		return nil
 	}
 	return v.CleanupCommands
+}
+
+func (v *V2Eval) GetRepository() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.Repository
 }
 
 func (v *V2Eval) GetSearchGrounding() *SearchGroundingMode {

@@ -123,6 +123,8 @@ type UpdateV2EvalRequest struct {
 	SetupCommands optionalnullable.OptionalNullable[[]string] `json:"setup_commands,omitzero"`
 	// Replacement cleanup commands. Pass an empty array to clear all saved cleanup commands.
 	CleanupCommands optionalnullable.OptionalNullable[[]string] `json:"cleanup_commands,omitzero"`
+	// Replacement starting repository: a saved repository ID or a built-in alias. Pass null to start from an empty workspace; omit it to keep the saved repository.
+	Repository *string `json:"repository,omitzero"`
 	// Replacement web-retrieval policy. Omit it to keep the saved value.
 	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
 	Runs            *int64                                                 `json:"runs,omitzero"`
@@ -209,6 +211,13 @@ func (u *UpdateV2EvalRequest) GetCleanupCommands() optionalnullable.OptionalNull
 		return nil
 	}
 	return u.CleanupCommands
+}
+
+func (u *UpdateV2EvalRequest) GetRepository() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Repository
 }
 
 func (u *UpdateV2EvalRequest) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {

@@ -8,6 +8,10 @@ type V2Agent struct {
 	ID string `json:"id"`
 	// Human-readable harness and model name.
 	Name string `json:"name"`
+	// The coding-agent harness, such as `claude-code`.
+	Harness string `json:"harness"`
+	// The model the harness runs, such as `anthropic/claude-sonnet-5.5`.
+	Model string `json:"model"`
 }
 
 func (v *V2Agent) GetID() string {
@@ -22,6 +26,20 @@ func (v *V2Agent) GetName() string {
 		return ""
 	}
 	return v.Name
+}
+
+func (v *V2Agent) GetHarness() string {
+	if v == nil {
+		return ""
+	}
+	return v.Harness
+}
+
+func (v *V2Agent) GetModel() string {
+	if v == nil {
+		return ""
+	}
+	return v.Model
 }
 
 // #region class-body-v2agent

@@ -28,10 +28,10 @@ var v2EvalTemplatesUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "tag", FieldPath: "Body.Tag", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "competitor-ids", FieldPath: "Body.CompetitorIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"competitor_ids,omitempty"`, Description: "JSON array"},
 	{FlagName: "judges", Shorthand: "j", FieldPath: "Body.Judges", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"judges,omitempty"`, Description: "JSON array"},
-	{FlagName: "target-keys", FieldPath: "Body.TargetKeys", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"target_keys,omitempty"`, Description: "JSON array"},
 	{FlagName: "schedule", Shorthand: "s", FieldPath: "Body.Schedule", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"schedule,omitempty"`, Description: "JSON object"},
 	{FlagName: "runs-per-execution", FieldPath: "Body.RunsPerExecution", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
 	{FlagName: "runtime", FieldPath: "Body.Runtime", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"runtime,omitempty"`, Description: "JSON object"},
+	{FlagName: "agent", Shorthand: "a", FieldPath: "Body.Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "Replacement agents from 'GET /v2/agents'. Omit to leave the saved agents unchanged. (JSON array)"},
 }
 
 // initV2EvalTemplatesUpdateCmd initializes the v2-eval-templates-update command.

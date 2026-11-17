@@ -119,10 +119,11 @@ type UpdateEvalTemplateRequest struct {
 	Tag                     *string                                                                         `json:"tag,omitzero"`
 	CompetitorIds           optionalnullable.OptionalNullable[[]string]                                     `json:"competitor_ids,omitzero"`
 	Judges                  optionalnullable.OptionalNullable[[]GraderDefinition]                           `json:"judges,omitzero"`
-	TargetKeys              optionalnullable.OptionalNullable[[]string]                                     `json:"target_keys,omitzero"`
 	Schedule                optionalnullable.OptionalNullable[EvalTemplateSchedule]                         `json:"schedule,omitzero"`
 	RunsPerExecution        *int64                                                                          `json:"runs_per_execution,omitzero"`
 	Runtime                 optionalnullable.OptionalNullable[EvalTemplateRuntime]                          `json:"runtime,omitzero"`
+	// Replacement agents from `GET /v2/agents`. Omit to leave the saved agents unchanged.
+	Agent optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 }
 
 func (u UpdateEvalTemplateRequest) MarshalJSON() ([]byte, error) {
@@ -213,13 +214,6 @@ func (u *UpdateEvalTemplateRequest) GetJudges() optionalnullable.OptionalNullabl
 	return u.Judges
 }
 
-func (u *UpdateEvalTemplateRequest) GetTargetKeys() optionalnullable.OptionalNullable[[]string] {
-	if u == nil {
-		return nil
-	}
-	return u.TargetKeys
-}
-
 func (u *UpdateEvalTemplateRequest) GetSchedule() optionalnullable.OptionalNullable[EvalTemplateSchedule] {
 	if u == nil {
 		return nil
@@ -239,4 +233,11 @@ func (u *UpdateEvalTemplateRequest) GetRuntime() optionalnullable.OptionalNullab
 		return nil
 	}
 	return u.Runtime
+}
+
+func (u *UpdateEvalTemplateRequest) GetAgent() optionalnullable.OptionalNullable[[]string] {
+	if u == nil {
+		return nil
+	}
+	return u.Agent
 }

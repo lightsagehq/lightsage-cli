@@ -18,6 +18,8 @@ type CreateV2AgentPreferenceEvalRequest struct {
 	Agent []string `json:"agent,omitzero"`
 	// Optional perspective applied to the whole comparison.
 	Persona *string `json:"persona,omitzero"`
+	// Repository every run starts from: a saved repository ID or a built-in alias such as `nextjs-starter` from `GET /v2/repositories`. Save a private repository with `POST /v2/repositories` first; it must be shared with your organization's Lightsage GitHub App.
+	Repository *string `json:"repository,omitzero"`
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
 	// Independent attempts for every prompt-agent pair.
@@ -69,6 +71,13 @@ func (c *CreateV2AgentPreferenceEvalRequest) GetPersona() *string {
 		return nil
 	}
 	return c.Persona
+}
+
+func (c *CreateV2AgentPreferenceEvalRequest) GetRepository() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Repository
 }
 
 func (c *CreateV2AgentPreferenceEvalRequest) GetSearchGrounding() *SearchGroundingMode {

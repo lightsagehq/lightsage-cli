@@ -27,8 +27,9 @@ var v2EvalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "mcps", Shorthand: "m", FieldPath: "Body.Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "JSON array"},
 	{FlagName: "setup-commands", FieldPath: "Body.SetupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"setup_commands,omitempty"`, Description: "Replacement setup commands. Pass an empty array to clear all saved setup commands. (JSON array)"},
 	{FlagName: "cleanup-commands", FieldPath: "Body.CleanupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cleanup_commands,omitempty"`, Description: "Replacement cleanup commands. Pass an empty array to clear all saved cleanup commands. (JSON array)"},
+	{FlagName: "repository", FieldPath: "Body.Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Replacement starting repository: a saved repository ID or a built-in alias. Pass null to start from an empty workspace; omit it to keep the saved repository."},
 	{FlagName: "search-grounding", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"search_grounding,omitempty"`, Description: "Replacement web-retrieval policy. Omit it to keep the saved value. (options: disabled, enabled, default)"},
-	{FlagName: "runs", Shorthand: "r", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
+	{FlagName: "runs", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "Replacement labels for the eval. Pass an empty array to clear all tags. (JSON array)"},
 }
 

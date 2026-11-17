@@ -21,8 +21,9 @@ var evalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "prompts", FieldPath: "Body.Prompts", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"prompts,omitempty"`, Description: "Buying or build questions the agent answers by choosing between your company and the competitor. CLI clients expose this as repeatable '--prompt'. (JSON array)"},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Body.Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "Runnable agents from 'GET /v2/agents'. An empty array saves the comparison without default agents. CLI clients expose repeatable '--agent'. (JSON array)"},
 	{FlagName: "persona", FieldPath: "Body.Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Set to null to clear the saved persona."},
+	{FlagName: "repository", FieldPath: "Body.Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Replacement starting repository: a saved repository ID or a built-in alias. Pass null to start from an empty workspace; omit it to keep the saved repository."},
 	{FlagName: "search-grounding", Shorthand: "s", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"search_grounding,omitempty"`, Description: "options: disabled, enabled, default"},
-	{FlagName: "runs", Shorthand: "r", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
+	{FlagName: "runs", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "JSON array"},
 }
 

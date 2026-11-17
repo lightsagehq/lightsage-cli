@@ -19,6 +19,8 @@ type V2AgentPreferenceEval struct {
 	Judges  []string                                  `json:"judges,omitzero"`
 	Agent   []string                                  `json:"agent,omitzero"`
 	Persona optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
+	// Saved repository ID or built-in alias every run starts from; null for an empty workspace.
+	Repository optionalnullable.OptionalNullable[string] `json:"repository,omitzero"`
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode                      `json:"search_grounding,omitzero"`
 	Runs            *int64                                    `default:"1" json:"runs"`
@@ -85,6 +87,13 @@ func (v *V2AgentPreferenceEval) GetPersona() optionalnullable.OptionalNullable[s
 		return nil
 	}
 	return v.Persona
+}
+
+func (v *V2AgentPreferenceEval) GetRepository() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.Repository
 }
 
 func (v *V2AgentPreferenceEval) GetSearchGrounding() *SearchGroundingMode {

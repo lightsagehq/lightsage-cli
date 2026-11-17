@@ -60,7 +60,8 @@ func (e *CreateV2RepositoryRequestFramework) UnmarshalJSON(data []byte) error {
 }
 
 type CreateV2RepositoryRequest struct {
-	Name    string `json:"name"`
+	Name string `json:"name"`
+	// An https://github.com/<owner>/<repo> URL. A private repository must be shared with your organization's Lightsage GitHub App.
 	RepoURL string `json:"repo_url"`
 	// Branch, tag, or commit SHA.
 	Ref *string `default:"main" json:"ref"`

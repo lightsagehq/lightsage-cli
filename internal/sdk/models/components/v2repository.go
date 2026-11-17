@@ -61,20 +61,48 @@ func (e *V2RepositoryFramework) IsExact() bool {
 	return false
 }
 
+// Access - How runs clone the repository: `public` without credentials, or `github_app` through your organization's Lightsage GitHub App installation, which is how private repositories are reached. `lost` means it was saved as private but the GitHub App can no longer read it, so runs using it fail until access is restored.
+type Access string
+
+const (
+	AccessPublic    Access = "public"
+	AccessGithubApp Access = "github_app"
+	AccessLost      Access = "lost"
+)
+
+func (e Access) ToPointer() *Access {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *Access) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "public", "github_app", "lost":
+			return true
+		}
+	}
+	return false
+}
+
 type V2Repository struct {
 	// Value to pass as `repository` in a direct eval run. Built-in templates use aliases such as `nextjs-starter`; saved repositories use their persisted IDs.
 	ID string `json:"id"`
 	// Whether the repository is a read-only built-in template or an organization-owned saved repository.
-	Kind         V2RepositoryKind                          `json:"kind"`
-	Name         string                                    `json:"name"`
-	RepoURL      string                                    `json:"repo_url"`
-	Ref          string                                    `json:"ref"`
-	Subdir       *string                                   `default:"" json:"subdir"`
-	InstallSteps []string                                  `json:"install_steps,omitzero"`
-	Framework    *V2RepositoryFramework                    `default:"custom" json:"framework"`
-	Enabled      bool                                      `json:"enabled"`
-	CreatedAt    optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt    optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
+	Kind         V2RepositoryKind       `json:"kind"`
+	Name         string                 `json:"name"`
+	RepoURL      string                 `json:"repo_url"`
+	Ref          string                 `json:"ref"`
+	Subdir       *string                `default:"" json:"subdir"`
+	InstallSteps []string               `json:"install_steps,omitzero"`
+	Framework    *V2RepositoryFramework `default:"custom" json:"framework"`
+	Enabled      bool                   `json:"enabled"`
+	// How runs clone the repository: `public` without credentials, or `github_app` through your organization's Lightsage GitHub App installation, which is how private repositories are reached. `lost` means it was saved as private but the GitHub App can no longer read it, so runs using it fail until access is restored.
+	Access *Access `default:"public" json:"access"`
+	// Whether the repository is private on GitHub.
+	Private   *bool                                     `default:"false" json:"private"`
+	CreatedAt optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	UpdatedAt optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
 }
 
 func (v V2Repository) MarshalJSON() ([]byte, error) {
@@ -149,6 +177,20 @@ func (v *V2Repository) GetEnabled() bool {
 		return false
 	}
 	return v.Enabled
+}
+
+func (v *V2Repository) GetAccess() *Access {
+	if v == nil {
+		return nil
+	}
+	return v.Access
+}
+
+func (v *V2Repository) GetPrivate() *bool {
+	if v == nil {
+		return nil
+	}
+	return v.Private
 }
 
 func (v *V2Repository) GetCreatedAt() optionalnullable.OptionalNullable[string] {

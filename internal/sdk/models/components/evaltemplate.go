@@ -89,14 +89,14 @@ type EvalTemplate struct {
 	CompetitorIds []string `json:"competitor_ids,omitzero"`
 	// Judge definitions copied when `judges` is included. May be empty to explicitly create the eval without template judges.
 	Judges []GraderDefinition `json:"judges,omitzero"`
-	// Runnable target keys copied when `targets` is included, such as `agent:codex:gpt-5.6-terra`.
-	TargetKeys []string `json:"target_keys,omitzero"`
 	// Schedule copied into every eval created from the template.
 	Schedule *EvalTemplateSchedule `json:"schedule,omitzero"`
 	// Attempt count copied when `runs` is included.
 	RunsPerExecution *int64 `default:"1" json:"runs_per_execution"`
 	// Reusable runtime resources copied into each created eval.
-	Runtime   *EvalTemplateRuntime                      `json:"runtime,omitzero"`
+	Runtime *EvalTemplateRuntime `json:"runtime,omitzero"`
+	// Runnable agents from `GET /v2/agents`, copied when `targets` is included. CLI clients expose repeatable `--agent`.
+	Agent     []string                                  `json:"agent,omitzero"`
 	ID        string                                    `json:"id"`
 	OrgID     string                                    `json:"org_id"`
 	Version   int64                                     `json:"version"`
@@ -187,13 +187,6 @@ func (e *EvalTemplate) GetJudges() []GraderDefinition {
 	return e.Judges
 }
 
-func (e *EvalTemplate) GetTargetKeys() []string {
-	if e == nil {
-		return nil
-	}
-	return e.TargetKeys
-}
-
 func (e *EvalTemplate) GetSchedule() *EvalTemplateSchedule {
 	if e == nil {
 		return nil
@@ -213,6 +206,13 @@ func (e *EvalTemplate) GetRuntime() *EvalTemplateRuntime {
 		return nil
 	}
 	return e.Runtime
+}
+
+func (e *EvalTemplate) GetAgent() []string {
+	if e == nil {
+		return nil
+	}
+	return e.Agent
 }
 
 func (e *EvalTemplate) GetID() string {

@@ -36,9 +36,11 @@ type V2PromptRunDetail struct {
 	Prompt     optionalnullable.OptionalNullable[V2PromptRunPrompt]           `json:"prompt,omitzero"`
 	Platform   optionalnullable.OptionalNullable[V2PromptRunPlatform]         `json:"platform,omitzero"`
 	TargetKind optionalnullable.OptionalNullable[V2PromptRunDetailTargetKind] `json:"target_kind,omitzero"`
-	// Coding-agent harness for agent runs; otherwise the answer platform identifier.
+	// The agent from `GET /v2/agents` that ran a coding-agent prompt, such as `claude-code:claude-sonnet-5-5`; null for answer engines.
+	Agent optionalnullable.OptionalNullable[string] `json:"agent,omitzero"`
+	// Deprecated for coding agents: use `agent`. Coding-agent harness for agent runs; otherwise the answer platform identifier.
 	Harness optionalnullable.OptionalNullable[string] `json:"harness,omitzero"`
-	// Public model ID. Internal hosting providers are never returned.
+	// Deprecated for coding agents: use `agent`. Public model ID. Internal hosting providers are never returned.
 	ModelID          optionalnullable.OptionalNullable[string] `json:"model_id,omitzero"`
 	RunDate          string                                    `json:"run_date"`
 	ResponsePreview  optionalnullable.OptionalNullable[string] `json:"response_preview,omitzero"`
@@ -108,6 +110,13 @@ func (v *V2PromptRunDetail) GetTargetKind() optionalnullable.OptionalNullable[V2
 		return nil
 	}
 	return v.TargetKind
+}
+
+func (v *V2PromptRunDetail) GetAgent() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.Agent
 }
 
 func (v *V2PromptRunDetail) GetHarness() optionalnullable.OptionalNullable[string] {

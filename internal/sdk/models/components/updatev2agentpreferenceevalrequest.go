@@ -15,7 +15,9 @@ type UpdateV2AgentPreferenceEvalRequest struct {
 	// Runnable agents from `GET /v2/agents`. An empty array saves the comparison without default agents. CLI clients expose repeatable `--agent`.
 	Agent optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 	// Set to null to clear the saved persona.
-	Persona         *string                                                `json:"persona,omitzero"`
+	Persona *string `json:"persona,omitzero"`
+	// Replacement starting repository: a saved repository ID or a built-in alias. Pass null to start from an empty workspace; omit it to keep the saved repository.
+	Repository      *string                                                `json:"repository,omitzero"`
 	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
 	Runs            *int64                                                 `json:"runs,omitzero"`
 	Tags            optionalnullable.OptionalNullable[[]string]            `json:"tags,omitzero"`
@@ -58,6 +60,13 @@ func (u *UpdateV2AgentPreferenceEvalRequest) GetPersona() *string {
 		return nil
 	}
 	return u.Persona
+}
+
+func (u *UpdateV2AgentPreferenceEvalRequest) GetRepository() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Repository
 }
 
 func (u *UpdateV2AgentPreferenceEvalRequest) GetSearchGrounding() optionalnullable.OptionalNullable[SearchGroundingMode] {

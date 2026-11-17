@@ -17,7 +17,7 @@ import (
 
 var v2RepositoriesCreateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "[required]"},
-	{FlagName: "repo-url", FieldPath: "RepoURL", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "[required]"},
+	{FlagName: "repo-url", FieldPath: "RepoURL", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "An https://github.com/<owner>/<repo> URL. A private repository must be shared with your organization's Lightsage GitHub App. [required]"},
 	{FlagName: "ref", FieldPath: "Ref", Kind: flagutil.FlagKindString, Optional: true, HasDefault: true, DefaultStr: "main", Description: "Branch, tag, or commit SHA."},
 	{FlagName: "subdir", Shorthand: "s", FieldPath: "Subdir", Kind: flagutil.FlagKindString, Optional: true, HasDefault: true, DefaultStr: "", Description: "Project root inside the repository."},
 	{FlagName: "install-steps", Shorthand: "i", FieldPath: "InstallSteps", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},

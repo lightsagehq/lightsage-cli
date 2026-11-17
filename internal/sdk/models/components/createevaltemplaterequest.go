@@ -129,14 +129,14 @@ type CreateEvalTemplateRequest struct {
 	CompetitorIds []string `json:"competitor_ids,omitzero"`
 	// Judge definitions copied when `judges` is included. May be empty to explicitly create the eval without template judges.
 	Judges []GraderDefinition `json:"judges,omitzero"`
-	// Runnable target keys copied when `targets` is included, such as `agent:codex:gpt-5.6-terra`.
-	TargetKeys []string `json:"target_keys,omitzero"`
 	// Schedule copied into every eval created from the template.
 	Schedule *EvalTemplateSchedule `json:"schedule,omitzero"`
 	// Attempt count copied when `runs` is included.
 	RunsPerExecution *int64 `default:"1" json:"runs_per_execution"`
 	// Reusable runtime resources copied into each created eval.
 	Runtime *EvalTemplateRuntime `json:"runtime,omitzero"`
+	// Runnable agents from `GET /v2/agents`, copied when `targets` is included. CLI clients expose repeatable `--agent`.
+	Agent []string `json:"agent,omitzero"`
 }
 
 func (c CreateEvalTemplateRequest) MarshalJSON() ([]byte, error) {
@@ -220,13 +220,6 @@ func (c *CreateEvalTemplateRequest) GetJudges() []GraderDefinition {
 	return c.Judges
 }
 
-func (c *CreateEvalTemplateRequest) GetTargetKeys() []string {
-	if c == nil {
-		return nil
-	}
-	return c.TargetKeys
-}
-
 func (c *CreateEvalTemplateRequest) GetSchedule() *EvalTemplateSchedule {
 	if c == nil {
 		return nil
@@ -246,4 +239,11 @@ func (c *CreateEvalTemplateRequest) GetRuntime() *EvalTemplateRuntime {
 		return nil
 	}
 	return c.Runtime
+}
+
+func (c *CreateEvalTemplateRequest) GetAgent() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Agent
 }

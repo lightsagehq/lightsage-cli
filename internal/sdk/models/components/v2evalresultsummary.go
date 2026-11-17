@@ -13,11 +13,13 @@ type V2EvalResultSummary struct {
 	ID     string                                    `json:"id"`
 	EvalID optionalnullable.OptionalNullable[string] `json:"eval_id,omitzero"`
 	// Runnable agent combining the harness and model.
-	Agent       optionalnullable.OptionalNullable[string] `json:"agent,omitzero"`
-	Prompt      optionalnullable.OptionalNullable[string] `json:"prompt,omitzero"`
-	PromptIndex *int64                                    `default:"0" json:"prompt_index"`
-	RepeatIndex *int64                                    `default:"0" json:"repeat_index"`
-	Passed      optionalnullable.OptionalNullable[bool]   `json:"passed,omitzero"`
+	Agent optionalnullable.OptionalNullable[string] `json:"agent,omitzero"`
+	// Version of the coding agent that ran this attempt, as reported by the agent itself, for example `2.1.293` for Claude Code or `0.154.0` for Codex. Cursor reports its SDK version with the CLI build in brackets. Null for text models, for attempts that did not start an agent, and for attempts before agent versions were recorded.
+	AgentVersion optionalnullable.OptionalNullable[string] `json:"agent_version,omitzero"`
+	Prompt       optionalnullable.OptionalNullable[string] `json:"prompt,omitzero"`
+	PromptIndex  *int64                                    `default:"0" json:"prompt_index"`
+	RepeatIndex  *int64                                    `default:"0" json:"repeat_index"`
+	Passed       optionalnullable.OptionalNullable[bool]   `json:"passed,omitzero"`
 	// Score from 0 to 1.
 	Score optionalnullable.OptionalNullable[float64] `json:"score,omitzero"`
 	// Checks that failed, listed even when the result passed overall. Deductions from checks that passed are in `grader_results[].deductions`, not here.
@@ -72,6 +74,13 @@ func (v *V2EvalResultSummary) GetAgent() optionalnullable.OptionalNullable[strin
 		return nil
 	}
 	return v.Agent
+}
+
+func (v *V2EvalResultSummary) GetAgentVersion() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AgentVersion
 }
 
 func (v *V2EvalResultSummary) GetPrompt() optionalnullable.OptionalNullable[string] {

@@ -125,6 +125,8 @@ type CreateV2EvalRequest struct {
 	SetupCommands []string `json:"setup_commands,omitzero"`
 	// Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. CLI clients expose repeatable `--cleanup-command`.
 	CleanupCommands []string `json:"cleanup_commands,omitzero"`
+	// Repository every run starts from: a saved repository ID or a built-in alias such as `nextjs-starter` from `GET /v2/repositories`. Save a private repository with `POST /v2/repositories` first; it must be shared with your organization's Lightsage GitHub App.
+	Repository *string `json:"repository,omitzero"`
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
 	// Independent attempts for every prompt-agent pair.
@@ -212,6 +214,13 @@ func (c *CreateV2EvalRequest) GetCleanupCommands() []string {
 		return nil
 	}
 	return c.CleanupCommands
+}
+
+func (c *CreateV2EvalRequest) GetRepository() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Repository
 }
 
 func (c *CreateV2EvalRequest) GetSearchGrounding() *SearchGroundingMode {

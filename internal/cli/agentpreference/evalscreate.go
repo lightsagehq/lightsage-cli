@@ -21,8 +21,9 @@ var evalsCreateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Display name. Defaults to '<your company> vs <competitor>' when omitted."},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Runnable agents from 'GET /v2/agents'. An empty array saves the comparison without default agents. CLI clients expose repeatable '--agent'."},
 	{FlagName: "persona", FieldPath: "Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional perspective applied to the whole comparison."},
+	{FlagName: "repository", FieldPath: "Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Repository every run starts from: a saved repository ID or a built-in alias such as 'nextjs-starter' from 'GET /v2/repositories'. Save a private repository with 'POST /v2/repositories' first; it must be shared with your organization's Lightsage GitHub App."},
 	{FlagName: "search-grounding", Shorthand: "s", FieldPath: "SearchGrounding", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"disabled", "enabled", "default"}, Description: "Requested web-retrieval behavior for an eval run. (options: disabled, enabled, default)"},
-	{FlagName: "runs", Shorthand: "r", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 1, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "Independent attempts for every prompt-agent pair."},
+	{FlagName: "runs", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 1, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "Independent attempts for every prompt-agent pair."},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Tags", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},
 }
 
