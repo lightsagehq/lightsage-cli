@@ -14,6 +14,8 @@ type CreateV2PromptRequest struct {
 	Text    string `json:"text"`
 	// Platform IDs, as returned in `platforms` on `GET /v2/prompts`. Omit to attach none. To choose which coding-agent models a run uses, pass `agent` to `POST /v2/prompts/runs`.
 	PlatformIds []string `json:"platform_ids,omitzero"`
+	// Tag names. A name matches an existing prompt tag of the organization regardless of case; a name with no match creates a new tag. CLI clients may expose this string array as a repeatable `--tag` flag. Omit to create the prompt untagged.
+	Tags []string `json:"tags,omitzero"`
 	// Run settings that apply to coding-agent runs of this prompt. Omitted fields keep their current or default values.
 	RunSettings optionalnullable.OptionalNullable[V2PromptRunSettingsInput] `json:"run_settings,omitzero"`
 }
@@ -48,6 +50,13 @@ func (c *CreateV2PromptRequest) GetPlatformIds() []string {
 		return nil
 	}
 	return c.PlatformIds
+}
+
+func (c *CreateV2PromptRequest) GetTags() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Tags
 }
 
 func (c *CreateV2PromptRequest) GetRunSettings() optionalnullable.OptionalNullable[V2PromptRunSettingsInput] {

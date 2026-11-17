@@ -45,6 +45,8 @@ type UpdateV2PromptRequest struct {
 	Status      *UpdateV2PromptRequestStatus                `json:"status,omitzero"`
 	// Marks the prompt as branded or unbranded. Omit to keep the current value; changing `text` does not change it.
 	IsBranded *bool `json:"is_branded,omitzero"`
+	// Tag names. A name matches an existing prompt tag of the organization regardless of case; a name with no match creates a new tag. CLI clients may expose this string array as a repeatable `--tag` flag. Replaces the prompt's tags. Pass an empty array to clear them; omit to keep the current tags.
+	Tags optionalnullable.OptionalNullable[[]string] `json:"tags,omitzero"`
 	// Run settings that apply to coding-agent runs of this prompt. Omitted fields keep their current or default values.
 	RunSettings optionalnullable.OptionalNullable[V2PromptRunSettingsInput] `json:"run_settings,omitzero"`
 }
@@ -93,6 +95,13 @@ func (u *UpdateV2PromptRequest) GetIsBranded() *bool {
 		return nil
 	}
 	return u.IsBranded
+}
+
+func (u *UpdateV2PromptRequest) GetTags() optionalnullable.OptionalNullable[[]string] {
+	if u == nil {
+		return nil
+	}
+	return u.Tags
 }
 
 func (u *UpdateV2PromptRequest) GetRunSettings() optionalnullable.OptionalNullable[V2PromptRunSettingsInput] {

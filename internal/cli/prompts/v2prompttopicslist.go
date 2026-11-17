@@ -21,7 +21,7 @@ func initV2PromptTopicsListCmd(parent *cobra.Command) error {
 		Example: "  lightsage prompts v2-prompt-topics-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2PromptTopicsListCmd,
-		Aliases: []string{"vptli"},
+		Aliases: []string{"vptlis"},
 		Annotations: map[string]string{
 			"speakeasy_operation": "v2_prompt_topics_list",
 		},

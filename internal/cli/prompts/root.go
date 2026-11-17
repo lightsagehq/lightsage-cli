@@ -31,6 +31,10 @@ func InitPromptsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initV2PromptTagsListCmd(PromptsCmd); err != nil {
+		return err
+	}
+
 	if err := initV2PromptTopicsListCmd(PromptsCmd); err != nil {
 		return err
 	}

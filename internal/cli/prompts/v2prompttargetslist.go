@@ -27,7 +27,7 @@ func initV2PromptTargetsListCmd(parent *cobra.Command) error {
 		Example: "  lightsage prompts v2-prompt-targets-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2PromptTargetsListCmd,
-		Aliases: []string{"vptl"},
+		Aliases: []string{"vptli"},
 		Annotations: map[string]string{
 			"speakeasy_operation": "v2_prompt_targets_list",
 		},

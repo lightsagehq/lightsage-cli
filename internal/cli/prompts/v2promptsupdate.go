@@ -22,6 +22,7 @@ var v2PromptsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "platform-ids", FieldPath: "Body.PlatformIds", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"platform_ids,omitempty"`, Description: "Replacement list of platform IDs, as returned in 'platforms' on 'GET /v2/prompts'. (JSON array)"},
 	{FlagName: "status", Shorthand: "s", FieldPath: "Body.Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"active", "inactive"}, Description: "options: active, inactive"},
 	{FlagName: "is-branded", Shorthand: "i", FieldPath: "Body.IsBranded", Kind: flagutil.FlagKindBool, Optional: true, Description: "Marks the prompt as branded or unbranded. Omit to keep the current value; changing 'text' does not change it."},
+	{FlagName: "tags", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "Tag names. A name matches an existing prompt tag of the organization regardless of case; a name with no match creates a new tag. CLI clients may expose this string array as a repeatable '--tag' flag. Replaces the prompt's tags. Pass an empty array to clear them; omit to keep the current tags. (JSON array)"},
 	{FlagName: "run-settings", Shorthand: "r", FieldPath: "Body.RunSettings", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"run_settings,omitempty"`, Description: "Run settings that apply to coding-agent runs of this prompt. Omitted fields keep their current or default values."},
 }
 
@@ -30,7 +31,7 @@ func initV2PromptsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompts-update [prompt-id]",
 		Short:   "Update Prompt",
-		Long:    "Updates a prompt's text, topic, platforms, lifecycle status, or coding-agent run settings. Omitted fields remain unchanged.",
+		Long:    "Updates a prompt's text, topic, platforms, tags, lifecycle status, or coding-agent run settings. Omitted fields remain unchanged; `tags` replaces the prompt's tags.",
 		Example: "  lightsage prompts v2-prompts-update --prompt-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2PromptsUpdateCmd,

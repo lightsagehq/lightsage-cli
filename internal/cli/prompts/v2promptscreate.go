@@ -24,7 +24,7 @@ func initV2PromptsCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompts-create",
 		Short:   "Create Prompts",
-		Long:    "Creates prompts in a batch. Each item is validated independently, so the response can contain both created prompts and individual errors.",
+		Long:    "Creates prompts in a batch. Each item is validated independently, so the response can contain both created prompts and individual errors. Tag names that match no existing prompt tag create new tags.",
 		Example: "  lightsage prompts v2-prompts-create --prompts '[{\"topic_id\":\"<id>\",\"text\":\"<value>\"}]'",
 		Args:    cobra.NoArgs,
 		RunE:    runV2PromptsCreateCmd,
