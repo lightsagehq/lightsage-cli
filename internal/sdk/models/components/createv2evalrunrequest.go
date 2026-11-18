@@ -134,7 +134,7 @@ type CreateV2EvalRunRequest struct {
 	Runs *int64 `json:"runs,omitzero"`
 	// Direct create-and-run form only. Optional labels saved on the created eval. CLI clients may expose this string array as a repeatable `--tag` flag.
 	Tags []string `json:"tags,omitzero"`
-	// Direct create-and-run form only. A saved repository ID, built-in alias such as `nextjs-starter`, or a public GitHub HTTPS URL.
+	// Repository the run starts from: a saved repository ID, built-in alias such as `nextjs-starter`, or a public GitHub HTTPS URL. With `eval_id` it applies to this run only, over the configuration's repository; the eval keeps its saved repository.
 	Repository *string `json:"repository,omitzero"`
 	// Write-only environment variables for this launch. Values are stored only in the queued job's private configuration.
 	Env map[string]string `json:"env,omitzero"`

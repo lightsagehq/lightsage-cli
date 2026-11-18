@@ -61,7 +61,8 @@ type Lightsage struct {
 	// Review ranked opportunities computed from prompt visibility results.
 	Opportunities *Opportunities
 	// Manage the persisted action queue and task lifecycle.
-	Tasks *Tasks
+	Tasks   *Tasks
+	Library *Library
 	// Review website audit results and page-level findings.
 	SiteAudits *SiteAudits
 	// See which coding agents, AI bots, and people visit your tracked sites, which pages they read, which pages return errors, and where the visits come from.
@@ -161,10 +162,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.11.25",
+		SDKVersion: "0.11.26",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.11.25 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.11.25",
+			UserAgent:         "speakeasy-sdk/go 0.11.26 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
+			SDKVersion:        "0.11.26",
 			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
@@ -187,6 +188,7 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.Prompts = newPrompts(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Opportunities = newOpportunities(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Tasks = newTasks(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Library = newLibrary(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.SiteAudits = newSiteAudits(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AgentAnalytics = newAgentAnalytics(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Evals = newEvals(sdk, sdk.sdkConfiguration, sdk.hooks)

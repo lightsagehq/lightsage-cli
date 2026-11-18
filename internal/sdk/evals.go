@@ -2106,7 +2106,7 @@ func (s *Evals) V2EvalConfigurationsDelete(ctx context.Context, request operatio
 //
 // Send one of these flat request forms:
 //
-// - **Saved eval:** provide `eval_id`; optionally replace its prompts, persona, agents, CLIs, MCPs, setup commands, cleanup commands, or runs for this launch. A saved configuration can still provide repository, environment, skills, and legacy tool selections.
+// - **Saved eval:** provide `eval_id`; optionally replace its prompts, persona, agents, CLIs, MCPs, setup commands, cleanup commands, starting `repository`, or runs for this launch only; the saved eval is not changed. A saved configuration can still provide repository, environment, skills, and legacy tool selections.
 // - **Direct create-and-run:** provide `prompts`, `judges`, and `agent`. You may also provide a persona, tags, repository, write-only environment variables, saved or inline CLIs and MCP servers, skills, setup commands, and cleanup commands.
 //
 // The run fans out across prompts × agents × runs. Persona is shared metadata and does not multiply attempts. No separate `mode` field is required. If the organization lacks the estimated credits, the request fails with `402` before dispatching work.

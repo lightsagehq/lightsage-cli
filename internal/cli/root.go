@@ -14,6 +14,7 @@ import (
 	"github.com/lightsagehq/cli/internal/cli/evalruns"
 	"github.com/lightsagehq/cli/internal/cli/evals"
 	"github.com/lightsagehq/cli/internal/cli/evaltemplates"
+	"github.com/lightsagehq/cli/internal/cli/library"
 	"github.com/lightsagehq/cli/internal/cli/mcpservers"
 	"github.com/lightsagehq/cli/internal/cli/opportunities"
 	"github.com/lightsagehq/cli/internal/cli/pluginevals"
@@ -89,6 +90,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := tasks.InitTasksRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init tasks: %w", err)
+	}
+	if err := library.InitLibraryRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init library: %w", err)
 	}
 	if err := siteaudits.InitSiteAuditsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init site-audits: %w", err)
