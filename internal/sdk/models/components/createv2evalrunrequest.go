@@ -126,7 +126,7 @@ type CreateV2EvalRunRequest struct {
 	Clis optionalnullable.OptionalNullable[[]string] `json:"clis,omitzero"`
 	// Saved MCP references or inline portable definitions. In saved mode, an explicit empty array disables saved MCPs for this launch.
 	Mcps optionalnullable.OptionalNullable[[]CreateV2EvalRunRequestMcp] `json:"mcps,omitzero"`
-	// Shell commands run sequentially in the prepared repository before the agent starts. In saved mode, an explicit empty array disables saved setup commands for this launch. CLI clients expose repeatable `--setup-command`.
+	// Shell commands run one after another before the agent starts. They run in the folder the agent starts in, so `./` is the agent's project folder. New files and folders a command creates directly in `~` also appear in the agent's home folder; files added inside a folder `~` already has, such as `~/.config`, do not. In saved mode, an explicit empty array disables saved setup commands for this launch. CLI clients expose repeatable `--setup-command`.
 	SetupCommands optionalnullable.OptionalNullable[[]string] `json:"setup_commands,omitzero"`
 	// Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. In saved mode, an explicit empty array disables saved cleanup commands for this launch. CLI clients expose repeatable `--cleanup-command`.
 	CleanupCommands optionalnullable.OptionalNullable[[]string] `json:"cleanup_commands,omitzero"`

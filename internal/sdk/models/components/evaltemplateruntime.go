@@ -28,7 +28,7 @@ type EvalTemplateRuntime struct {
 	IncludeBrandDocs *bool `default:"false" json:"include_brand_docs"`
 	// Whether each created eval is configured for GitHub pull requests.
 	RunOnGithubPr *bool `default:"false" json:"run_on_github_pr"`
-	// Shell commands run before each eval attempt, in order.
+	// Shell commands run before each eval attempt, in order, in the folder the agent starts in, so `./` is the agent's project folder. New files and folders a command creates directly in `~` also appear in the agent's home folder.
 	SetupCommands []string `json:"setup_commands,omitzero"`
 	// Shell commands run after each eval attempt, in order.
 	CleanupCommands []string `json:"cleanup_commands,omitzero"`

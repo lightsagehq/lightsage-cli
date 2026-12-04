@@ -38,6 +38,8 @@ type GraderDefinition struct {
 	Needles       optionalnullable.OptionalNullable[[]string] `json:"needles,omitzero"`
 	Pattern       optionalnullable.OptionalNullable[string]   `json:"pattern,omitzero"`
 	CaseSensitive *bool                                       `default:"false" json:"case_sensitive"`
+	Path          optionalnullable.OptionalNullable[string]   `json:"path,omitzero"`
+	Expected      optionalnullable.OptionalNullable[int64]    `json:"expected,omitzero"`
 	Criteria      optionalnullable.OptionalNullable[string]   `json:"criteria,omitzero"`
 	Plugin        optionalnullable.OptionalNullable[string]   `json:"plugin,omitzero"`
 	Metric        optionalnullable.OptionalNullable[Metric]   `json:"metric,omitzero"`
@@ -45,7 +47,8 @@ type GraderDefinition struct {
 	MaxValue      optionalnullable.OptionalNullable[float64]  `json:"max_value,omitzero"`
 	Weight        *float64                                    `default:"1" json:"weight"`
 	// Whether a failed or missing result from this grader fails the entire eval regardless of the aggregate score.
-	Blocking *bool `default:"false" json:"blocking"`
+	Blocking             *bool          `default:"false" json:"blocking"`
+	AdditionalProperties map[string]any `additionalProperties:"true" json:"-"`
 }
 
 func (g GraderDefinition) MarshalJSON() ([]byte, error) {
@@ -101,6 +104,20 @@ func (g *GraderDefinition) GetCaseSensitive() *bool {
 	return g.CaseSensitive
 }
 
+func (g *GraderDefinition) GetPath() optionalnullable.OptionalNullable[string] {
+	if g == nil {
+		return nil
+	}
+	return g.Path
+}
+
+func (g *GraderDefinition) GetExpected() optionalnullable.OptionalNullable[int64] {
+	if g == nil {
+		return nil
+	}
+	return g.Expected
+}
+
 func (g *GraderDefinition) GetCriteria() optionalnullable.OptionalNullable[string] {
 	if g == nil {
 		return nil
@@ -148,4 +165,11 @@ func (g *GraderDefinition) GetBlocking() *bool {
 		return nil
 	}
 	return g.Blocking
+}
+
+func (g *GraderDefinition) GetAdditionalProperties() map[string]any {
+	if g == nil {
+		return nil
+	}
+	return g.AdditionalProperties
 }

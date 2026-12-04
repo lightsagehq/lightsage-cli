@@ -121,7 +121,7 @@ type CreateV2EvalRequest struct {
 	Clis []string `json:"clis,omitzero"`
 	// Saved MCP references or inline portable MCP definitions.
 	Mcps []CreateV2EvalRequestMcp `json:"mcps,omitzero"`
-	// Shell commands run sequentially in the prepared repository before the agent starts. CLI clients expose repeatable `--setup-command`.
+	// Shell commands run one after another before the agent starts. They run in the folder the agent starts in, so `./` is the agent's project folder. New files and folders a command creates directly in `~` also appear in the agent's home folder; files added inside a folder `~` already has, such as `~/.config`, do not. CLI clients expose repeatable `--setup-command`.
 	SetupCommands []string `json:"setup_commands,omitzero"`
 	// Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. CLI clients expose repeatable `--cleanup-command`.
 	CleanupCommands []string `json:"cleanup_commands,omitzero"`

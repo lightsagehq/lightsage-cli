@@ -30,7 +30,9 @@ func (e *V2PromptTargetKind) IsExact() bool {
 	return false
 }
 
-// V2PromptTargetFrequency - How often this target runs on schedule. `manual` keeps it for runs you start yourself. Frequencies other than `daily` require custom prompt scheduling on the organization.
+// V2PromptTargetFrequency - Deprecated: how often prompts run is set per answer engine or harness with `PATCH /v2/prompts/schedule`. On input only `daily` is accepted; any other value returns `400`. On output this is the frequency of the target's answer engine or harness.
+//
+// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 type V2PromptTargetFrequency string
 
 const (
@@ -66,7 +68,9 @@ type V2PromptTarget struct {
 	Agent optionalnullable.OptionalNullable[string] `json:"agent,omitzero"`
 	// Human-readable answer engine or agent name.
 	Name string `json:"name"`
-	// How often this target runs on schedule. `manual` keeps it for runs you start yourself. Frequencies other than `daily` require custom prompt scheduling on the organization.
+	// Deprecated: how often prompts run is set per answer engine or harness with `PATCH /v2/prompts/schedule`. On input only `daily` is accepted; any other value returns `400`. On output this is the frequency of the target's answer engine or harness.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	Frequency V2PromptTargetFrequency                   `json:"frequency"`
 	NextRunAt optionalnullable.OptionalNullable[string] `json:"next_run_at,omitzero"`
 	LastRunAt optionalnullable.OptionalNullable[string] `json:"last_run_at,omitzero"`

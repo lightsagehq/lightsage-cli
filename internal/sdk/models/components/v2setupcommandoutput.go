@@ -13,7 +13,7 @@ type V2SetupCommandOutput struct {
 	Command string `json:"command"`
 	// The command's exit code.
 	ExitCode optionalnullable.OptionalNullable[int64] `json:"exit_code,omitzero"`
-	// `succeeded` for a completed command.
+	// `succeeded` for a completed command; `failed` for a CLI install that failed, after which the run went on and the agent could install the CLI itself.
 	Status optionalnullable.OptionalNullable[string] `json:"status,omitzero"`
 	// The end of what the command printed (up to 4,000 characters), with secret values redacted.
 	Output optionalnullable.OptionalNullable[string] `json:"output,omitzero"`

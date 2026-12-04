@@ -23,7 +23,7 @@ func initV2PromptTargetsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompt-targets-list",
 		Short:   "List Targets",
-		Long:    "Returns the answer engines and coding agents that run the organization's prompts on schedule, with each target's topic and frequency. Provide `topic_id` to list one topic's targets.",
+		Long:    "Returns the answer engines and coding agents that run the organization's prompts on schedule, with each target's topic. Provide `topic_id` to list one topic's targets. How often each one runs is set with `PATCH /v2/prompts/schedule`.",
 		Example: "  lightsage prompts v2-prompt-targets-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2PromptTargetsListCmd,

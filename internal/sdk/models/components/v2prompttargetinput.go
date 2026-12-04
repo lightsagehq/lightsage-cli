@@ -10,22 +10,22 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-type AnswerEngine string
+type V2PromptTargetInputAnswerEngine string
 
 const (
-	AnswerEngineChatgpt           AnswerEngine = "chatgpt"
-	AnswerEngineGoogleAiOverviews AnswerEngine = "google-ai-overviews"
-	AnswerEngineGoogleAiMode      AnswerEngine = "google-ai-mode"
-	AnswerEngineGeminiSearch      AnswerEngine = "gemini-search"
-	AnswerEnginePerplexity        AnswerEngine = "perplexity"
-	AnswerEngineClaude            AnswerEngine = "claude"
-	AnswerEngineMicrosoftCopilot  AnswerEngine = "microsoft-copilot"
+	V2PromptTargetInputAnswerEngineChatgpt           V2PromptTargetInputAnswerEngine = "chatgpt"
+	V2PromptTargetInputAnswerEngineGoogleAiOverviews V2PromptTargetInputAnswerEngine = "google-ai-overviews"
+	V2PromptTargetInputAnswerEngineGoogleAiMode      V2PromptTargetInputAnswerEngine = "google-ai-mode"
+	V2PromptTargetInputAnswerEngineGeminiSearch      V2PromptTargetInputAnswerEngine = "gemini-search"
+	V2PromptTargetInputAnswerEnginePerplexity        V2PromptTargetInputAnswerEngine = "perplexity"
+	V2PromptTargetInputAnswerEngineClaude            V2PromptTargetInputAnswerEngine = "claude"
+	V2PromptTargetInputAnswerEngineMicrosoftCopilot  V2PromptTargetInputAnswerEngine = "microsoft-copilot"
 )
 
-func (e AnswerEngine) ToPointer() *AnswerEngine {
+func (e V2PromptTargetInputAnswerEngine) ToPointer() *V2PromptTargetInputAnswerEngine {
 	return &e
 }
-func (e *AnswerEngine) UnmarshalJSON(data []byte) error {
+func (e *V2PromptTargetInputAnswerEngine) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
@@ -44,14 +44,16 @@ func (e *AnswerEngine) UnmarshalJSON(data []byte) error {
 	case "claude":
 		fallthrough
 	case "microsoft-copilot":
-		*e = AnswerEngine(v)
+		*e = V2PromptTargetInputAnswerEngine(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for AnswerEngine: %v", v)
+		return fmt.Errorf("invalid value for V2PromptTargetInputAnswerEngine: %v", v)
 	}
 }
 
-// V2PromptTargetInputFrequency - How often this target runs on schedule. `manual` keeps it for runs you start yourself. Frequencies other than `daily` require custom prompt scheduling on the organization.
+// V2PromptTargetInputFrequency - Deprecated: how often prompts run is set per answer engine or harness with `PATCH /v2/prompts/schedule`. On input only `daily` is accepted; any other value returns `400`. On output this is the frequency of the target's answer engine or harness.
+//
+// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 type V2PromptTargetInputFrequency string
 
 const (
@@ -86,10 +88,12 @@ func (e *V2PromptTargetInputFrequency) UnmarshalJSON(data []byte) error {
 
 type V2PromptTargetInput struct {
 	// Answer engine to run the topic's prompts on. Set this or `agent`, not both.
-	AnswerEngine optionalnullable.OptionalNullable[AnswerEngine] `json:"answer_engine,omitzero"`
+	AnswerEngine optionalnullable.OptionalNullable[V2PromptTargetInputAnswerEngine] `json:"answer_engine,omitzero"`
 	// Runnable agent from `GET /v2/agents`, a coding-agent harness and model such as `claude-code:claude-opus-5-5`. Set this or `answer_engine`, not both.
 	Agent optionalnullable.OptionalNullable[string] `json:"agent,omitzero"`
-	// How often this target runs on schedule. `manual` keeps it for runs you start yourself. Frequencies other than `daily` require custom prompt scheduling on the organization.
+	// Deprecated: how often prompts run is set per answer engine or harness with `PATCH /v2/prompts/schedule`. On input only `daily` is accepted; any other value returns `400`. On output this is the frequency of the target's answer engine or harness.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	Frequency *V2PromptTargetInputFrequency `default:"daily" json:"frequency"`
 }
 
@@ -104,7 +108,7 @@ func (v *V2PromptTargetInput) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (v *V2PromptTargetInput) GetAnswerEngine() optionalnullable.OptionalNullable[AnswerEngine] {
+func (v *V2PromptTargetInput) GetAnswerEngine() optionalnullable.OptionalNullable[V2PromptTargetInputAnswerEngine] {
 	if v == nil {
 		return nil
 	}

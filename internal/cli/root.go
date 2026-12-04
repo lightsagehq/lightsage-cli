@@ -11,6 +11,7 @@ import (
 	"github.com/lightsagehq/cli/internal/cli/agents"
 	"github.com/lightsagehq/cli/internal/cli/clis"
 	"github.com/lightsagehq/cli/internal/cli/environments"
+	"github.com/lightsagehq/cli/internal/cli/evalresults"
 	"github.com/lightsagehq/cli/internal/cli/evalruns"
 	"github.com/lightsagehq/cli/internal/cli/evals"
 	"github.com/lightsagehq/cli/internal/cli/evaltemplates"
@@ -108,6 +109,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := evalruns.InitEvalRunsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init eval-runs: %w", err)
+	}
+	if err := evalresults.InitEvalResultsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init eval-results: %w", err)
 	}
 	if err := agentpreference.InitAgentPreferenceRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init agent-preference: %w", err)

@@ -59,6 +59,14 @@ func InitPromptsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initV2PromptScheduleRetrieveCmd(PromptsCmd); err != nil {
+		return err
+	}
+
+	if err := initV2PromptScheduleUpdateCmd(PromptsCmd); err != nil {
+		return err
+	}
+
 	if err := initV2PromptRunsListCmd(PromptsCmd); err != nil {
 		return err
 	}

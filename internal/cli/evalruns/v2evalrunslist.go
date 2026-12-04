@@ -24,7 +24,7 @@ func initV2EvalRunsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-eval-runs-list",
 		Short:   "List Runs",
-		Long:    "Returns custom eval runs, ordered newest first, with lifecycle state and progress. Includes scheduled, onboarding, and pull request runs and runs started in the Lightsage app, as well as runs started through `POST /v2/eval-runs`.",
+		Long:    "Returns custom eval runs, ordered newest first, with lifecycle state and progress. Includes scheduled, onboarding, and pull request runs and runs started in the Lightsage app, as well as runs started through `POST /v2/eval-runs`. This lists runs and their status only: to see how evals did across runs, use `GET /v2/eval-results/summary` and `GET /v2/eval-results` instead of retrieving runs one at a time.",
 		Example: "  lightsage eval-runs v2-eval-runs-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2EvalRunsListCmd,

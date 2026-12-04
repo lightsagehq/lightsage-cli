@@ -21,7 +21,7 @@ func InitEvalRunsRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
-		Aliases: []string{"er"},
+		Aliases: []string{"eru"},
 	}
 
 	if err := initV2EvalRunsListCmd(EvalRunsCmd); err != nil {
