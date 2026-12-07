@@ -21,9 +21,11 @@ type V2EvalConfiguration struct {
 	Skills      []string `json:"skills,omitzero"`
 	IncludeDocs *bool    `default:"false" json:"include_docs"`
 	// Requested web-retrieval behavior for an eval run.
-	SearchGrounding *SearchGroundingMode                      `json:"search_grounding,omitzero"`
-	CreatedAt       optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt       optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
+	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
+	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
+	Country   optionalnullable.OptionalNullable[string] `json:"country,omitzero"`
+	CreatedAt optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	UpdatedAt optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
 }
 
 func (v V2EvalConfiguration) MarshalJSON() ([]byte, error) {
@@ -112,6 +114,13 @@ func (v *V2EvalConfiguration) GetSearchGrounding() *SearchGroundingMode {
 		return nil
 	}
 	return v.SearchGrounding
+}
+
+func (v *V2EvalConfiguration) GetCountry() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.Country
 }
 
 func (v *V2EvalConfiguration) GetCreatedAt() optionalnullable.OptionalNullable[string] {

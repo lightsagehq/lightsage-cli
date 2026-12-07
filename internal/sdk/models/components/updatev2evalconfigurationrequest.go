@@ -20,6 +20,8 @@ type UpdateV2EvalConfigurationRequest struct {
 	IncludeDocs *bool                                       `json:"include_docs,omitzero"`
 	// Replacement web-retrieval policy. Omit it to keep the saved value.
 	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
+	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
+	Country *string `json:"country,omitzero"`
 }
 
 func (u UpdateV2EvalConfigurationRequest) MarshalJSON() ([]byte, error) {
@@ -94,6 +96,13 @@ func (u *UpdateV2EvalConfigurationRequest) GetSearchGrounding() optionalnullable
 		return nil
 	}
 	return u.SearchGrounding
+}
+
+func (u *UpdateV2EvalConfigurationRequest) GetCountry() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Country
 }
 
 // #region class-body-updatev2evalconfigurationrequest

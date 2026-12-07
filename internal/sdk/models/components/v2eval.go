@@ -258,11 +258,13 @@ type V2Eval struct {
 	// Saved repository ID or built-in alias every run starts from; null for an empty workspace.
 	Repository optionalnullable.OptionalNullable[string] `json:"repository,omitzero"`
 	// Requested web-retrieval behavior for an eval run.
-	SearchGrounding *SearchGroundingMode                      `json:"search_grounding,omitzero"`
-	Runs            *int64                                    `default:"1" json:"runs"`
-	Tags            []string                                  `json:"tags,omitzero"`
-	CreatedAt       optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt       optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
+	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
+	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
+	Country   optionalnullable.OptionalNullable[string] `json:"country,omitzero"`
+	Runs      *int64                                    `default:"1" json:"runs"`
+	Tags      []string                                  `json:"tags,omitzero"`
+	CreatedAt optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
+	UpdatedAt optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
 }
 
 func (v V2Eval) MarshalJSON() ([]byte, error) {
@@ -365,6 +367,13 @@ func (v *V2Eval) GetSearchGrounding() *SearchGroundingMode {
 		return nil
 	}
 	return v.SearchGrounding
+}
+
+func (v *V2Eval) GetCountry() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.Country
 }
 
 func (v *V2Eval) GetRuns() *int64 {

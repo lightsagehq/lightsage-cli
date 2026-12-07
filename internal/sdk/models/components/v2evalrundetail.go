@@ -16,7 +16,11 @@ type V2EvalRunDetail struct {
 	// Saved eval definition ID, including one created by a direct run.
 	EvalID optionalnullable.OptionalNullable[string] `json:"eval_id,omitzero"`
 	// Display name captured for the eval when the run was created.
-	EvalName        optionalnullable.OptionalNullable[string] `json:"eval_name,omitzero"`
+	EvalName optionalnullable.OptionalNullable[string] `json:"eval_name,omitzero"`
+	// Every saved eval the run covers. A group run (`eval_tag` or `eval_ids`) lists each selected eval; `eval_id` is then empty.
+	EvalIds []string `json:"eval_ids,omitzero"`
+	// Tag that selected the evals of a group run.
+	EvalTag         optionalnullable.OptionalNullable[string] `json:"eval_tag,omitzero"`
 	ConfigurationID optionalnullable.OptionalNullable[string] `json:"configuration_id,omitzero"`
 	// Perspective applied to every attempt in this simulation.
 	Persona optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
@@ -38,11 +42,13 @@ type V2EvalRunDetail struct {
 	CreatedAt     optionalnullable.OptionalNullable[string]  `json:"created_at,omitzero"`
 	StartedAt     optionalnullable.OptionalNullable[string]  `json:"started_at,omitzero"`
 	CompletedAt   optionalnullable.OptionalNullable[string]  `json:"completed_at,omitzero"`
+	// One summary per eval the run covers, with its pass and fail counts. Always covers every eval, also when `eval_id` narrows `results`.
+	Evals []V2EvalRunEvalSummary `json:"evals,omitzero"`
 	// Per-attempt outcomes for this run. Empty while the run is active; populated as attempts finish.
 	Results []V2EvalResultSummary `json:"results,omitzero"`
 	// Per-attempt analysis for this run. Empty until an attempt has been analyzed.
 	Analysis []V2EvalRunAnalysis `json:"analysis,omitzero"`
-	// True when the run produced more results than the inline cap. The remaining results are not included in this response.
+	// True when the run produced more results than the inline cap. The remaining results are not included in this response; read them one eval at a time with `eval_id`.
 	ResultsTruncated *bool `default:"false" json:"results_truncated"`
 }
 
@@ -83,6 +89,20 @@ func (v *V2EvalRunDetail) GetEvalName() optionalnullable.OptionalNullable[string
 		return nil
 	}
 	return v.EvalName
+}
+
+func (v *V2EvalRunDetail) GetEvalIds() []string {
+	if v == nil {
+		return nil
+	}
+	return v.EvalIds
+}
+
+func (v *V2EvalRunDetail) GetEvalTag() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.EvalTag
 }
 
 func (v *V2EvalRunDetail) GetConfigurationID() optionalnullable.OptionalNullable[string] {
@@ -188,6 +208,13 @@ func (v *V2EvalRunDetail) GetCompletedAt() optionalnullable.OptionalNullable[str
 		return nil
 	}
 	return v.CompletedAt
+}
+
+func (v *V2EvalRunDetail) GetEvals() []V2EvalRunEvalSummary {
+	if v == nil {
+		return nil
+	}
+	return v.Evals
 }
 
 func (v *V2EvalRunDetail) GetResults() []V2EvalResultSummary {

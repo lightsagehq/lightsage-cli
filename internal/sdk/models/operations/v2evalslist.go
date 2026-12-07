@@ -8,6 +8,21 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type V2EvalsListRequest struct {
+	// Only evals carrying this tag, matched ignoring case.
+	Tag *string `queryParam:"style=form,explode=true,name=tag"`
+}
+
+func (v *V2EvalsListRequest) GetTag() *string {
+	if v == nil {
+		return nil
+	}
+	return v.Tag
+}
+
+// #region class-body-v2evalslistrequest
+// #endregion class-body-v2evalslistrequest
+
 type V2EvalsListResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Successful Response

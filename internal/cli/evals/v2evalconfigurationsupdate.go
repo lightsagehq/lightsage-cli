@@ -26,6 +26,7 @@ var v2EvalConfigurationsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "skills", FieldPath: "Body.Skills", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"skills,omitempty"`, Description: "Public skill packages saved with this configuration, using GitHub 'owner/repository' references. (JSON array)"},
 	{FlagName: "include-docs", Shorthand: "i", FieldPath: "Body.IncludeDocs", Kind: flagutil.FlagKindBool, Optional: true, Description: "boolean flag"},
 	{FlagName: "search-grounding", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"search_grounding,omitempty"`, Description: "Replacement web-retrieval policy. Omit it to keep the saved value. (options: disabled, enabled, default)"},
+	{FlagName: "country", FieldPath: "Body.Country", Kind: flagutil.FlagKindString, Optional: true, Description: "Country the agents run from: a code from 'GET /v2/countries'. Null follows the workspace default."},
 }
 
 // initV2EvalConfigurationsUpdateCmd initializes the v2-eval-configurations-update command.

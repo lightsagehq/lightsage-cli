@@ -18,6 +18,8 @@ type EvalTemplateRuntime struct {
 	IncludeEnvVars *bool `default:"true" json:"include_env_vars"`
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
+	// Country copied into each created eval (code from GET /countries); null follows the workspace default.
+	Country optionalnullable.OptionalNullable[string] `json:"country,omitzero"`
 	// Reusable skill IDs copied into each created eval.
 	SkillIds []string `json:"skill_ids,omitzero"`
 	// Reusable MCP server IDs copied into each created eval.
@@ -71,6 +73,13 @@ func (e *EvalTemplateRuntime) GetSearchGrounding() *SearchGroundingMode {
 		return nil
 	}
 	return e.SearchGrounding
+}
+
+func (e *EvalTemplateRuntime) GetCountry() optionalnullable.OptionalNullable[string] {
+	if e == nil {
+		return nil
+	}
+	return e.Country
 }
 
 func (e *EvalTemplateRuntime) GetSkillIds() []string {

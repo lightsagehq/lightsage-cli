@@ -5,11 +5,24 @@ package operations
 
 import (
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
+	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2EvalRunsCancelRequest struct {
-	RunID string `pathParam:"style=simple,explode=false,name=run_id"`
+	RunID string                                                               `pathParam:"style=simple,explode=false,name=run_id"`
+	Body  optionalnullable.OptionalNullable[components.CancelV2EvalRunRequest] `request:"mediaType=application/json"`
+}
+
+func (v V2EvalRunsCancelRequest) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(v, "", false)
+}
+
+func (v *V2EvalRunsCancelRequest) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &v, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (v *V2EvalRunsCancelRequest) GetRunID() string {
@@ -17,6 +30,13 @@ func (v *V2EvalRunsCancelRequest) GetRunID() string {
 		return ""
 	}
 	return v.RunID
+}
+
+func (v *V2EvalRunsCancelRequest) GetBody() optionalnullable.OptionalNullable[components.CancelV2EvalRunRequest] {
+	if v == nil {
+		return nil
+	}
+	return v.Body
 }
 
 // #region class-body-v2evalrunscancelrequest

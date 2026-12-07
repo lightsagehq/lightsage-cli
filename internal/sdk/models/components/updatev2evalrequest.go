@@ -127,7 +127,9 @@ type UpdateV2EvalRequest struct {
 	Repository *string `json:"repository,omitzero"`
 	// Replacement web-retrieval policy. Omit it to keep the saved value.
 	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
-	Runs            *int64                                                 `json:"runs,omitzero"`
+	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
+	Country *string `json:"country,omitzero"`
+	Runs    *int64  `json:"runs,omitzero"`
 	// Replacement labels for the eval. Pass an empty array to clear all tags.
 	Tags optionalnullable.OptionalNullable[[]string] `json:"tags,omitzero"`
 }
@@ -225,6 +227,13 @@ func (u *UpdateV2EvalRequest) GetSearchGrounding() optionalnullable.OptionalNull
 		return nil
 	}
 	return u.SearchGrounding
+}
+
+func (u *UpdateV2EvalRequest) GetCountry() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Country
 }
 
 func (u *UpdateV2EvalRequest) GetRuns() *int64 {

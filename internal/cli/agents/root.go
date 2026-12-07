@@ -27,6 +27,10 @@ func InitAgentsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initV2CountriesListCmd(AgentsCmd); err != nil {
+		return err
+	}
+
 	parent.AddCommand(AgentsCmd)
 	return nil
 }

@@ -45,6 +45,7 @@ const (
 	EvalTemplateIncludedComponentRepository      EvalTemplateIncludedComponent = "repository"
 	EvalTemplateIncludedComponentEnvironment     EvalTemplateIncludedComponent = "environment"
 	EvalTemplateIncludedComponentSearchGrounding EvalTemplateIncludedComponent = "search_grounding"
+	EvalTemplateIncludedComponentCountry         EvalTemplateIncludedComponent = "country"
 	EvalTemplateIncludedComponentSkills          EvalTemplateIncludedComponent = "skills"
 	EvalTemplateIncludedComponentMcpServers      EvalTemplateIncludedComponent = "mcp_servers"
 	EvalTemplateIncludedComponentClis            EvalTemplateIncludedComponent = "clis"
@@ -61,7 +62,7 @@ func (e EvalTemplateIncludedComponent) ToPointer() *EvalTemplateIncludedComponen
 func (e *EvalTemplateIncludedComponent) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "judges", "targets", "persona", "competitors", "tag", "category", "runs", "schedule", "repository", "environment", "search_grounding", "skills", "mcp_servers", "clis", "brand_docs", "github_pr", "runtime_commands":
+		case "judges", "targets", "persona", "competitors", "tag", "category", "runs", "schedule", "repository", "environment", "search_grounding", "country", "skills", "mcp_servers", "clis", "brand_docs", "github_pr", "runtime_commands":
 			return true
 		}
 	}

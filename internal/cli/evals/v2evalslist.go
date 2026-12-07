@@ -4,7 +4,9 @@
 package evals
 
 import (
+	"fmt"
 	"github.com/lightsagehq/cli/internal/client"
+	"github.com/lightsagehq/cli/internal/flagutil"
 	"github.com/lightsagehq/cli/internal/output"
 	"github.com/lightsagehq/cli/internal/sdk"
 	"github.com/lightsagehq/cli/internal/sdk/models/operations"
@@ -12,12 +14,16 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var v2EvalsListCmdMeta = []flagutil.FlagMeta{
+	{FlagName: "tag", Shorthand: "t", FieldPath: "Tag", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Only evals carrying this tag, matched ignoring case."},
+}
+
 // initV2EvalsListCmd initializes the v2-evals-list command.
 func initV2EvalsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-evals-list",
 		Short:   "List Evals",
-		Long:    "Returns all active eval definitions owned by the organization. Agent Preference evals are not included; list them with `GET /v2/agent-preference/evals`.",
+		Long:    "Returns all active eval definitions owned by the organization. Agent Preference evals are not included; list them with `GET /v2/agent-preference/evals`. Pass `tag` to list only the evals carrying that tag: the evals a group run with the same `eval_tag` starts.",
 		Example: "  lightsage evals v2-evals-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsListCmd,
@@ -25,6 +31,10 @@ func initV2EvalsListCmd(parent *cobra.Command) error {
 		Annotations: map[string]string{
 			"speakeasy_operation": "v2_evals_list",
 		},
+	}
+	flagutil.RegisterFlags(cmd, v2EvalsListCmdMeta)
+	if err := flagutil.ValidateMeta[operations.V2EvalsListRequest](v2EvalsListCmdMeta); err != nil {
+		return fmt.Errorf("invalid metadata for v2-evals-list: %w", err)
 	}
 	parent.AddCommand(cmd)
 	return nil
@@ -34,6 +44,10 @@ func initV2EvalsListCmd(parent *cobra.Command) error {
 func runV2EvalsListCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
+	}
+	req, err := flagutil.BuildRequest[operations.V2EvalsListRequest](cmd, v2EvalsListCmdMeta, "", "")
+	if err != nil {
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -54,7 +68,7 @@ func runV2EvalsListCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
-	res, err := s.Evals.V2EvalsList(cmd.Context(), sdkOpts...)
+	res, err := s.Evals.V2EvalsList(cmd.Context(), req, sdkOpts...)
 	if err != nil {
 		return output.Error(cmd, err)
 	}

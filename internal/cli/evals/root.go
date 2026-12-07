@@ -71,6 +71,10 @@ func InitEvalsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initPreviewCmd(EvalsCmd); err != nil {
+		return err
+	}
+
 	if err := initCancelCmd(EvalsCmd); err != nil {
 		return err
 	}

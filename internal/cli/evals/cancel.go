@@ -17,6 +17,7 @@ import (
 
 var cancelCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "run-id", Shorthand: "r", FieldPath: "RunID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "body-param", Shorthand: "b", FieldPath: "Body", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `request:"mediaType=application/json"`, Description: "JSON object"},
 }
 
 // initCancelCmd initializes the cancel command.
@@ -24,7 +25,7 @@ func initCancelCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "cancel [run-id]",
 		Short:   "Cancel an eval run",
-		Long:    "Marks an active eval run as cancelled and prevents queued attempts from starting. Running sandbox attempts are stopped asynchronously. Requests already sent to an external provider cannot be recalled, but any later response does not change the run from cancelled. Repeating this request for an already-cancelled run is safe.",
+		Long:    "Marks an active eval run as cancelled and prevents queued attempts from starting. Running sandbox attempts are stopped asynchronously. Requests already sent to an external provider cannot be recalled, but any later response does not change the run from cancelled. Repeating this request for an already-cancelled run is safe.\n\nTo stop only some evals of a run started for several evals (by `eval_tag` or `eval_ids`), send their IDs in `eval_ids`. Their queued and running attempts are cancelled and the other evals keep running; the run completes when they finish. Attempts that already finished keep their results.",
 		Example: "  lightsage evals cancel --run-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runCancelCmd,
@@ -36,6 +37,14 @@ func initCancelCmd(parent *cobra.Command) error {
 	if err := flagutil.ValidateMeta[operations.V2EvalRunsCancelRequest](cancelCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for cancel: %w", err)
 	}
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, cancelCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for cancel: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	if err := flagutil.DeclarePositionalFlag(cmd, "run-id", "string value (or pass it as the [run-id] argument)", true); err != nil {
 		return err
 	}
@@ -53,10 +62,13 @@ func runCancelCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "v2_eval_runs_cancel")
+	}
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.V2EvalRunsCancelRequest](cmd, cancelCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.V2EvalRunsCancelRequest](cmd, cancelCmdMeta, "Body", "body")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}

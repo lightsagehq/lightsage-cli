@@ -21,7 +21,7 @@ func (e *V2EvalRunsCancelServiceUnavailableError) Error() string {
 	return string(data)
 }
 
-// V2EvalRunsCancelConflictError - The eval run has already completed or failed.
+// V2EvalRunsCancelConflictError - The eval run has already completed or failed, or (when cancelling some evals) has not started its attempts yet.
 type V2EvalRunsCancelConflictError struct {
 	Detail   string                  `json:"detail"`
 	HTTPMeta components.HTTPMetadata `json:"-"`
@@ -43,6 +43,19 @@ type V2EvalRunsCancelNotFoundError struct {
 var _ error = &V2EvalRunsCancelNotFoundError{}
 
 func (e *V2EvalRunsCancelNotFoundError) Error() string {
+	data, _ := json.Marshal(e)
+	return string(data)
+}
+
+// V2EvalRunsCancelBadRequestError - An eval in `eval_ids` is not part of the run.
+type V2EvalRunsCancelBadRequestError struct {
+	Detail   string                  `json:"detail"`
+	HTTPMeta components.HTTPMetadata `json:"-"`
+}
+
+var _ error = &V2EvalRunsCancelBadRequestError{}
+
+func (e *V2EvalRunsCancelBadRequestError) Error() string {
 	data, _ := json.Marshal(e)
 	return string(data)
 }

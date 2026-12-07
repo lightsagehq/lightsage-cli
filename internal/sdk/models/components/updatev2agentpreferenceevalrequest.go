@@ -19,8 +19,10 @@ type UpdateV2AgentPreferenceEvalRequest struct {
 	// Replacement starting repository: a saved repository ID or a built-in alias. Pass null to start from an empty workspace; omit it to keep the saved repository.
 	Repository      *string                                                `json:"repository,omitzero"`
 	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
-	Runs            *int64                                                 `json:"runs,omitzero"`
-	Tags            optionalnullable.OptionalNullable[[]string]            `json:"tags,omitzero"`
+	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
+	Country *string                                     `json:"country,omitzero"`
+	Runs    *int64                                      `json:"runs,omitzero"`
+	Tags    optionalnullable.OptionalNullable[[]string] `json:"tags,omitzero"`
 }
 
 func (u UpdateV2AgentPreferenceEvalRequest) MarshalJSON() ([]byte, error) {
@@ -74,6 +76,13 @@ func (u *UpdateV2AgentPreferenceEvalRequest) GetSearchGrounding() optionalnullab
 		return nil
 	}
 	return u.SearchGrounding
+}
+
+func (u *UpdateV2AgentPreferenceEvalRequest) GetCountry() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Country
 }
 
 func (u *UpdateV2AgentPreferenceEvalRequest) GetRuns() *int64 {

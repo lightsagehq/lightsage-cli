@@ -50,6 +50,7 @@ const (
 	CreateEvalTemplateRequestIncludedComponentRepository      CreateEvalTemplateRequestIncludedComponent = "repository"
 	CreateEvalTemplateRequestIncludedComponentEnvironment     CreateEvalTemplateRequestIncludedComponent = "environment"
 	CreateEvalTemplateRequestIncludedComponentSearchGrounding CreateEvalTemplateRequestIncludedComponent = "search_grounding"
+	CreateEvalTemplateRequestIncludedComponentCountry         CreateEvalTemplateRequestIncludedComponent = "country"
 	CreateEvalTemplateRequestIncludedComponentSkills          CreateEvalTemplateRequestIncludedComponent = "skills"
 	CreateEvalTemplateRequestIncludedComponentMcpServers      CreateEvalTemplateRequestIncludedComponent = "mcp_servers"
 	CreateEvalTemplateRequestIncludedComponentClis            CreateEvalTemplateRequestIncludedComponent = "clis"
@@ -88,6 +89,8 @@ func (e *CreateEvalTemplateRequestIncludedComponent) UnmarshalJSON(data []byte) 
 	case "environment":
 		fallthrough
 	case "search_grounding":
+		fallthrough
+	case "country":
 		fallthrough
 	case "skills":
 		fallthrough

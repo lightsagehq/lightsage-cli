@@ -16,13 +16,14 @@ import (
 )
 
 var evalsCreateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "competitor-id", Shorthand: "c", FieldPath: "CompetitorID", Kind: flagutil.FlagKindString, Required: true, Description: "Tracked competitor to compare against, from 'GET /v2/agent-preference/competitors'. [required]"},
+	{FlagName: "competitor-id", FieldPath: "CompetitorID", Kind: flagutil.FlagKindString, Required: true, Description: "Tracked competitor to compare against, from 'GET /v2/agent-preference/competitors'. [required]"},
 	{FlagName: "prompts", FieldPath: "Prompts", Kind: flagutil.FlagKindStringArray, Required: true, Description: "Buying or build questions the agent answers by choosing between your company and the competitor. CLI clients expose this as repeatable '--prompt'. [required]"},
 	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Display name. Defaults to '<your company> vs <competitor>' when omitted."},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Runnable agents from 'GET /v2/agents'. An empty array saves the comparison without default agents. CLI clients expose repeatable '--agent'."},
 	{FlagName: "persona", FieldPath: "Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional perspective applied to the whole comparison."},
 	{FlagName: "repository", FieldPath: "Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Repository every run starts from: a saved repository ID or a built-in alias such as 'nextjs-starter' from 'GET /v2/repositories'. Save a private repository with 'POST /v2/repositories' first; it must be shared with your organization's Lightsage GitHub App."},
 	{FlagName: "search-grounding", Shorthand: "s", FieldPath: "SearchGrounding", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"disabled", "enabled", "default"}, Description: "Requested web-retrieval behavior for an eval run. (options: disabled, enabled, default)"},
+	{FlagName: "country", FieldPath: "Country", Kind: flagutil.FlagKindString, Optional: true, Description: "Country the agents run from: a code from 'GET /v2/countries'. Null follows the workspace default."},
 	{FlagName: "runs", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 1, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "Independent attempts for every prompt-agent pair."},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Tags", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},
 }

@@ -129,6 +129,8 @@ type CreateV2EvalRequest struct {
 	Repository *string `json:"repository,omitzero"`
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
+	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
+	Country *string `json:"country,omitzero"`
 	// Independent attempts for every prompt-agent pair.
 	Runs *int64 `default:"1" json:"runs"`
 	// Optional labels for organizing the eval. CLI clients may expose this string array as a repeatable `--tag` flag.
@@ -228,6 +230,13 @@ func (c *CreateV2EvalRequest) GetSearchGrounding() *SearchGroundingMode {
 		return nil
 	}
 	return c.SearchGrounding
+}
+
+func (c *CreateV2EvalRequest) GetCountry() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Country
 }
 
 func (c *CreateV2EvalRequest) GetRuns() *int64 {

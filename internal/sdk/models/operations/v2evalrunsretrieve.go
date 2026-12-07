@@ -10,6 +10,8 @@ import (
 
 type V2EvalRunsRetrieveRequest struct {
 	RunID string `pathParam:"style=simple,explode=false,name=run_id"`
+	// Only this eval's results and analysis, from the run's `eval_ids`. `evals` still summarizes every eval.
+	EvalID *string `queryParam:"style=form,explode=true,name=eval_id"`
 }
 
 func (v *V2EvalRunsRetrieveRequest) GetRunID() string {
@@ -17,6 +19,13 @@ func (v *V2EvalRunsRetrieveRequest) GetRunID() string {
 		return ""
 	}
 	return v.RunID
+}
+
+func (v *V2EvalRunsRetrieveRequest) GetEvalID() *string {
+	if v == nil {
+		return nil
+	}
+	return v.EvalID
 }
 
 // #region class-body-v2evalrunsretrieverequest

@@ -19,6 +19,8 @@ type CreateV2EvalConfigurationRequest struct {
 	IncludeDocs *bool    `default:"false" json:"include_docs"`
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
+	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
+	Country *string `json:"country,omitzero"`
 }
 
 func (c CreateV2EvalConfigurationRequest) MarshalJSON() ([]byte, error) {
@@ -93,6 +95,13 @@ func (c *CreateV2EvalConfigurationRequest) GetSearchGrounding() *SearchGrounding
 		return nil
 	}
 	return c.SearchGrounding
+}
+
+func (c *CreateV2EvalConfigurationRequest) GetCountry() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Country
 }
 
 // #region class-body-createv2evalconfigurationrequest

@@ -21,11 +21,12 @@ var v2EvalConfigurationsCreateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "repository-id", Shorthand: "r", FieldPath: "Body.RepositoryID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "environment-id", FieldPath: "Body.EnvironmentID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
 	{FlagName: "mcp-server-ids", Shorthand: "m", FieldPath: "Body.McpServerIds", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},
-	{FlagName: "cli-ids", Shorthand: "c", FieldPath: "Body.CliIds", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},
+	{FlagName: "cli-ids", FieldPath: "Body.CliIds", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},
 	{FlagName: "skill-ids", FieldPath: "Body.SkillIds", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},
 	{FlagName: "skills", FieldPath: "Body.Skills", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Public skill packages saved with this configuration, using GitHub 'owner/repository' references such as 'resend/resend-skills'."},
 	{FlagName: "include-docs", Shorthand: "i", FieldPath: "Body.IncludeDocs", Kind: flagutil.FlagKindBool, Optional: true, HasDefault: true, Description: "boolean flag"},
 	{FlagName: "search-grounding", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"disabled", "enabled", "default"}, Description: "Requested web-retrieval behavior for an eval run. (options: disabled, enabled, default)"},
+	{FlagName: "country", FieldPath: "Body.Country", Kind: flagutil.FlagKindString, Optional: true, Description: "Country the agents run from: a code from 'GET /v2/countries'. Null follows the workspace default."},
 }
 
 // initV2EvalConfigurationsCreateCmd initializes the v2-eval-configurations-create command.

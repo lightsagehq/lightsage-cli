@@ -17,6 +17,7 @@ import (
 
 var getCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "run-id", Shorthand: "r", FieldPath: "RunID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "eval-id", Shorthand: "e", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Only this eval's results and analysis, from the run's 'eval_ids'. 'evals' still summarizes every eval."},
 }
 
 // initGetCmd initializes the get command.
@@ -24,7 +25,7 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [run-id]",
 		Short:   "Retrieve an eval run",
-		Long:    "Returns the run's current status and progress. Once its attempts finish, the response also includes their results and analysis. Poll this until the status reaches a terminal value. Use the trace operation for the raw execution event log, or the monitor operation to follow a run live.",
+		Long:    "Returns the run's current status and progress. Once its attempts finish, the response also includes their results and analysis. Poll this until the status reaches a terminal value. Use the trace operation for the raw execution event log, or the monitor operation to follow a run live.\n\n`evals` summarizes each eval in the run with its pass and fail counts, so a run of several evals shows at a glance which ones failed. Pass `eval_id` to return only that eval's results and analysis; inline results are capped per response, so use it to read every result of a large run one eval at a time.",
 		Example: "  lightsage evals get --run-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,

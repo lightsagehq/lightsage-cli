@@ -106,19 +106,23 @@ func (u CreateV2EvalRunRequestMcp) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("could not marshal union type CreateV2EvalRunRequestMcp: all fields are null")
 }
 
-// CreateV2EvalRunRequest - Start an eval run using one of two flat request forms. Saved runs require `eval_id` and use saved simulation defaults unless the request replaces them. Direct create-and-run requests require `prompts`, `judges`, and `agent`. No separate mode field is required.
+// CreateV2EvalRunRequest - Start an eval run using one of three flat request forms. Saved runs require `eval_id` and use saved simulation defaults unless the request replaces them. Group runs require `eval_tag` or `eval_ids` and run every selected eval with its own saved settings. Direct create-and-run requests require `prompts`, `judges`, and `agent`. No separate mode field is required.
 type CreateV2EvalRunRequest struct {
 	// Saved-run form only. Existing eval definition to run. Omit this field to use the direct create-and-run form.
 	EvalID *string `json:"eval_id,omitzero"`
 	// Saved-run form only. Optional saved repository, environment, skills, and legacy tool configuration.
 	ConfigurationID *string `json:"configuration_id,omitzero"`
+	// Group-run form only. Saved evals to run together in one run, each with its own saved prompts, judges, agents, and tools. Cannot be combined with `eval_id` or `eval_tag`.
+	EvalIds optionalnullable.OptionalNullable[[]string] `json:"eval_ids,omitzero"`
+	// Group-run form only. Runs every saved eval that carries this tag (matched ignoring case) in one run, each with its own saved settings. List the evals a tag selects with `GET /v2/evals?tag=`. Cannot be combined with `eval_id` or `eval_ids`.
+	EvalTag *string `json:"eval_tag,omitzero"`
 	// Direct create-and-run form only. Display name for the durable eval. Defaults to the first prompt.
 	Name *string `json:"name,omitzero"`
 	// Task prompts. Required in direct mode; in saved mode, replaces saved prompts for this launch. CLI clients expose repeatable `--prompt`.
 	Prompts optionalnullable.OptionalNullable[[]string] `json:"prompts,omitzero"`
 	// Success criteria. Required in direct mode; in saved mode, replaces saved judges for this launch. CLI clients expose repeatable `--judge`.
 	Judges optionalnullable.OptionalNullable[[]string] `json:"judges,omitzero"`
-	// Runnable agents from `GET /v2/agents`. Required unless the saved eval already has agents. CLI clients expose repeatable `--agent`.
+	// Runnable agents from `GET /v2/agents`. Required unless the saved eval already has agents. In a group run, replaces every selected eval's agents for this launch. CLI clients expose repeatable `--agent`.
 	Agent optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 	// Optional perspective for every attempt in this launch. It does not modify prompts or add a fan-out dimension.
 	Persona *string `json:"persona,omitzero"`
@@ -146,6 +150,8 @@ type CreateV2EvalRunRequest struct {
 	SkillIds []string `json:"skill_ids,omitzero"`
 	// Web-retrieval policy for this launch. Overrides the selected configuration or saved eval when provided; direct runs default to `default`.
 	SearchGrounding optionalnullable.OptionalNullable[SearchGroundingMode] `json:"search_grounding,omitzero"`
+	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
+	Country *string `json:"country,omitzero"`
 }
 
 func (c CreateV2EvalRunRequest) MarshalJSON() ([]byte, error) {
@@ -171,6 +177,20 @@ func (c *CreateV2EvalRunRequest) GetConfigurationID() *string {
 		return nil
 	}
 	return c.ConfigurationID
+}
+
+func (c *CreateV2EvalRunRequest) GetEvalIds() optionalnullable.OptionalNullable[[]string] {
+	if c == nil {
+		return nil
+	}
+	return c.EvalIds
+}
+
+func (c *CreateV2EvalRunRequest) GetEvalTag() *string {
+	if c == nil {
+		return nil
+	}
+	return c.EvalTag
 }
 
 func (c *CreateV2EvalRunRequest) GetName() *string {
@@ -290,6 +310,13 @@ func (c *CreateV2EvalRunRequest) GetSearchGrounding() optionalnullable.OptionalN
 		return nil
 	}
 	return c.SearchGrounding
+}
+
+func (c *CreateV2EvalRunRequest) GetCountry() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Country
 }
 
 // #region class-body-createv2evalrunrequest

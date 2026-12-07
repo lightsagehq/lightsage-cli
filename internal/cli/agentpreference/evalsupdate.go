@@ -23,6 +23,7 @@ var evalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "persona", FieldPath: "Body.Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Set to null to clear the saved persona."},
 	{FlagName: "repository", FieldPath: "Body.Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Replacement starting repository: a saved repository ID or a built-in alias. Pass null to start from an empty workspace; omit it to keep the saved repository."},
 	{FlagName: "search-grounding", Shorthand: "s", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"search_grounding,omitempty"`, Description: "options: disabled, enabled, default"},
+	{FlagName: "country", Shorthand: "c", FieldPath: "Body.Country", Kind: flagutil.FlagKindString, Optional: true, Description: "Country the agents run from: a code from 'GET /v2/countries'. Null follows the workspace default."},
 	{FlagName: "runs", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "JSON array"},
 }

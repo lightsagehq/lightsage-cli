@@ -16,7 +16,11 @@ type V2EvalRun struct {
 	// Saved eval definition ID, including one created by a direct run.
 	EvalID optionalnullable.OptionalNullable[string] `json:"eval_id,omitzero"`
 	// Display name captured for the eval when the run was created.
-	EvalName        optionalnullable.OptionalNullable[string] `json:"eval_name,omitzero"`
+	EvalName optionalnullable.OptionalNullable[string] `json:"eval_name,omitzero"`
+	// Every saved eval the run covers. A group run (`eval_tag` or `eval_ids`) lists each selected eval; `eval_id` is then empty.
+	EvalIds []string `json:"eval_ids,omitzero"`
+	// Tag that selected the evals of a group run.
+	EvalTag         optionalnullable.OptionalNullable[string] `json:"eval_tag,omitzero"`
 	ConfigurationID optionalnullable.OptionalNullable[string] `json:"configuration_id,omitzero"`
 	// Perspective applied to every attempt in this simulation.
 	Persona optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
@@ -77,6 +81,20 @@ func (v *V2EvalRun) GetEvalName() optionalnullable.OptionalNullable[string] {
 		return nil
 	}
 	return v.EvalName
+}
+
+func (v *V2EvalRun) GetEvalIds() []string {
+	if v == nil {
+		return nil
+	}
+	return v.EvalIds
+}
+
+func (v *V2EvalRun) GetEvalTag() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.EvalTag
 }
 
 func (v *V2EvalRun) GetConfigurationID() optionalnullable.OptionalNullable[string] {
