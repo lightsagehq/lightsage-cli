@@ -11,20 +11,20 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/types"
 )
 
-// GroupBy - How to group citations.
-type GroupBy string
+// V2VisibilityCitationsSummaryRetrieveGroupBy - How to group citations.
+type V2VisibilityCitationsSummaryRetrieveGroupBy string
 
 const (
-	GroupByURLPrefix GroupBy = "url_prefix"
-	GroupByURL       GroupBy = "url"
-	GroupByDomain    GroupBy = "domain"
-	GroupByDay       GroupBy = "day"
+	V2VisibilityCitationsSummaryRetrieveGroupByURLPrefix V2VisibilityCitationsSummaryRetrieveGroupBy = "url_prefix"
+	V2VisibilityCitationsSummaryRetrieveGroupByURL       V2VisibilityCitationsSummaryRetrieveGroupBy = "url"
+	V2VisibilityCitationsSummaryRetrieveGroupByDomain    V2VisibilityCitationsSummaryRetrieveGroupBy = "domain"
+	V2VisibilityCitationsSummaryRetrieveGroupByDay       V2VisibilityCitationsSummaryRetrieveGroupBy = "day"
 )
 
-func (e GroupBy) ToPointer() *GroupBy {
+func (e V2VisibilityCitationsSummaryRetrieveGroupBy) ToPointer() *V2VisibilityCitationsSummaryRetrieveGroupBy {
 	return &e
 }
-func (e *GroupBy) UnmarshalJSON(data []byte) error {
+func (e *V2VisibilityCitationsSummaryRetrieveGroupBy) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
@@ -37,10 +37,10 @@ func (e *GroupBy) UnmarshalJSON(data []byte) error {
 	case "domain":
 		fallthrough
 	case "day":
-		*e = GroupBy(v)
+		*e = V2VisibilityCitationsSummaryRetrieveGroupBy(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for GroupBy: %v", v)
+		return fmt.Errorf("invalid value for V2VisibilityCitationsSummaryRetrieveGroupBy: %v", v)
 	}
 }
 
@@ -82,7 +82,7 @@ type V2VisibilityCitationsSummaryRetrieveRequest struct {
 	// Inclusive range end; defaults to today.
 	EndDate *types.Date `queryParam:"style=form,explode=true,name=end_date"`
 	// How to group citations.
-	GroupBy *GroupBy `default:"url_prefix" queryParam:"style=form,explode=true,name=group_by"`
+	GroupBy *V2VisibilityCitationsSummaryRetrieveGroupBy `default:"url_prefix" queryParam:"style=form,explode=true,name=group_by"`
 	// Only citations under this URL prefix, such as `https://example.com/blog/`. Scheme and `www.` are ignored.
 	URLPrefix *string `queryParam:"style=form,explode=true,name=url_prefix"`
 	// All citations, only owned company domains, or only external ones.
@@ -125,7 +125,7 @@ func (v *V2VisibilityCitationsSummaryRetrieveRequest) GetEndDate() *types.Date {
 	return v.EndDate
 }
 
-func (v *V2VisibilityCitationsSummaryRetrieveRequest) GetGroupBy() *GroupBy {
+func (v *V2VisibilityCitationsSummaryRetrieveRequest) GetGroupBy() *V2VisibilityCitationsSummaryRetrieveGroupBy {
 	if v == nil {
 		return nil
 	}

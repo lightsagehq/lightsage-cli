@@ -57,6 +57,7 @@ const (
 	CreateEvalTemplateRequestIncludedComponentBrandDocs       CreateEvalTemplateRequestIncludedComponent = "brand_docs"
 	CreateEvalTemplateRequestIncludedComponentGithubPr        CreateEvalTemplateRequestIncludedComponent = "github_pr"
 	CreateEvalTemplateRequestIncludedComponentRuntimeCommands CreateEvalTemplateRequestIncludedComponent = "runtime_commands"
+	CreateEvalTemplateRequestIncludedComponentSteps           CreateEvalTemplateRequestIncludedComponent = "steps"
 )
 
 func (e CreateEvalTemplateRequestIncludedComponent) ToPointer() *CreateEvalTemplateRequestIncludedComponent {
@@ -103,6 +104,8 @@ func (e *CreateEvalTemplateRequestIncludedComponent) UnmarshalJSON(data []byte) 
 	case "github_pr":
 		fallthrough
 	case "runtime_commands":
+		fallthrough
+	case "steps":
 		*e = CreateEvalTemplateRequestIncludedComponent(v)
 		return nil
 	default:
@@ -138,6 +141,8 @@ type CreateEvalTemplateRequest struct {
 	RunsPerExecution *int64 `default:"1" json:"runs_per_execution"`
 	// Reusable runtime resources copied into each created eval.
 	Runtime *EvalTemplateRuntime `json:"runtime,omitzero"`
+	// Next steps copied onto each eval created from the template when `steps` is included: follow-ups and questions that run after the task prompt in the same agent session, in order (at most 5). `{brand}` may be used anywhere and `{chosen_provider}` only in a question with `run_condition` `not_chosen_brand`. `{integration}` is not allowed: evals created from a template have no integration attached. Editing a template's steps does not change evals already created from it.
+	Steps []EvalStepInput `json:"steps,omitzero"`
 	// Runnable agents from `GET /v2/agents`, copied when `targets` is included. CLI clients expose repeatable `--agent`.
 	Agent []string `json:"agent,omitzero"`
 }
@@ -242,6 +247,13 @@ func (c *CreateEvalTemplateRequest) GetRuntime() *EvalTemplateRuntime {
 		return nil
 	}
 	return c.Runtime
+}
+
+func (c *CreateEvalTemplateRequest) GetSteps() []EvalStepInput {
+	if c == nil {
+		return nil
+	}
+	return c.Steps
 }
 
 func (c *CreateEvalTemplateRequest) GetAgent() []string {

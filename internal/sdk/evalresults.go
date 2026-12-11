@@ -31,7 +31,7 @@ func newEvalResults(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks
 	}
 }
 
-// Retrieve Summary
+// Summary - Retrieve Eval Results Summary
 // Start here for any question about how evals are doing. Returns, in one call, totals for the last `days` days and the same number of days before: for every eval and every agent (harness and model), the attempts, pass rate, average agent time and average tool calls, and how the pass rate changed. Answers which evals got worse and which agents fail most without retrieving runs one at a time. To see the individual results behind the current period's figures and the judge's reasons, use `GET /v2/eval-results` with the same `days`; results from the previous period are not listed.
 func (s *EvalResults) Summary(ctx context.Context, request *operations.V2EvalResultsSummaryRetrieveRequest, opts ...operations.Option) (*operations.V2EvalResultsSummaryRetrieveResponse, error) {
 	o := operations.Options{}
@@ -215,7 +215,7 @@ func (s *EvalResults) Summary(ctx context.Context, request *operations.V2EvalRes
 
 }
 
-// List Results
+// List Eval Results
 // Lists eval results across runs, newest first: one per attempt by one agent, with the checks the judge failed and its reasons. Filter by `eval_id`, `agent` and `result` (use `result=failed` to see why evals fail). When a result has a `run_id`, pass it to `GET /v2/eval-runs/{run_id}/trace` for the agent's step-by-step log; it is null when no run is on record. For totals across evals and agents, use `GET /v2/eval-results/summary` first.
 func (s *EvalResults) List(ctx context.Context, request *operations.V2EvalResultsListRequest, opts ...operations.Option) (*operations.V2EvalResultsListResponse, error) {
 	o := operations.Options{}

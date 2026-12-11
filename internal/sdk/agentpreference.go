@@ -31,7 +31,7 @@ func newAgentPreference(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, h
 	}
 }
 
-// CompetitorsList - List Competitors
+// CompetitorsList - List Agent Preference Competitors
 // Returns the tracked competitors your company can be compared against. Use a returned `id` as `competitor_id` when creating an Agent Preference eval.
 func (s *AgentPreference) CompetitorsList(ctx context.Context, opts ...operations.Option) (*operations.V2AgentPreferenceCompetitorsListResponse, error) {
 	o := operations.Options{}
@@ -186,7 +186,7 @@ func (s *AgentPreference) CompetitorsList(ctx context.Context, opts ...operation
 
 }
 
-// HeadToHeadRetrieve - Retrieve Head To Head
+// HeadToHeadRetrieve - Retrieve Agent Preference Head-to-Head Record
 // Returns how often agents recommended your company over each tracked competitor: wins, losses, ties, and win rate per competitor plus a combined record. Calculated from the most recent attempts across all Agent Preference evals, up to `limit`; `truncated` reports whether older attempts were left out.
 func (s *AgentPreference) HeadToHeadRetrieve(ctx context.Context, request *operations.V2AgentPreferenceHeadToHeadRetrieveRequest, opts ...operations.Option) (*operations.V2AgentPreferenceHeadToHeadRetrieveResponse, error) {
 	o := operations.Options{}
@@ -370,7 +370,7 @@ func (s *AgentPreference) HeadToHeadRetrieve(ctx context.Context, request *opera
 
 }
 
-// EvalsList - List Evals
+// EvalsList - List Agent Preference Evals
 // Returns all active Agent Preference evals owned by the organization.
 func (s *AgentPreference) EvalsList(ctx context.Context, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsListResponse, error) {
 	o := operations.Options{}
@@ -525,7 +525,7 @@ func (s *AgentPreference) EvalsList(ctx context.Context, opts ...operations.Opti
 
 }
 
-// EvalsCreate - Create Eval
+// EvalsCreate - Create Agent Preference Eval
 // Creates a head-to-head comparison between your company and one tracked competitor. Each prompt asks an agent to choose, and a fixed judge records which company it recommended. Creating the eval does not start a run; pass the returned `id` as `eval_id` to `POST /v2/eval-runs`.
 func (s *AgentPreference) EvalsCreate(ctx context.Context, request components.CreateV2AgentPreferenceEvalRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsCreateResponse, error) {
 	o := operations.Options{}
@@ -712,7 +712,7 @@ func (s *AgentPreference) EvalsCreate(ctx context.Context, request components.Cr
 
 }
 
-// EvalsRetrieve - Retrieve Eval
+// EvalsRetrieve - Retrieve Agent Preference Eval
 // Returns one Agent Preference eval.
 func (s *AgentPreference) EvalsRetrieve(ctx context.Context, request operations.V2AgentPreferenceEvalsRetrieveRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsRetrieveResponse, error) {
 	o := operations.Options{}
@@ -894,7 +894,7 @@ func (s *AgentPreference) EvalsRetrieve(ctx context.Context, request operations.
 
 }
 
-// EvalsUpdate - Update Eval
+// EvalsUpdate - Update Agent Preference Eval
 // Updates an Agent Preference eval. Omitted fields remain unchanged, an empty `agent` or `tags` array clears that collection, and `persona: null` clears the saved persona. The competitor and the judge that decides the comparison cannot be changed.
 func (s *AgentPreference) EvalsUpdate(ctx context.Context, request operations.V2AgentPreferenceEvalsUpdateRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsUpdateResponse, error) {
 	o := operations.Options{}
@@ -1083,7 +1083,7 @@ func (s *AgentPreference) EvalsUpdate(ctx context.Context, request operations.V2
 
 }
 
-// EvalsDelete - Delete Eval
+// EvalsDelete - Delete Agent Preference Eval
 // Permanently deletes an Agent Preference eval and returns its last saved state.
 func (s *AgentPreference) EvalsDelete(ctx context.Context, request operations.V2AgentPreferenceEvalsDeleteRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsDeleteResponse, error) {
 	o := operations.Options{}
@@ -1265,7 +1265,7 @@ func (s *AgentPreference) EvalsDelete(ctx context.Context, request operations.V2
 
 }
 
-// EvalsResultsList - List Results
+// EvalsResultsList - List Agent Preference Eval Results
 // Returns recorded attempts for an Agent Preference eval, newest first, each with whether your company won, lost, or tied against the competitor.
 func (s *AgentPreference) EvalsResultsList(ctx context.Context, request operations.V2AgentPreferenceResultsListRequest, opts ...operations.Option) (*operations.V2AgentPreferenceResultsListResponse, error) {
 	o := operations.Options{}

@@ -31,7 +31,7 @@ func newPages(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *hook
 	}
 }
 
-// List Pages
+// List Library Pages
 // Returns live pages in the Library, most recently updated first, with their citations and agent visits over the last 30 days. Content waiting to go live is pending publication on Tasks.
 func (s *Pages) List(ctx context.Context, request *operations.V2LibraryPagesListRequest, opts ...operations.Option) (*operations.V2LibraryPagesListResponse, error) {
 	o := operations.Options{}
@@ -215,7 +215,7 @@ func (s *Pages) List(ctx context.Context, request *operations.V2LibraryPagesList
 
 }
 
-// Create Page
+// Create Library Page
 // Adds a live page to the Library to track its citations and agent visits. Tracking fills in within a few minutes.
 func (s *Pages) Create(ctx context.Context, request components.CreateLibraryPageRequest, opts ...operations.Option) (*operations.V2LibraryPagesCreateResponse, error) {
 	o := operations.Options{}
@@ -402,7 +402,7 @@ func (s *Pages) Create(ctx context.Context, request components.CreateLibraryPage
 
 }
 
-// Get - Retrieve Page
+// Get - Retrieve Library Page
 // Returns one Library page with its tracking and first-citation milestones.
 func (s *Pages) Get(ctx context.Context, request operations.V2LibraryPagesRetrieveRequest, opts ...operations.Option) (*operations.V2LibraryPagesRetrieveResponse, error) {
 	o := operations.Options{}
@@ -582,7 +582,7 @@ func (s *Pages) Get(ctx context.Context, request operations.V2LibraryPagesRetrie
 
 }
 
-// Update Page
+// Update Library Page
 // Renames a Library page or changes the day it went live; omitted fields remain unchanged.
 func (s *Pages) Update(ctx context.Context, request operations.V2LibraryPagesUpdateRequest, opts ...operations.Option) (*operations.V2LibraryPagesUpdateResponse, error) {
 	o := operations.Options{}
@@ -769,7 +769,7 @@ func (s *Pages) Update(ctx context.Context, request operations.V2LibraryPagesUpd
 
 }
 
-// Page Insights
+// Insights - Retrieve Library Page Insights
 // Returns a page's citations and agent visits per day, the last period against the one before, citations by AI platform and its trend. Counts run through yesterday.
 func (s *Pages) Insights(ctx context.Context, request operations.V2LibraryPagesInsightsRequest, opts ...operations.Option) (*operations.V2LibraryPagesInsightsResponse, error) {
 	o := operations.Options{}

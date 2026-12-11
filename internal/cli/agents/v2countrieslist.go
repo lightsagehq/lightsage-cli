@@ -16,7 +16,7 @@ import (
 func initV2CountriesListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-countries-list",
-		Short:   "List Countries",
+		Short:   "List Eval Run Countries",
 		Long:    "Returns the countries an eval's agents can run from, and the country evals run from when they set none. Pass a code as `country` to `POST /v2/evals`, `PATCH /v2/evals/{eval_id}`, an eval configuration or `POST /v2/eval-runs` to run the agents with that country's time zone and an internet address there.",
 		Example: "  lightsage agents v2-countries-list",
 		Args:    cobra.NoArgs,

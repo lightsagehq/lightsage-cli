@@ -23,7 +23,7 @@ var getCmdMeta = []flagutil.FlagMeta{
 func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [page-id]",
-		Short:   "Retrieve Page",
+		Short:   "Retrieve Library Page",
 		Long:    "Returns one Library page with its tracking and first-citation milestones.",
 		Example: "  lightsage library pages get --page-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

@@ -32,6 +32,8 @@ var v2EvalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "country", FieldPath: "Body.Country", Kind: flagutil.FlagKindString, Optional: true, Description: "Country the agents run from: a code from 'GET /v2/countries'. Null follows the workspace default."},
 	{FlagName: "runs", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "Replacement labels for the eval. Pass an empty array to clear all tags. (JSON array)"},
+	{FlagName: "surface", FieldPath: "Body.Surface", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"custom", "api", "sdk", "mcp", "cli", "skills", "docs"}, Description: "The eval's surface, which cannot change: pass it only to check it. Create a new eval for another surface. (options: custom, api, sdk, mcp, cli, skills, docs)"},
+	{FlagName: "covers", FieldPath: "Body.Covers", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"covers,omitempty"`, Description: "Replacement tools, commands, endpoints, methods or docs pages the eval covers, as on create. (JSON array)"},
 }
 
 // initV2EvalsUpdateCmd initializes the v2-evals-update command.

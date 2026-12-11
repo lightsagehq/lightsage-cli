@@ -32,7 +32,7 @@ func newMCPServers(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks 
 	}
 }
 
-// V2McpServersList - List Mcp Servers
+// V2McpServersList - List MCP Servers
 // Returns reusable MCP servers without exposing credentials or secret values.
 func (s *MCPServers) V2McpServersList(ctx context.Context, opts ...operations.Option) (*operations.V2McpServersListResponse, error) {
 	o := operations.Options{}

@@ -16,7 +16,7 @@ import (
 func initCompetitorsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "competitors-list",
-		Short:   "List Competitors",
+		Short:   "List Agent Preference Competitors",
 		Long:    "Returns the tracked competitors your company can be compared against. Use a returned `id` as `competitor_id` when creating an Agent Preference eval.",
 		Example: "  lightsage agent-preference competitors-list",
 		Args:    cobra.NoArgs,

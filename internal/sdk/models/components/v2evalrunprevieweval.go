@@ -8,6 +8,33 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type V2EvalRunPreviewEvalSurface string
+
+const (
+	V2EvalRunPreviewEvalSurfaceCustom V2EvalRunPreviewEvalSurface = "custom"
+	V2EvalRunPreviewEvalSurfaceAPI    V2EvalRunPreviewEvalSurface = "api"
+	V2EvalRunPreviewEvalSurfaceSDK    V2EvalRunPreviewEvalSurface = "sdk"
+	V2EvalRunPreviewEvalSurfaceMcp    V2EvalRunPreviewEvalSurface = "mcp"
+	V2EvalRunPreviewEvalSurfaceCli    V2EvalRunPreviewEvalSurface = "cli"
+	V2EvalRunPreviewEvalSurfaceSkills V2EvalRunPreviewEvalSurface = "skills"
+	V2EvalRunPreviewEvalSurfaceDocs   V2EvalRunPreviewEvalSurface = "docs"
+)
+
+func (e V2EvalRunPreviewEvalSurface) ToPointer() *V2EvalRunPreviewEvalSurface {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *V2EvalRunPreviewEvalSurface) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "custom", "api", "sdk", "mcp", "cli", "skills", "docs":
+			return true
+		}
+	}
+	return false
+}
+
 type V2EvalRunPreviewEval struct {
 	// Saved eval ID. Null for a direct create-and-run request, whose eval is created only when the run starts.
 	ID optionalnullable.OptionalNullable[string] `json:"id,omitzero"`
@@ -15,6 +42,8 @@ type V2EvalRunPreviewEval struct {
 	Name optionalnullable.OptionalNullable[string] `json:"name,omitzero"`
 	// Agents this eval would run, after any `agent` override.
 	Agent []string `json:"agent,omitzero"`
+	// The eval's Agent Experience surface.
+	Surface optionalnullable.OptionalNullable[V2EvalRunPreviewEvalSurface] `json:"surface,omitzero"`
 }
 
 func (v V2EvalRunPreviewEval) MarshalJSON() ([]byte, error) {
@@ -47,6 +76,13 @@ func (v *V2EvalRunPreviewEval) GetAgent() []string {
 		return nil
 	}
 	return v.Agent
+}
+
+func (v *V2EvalRunPreviewEval) GetSurface() optionalnullable.OptionalNullable[V2EvalRunPreviewEvalSurface] {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 // #region class-body-v2evalrunprevieweval

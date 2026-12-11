@@ -23,7 +23,7 @@ var checkCmdMeta = []flagutil.FlagMeta{
 func initCheckCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "check",
-		Short:   "Check Redirect",
+		Short:   "Check Library Redirect",
 		Long:    "Before recording a redirect: whether its old address is on a site Agent Analytics tracks (so it can be checked), what agents got there recently, and the eval fix that redirects the same address.",
 		Example: "  lightsage library redirects check --from-url https://easy-bump.net",
 		Args:    cobra.NoArgs,

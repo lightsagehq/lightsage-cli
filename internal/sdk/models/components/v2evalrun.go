@@ -8,6 +8,33 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type V2EvalRunSurface string
+
+const (
+	V2EvalRunSurfaceCustom V2EvalRunSurface = "custom"
+	V2EvalRunSurfaceAPI    V2EvalRunSurface = "api"
+	V2EvalRunSurfaceSDK    V2EvalRunSurface = "sdk"
+	V2EvalRunSurfaceMcp    V2EvalRunSurface = "mcp"
+	V2EvalRunSurfaceCli    V2EvalRunSurface = "cli"
+	V2EvalRunSurfaceSkills V2EvalRunSurface = "skills"
+	V2EvalRunSurfaceDocs   V2EvalRunSurface = "docs"
+)
+
+func (e V2EvalRunSurface) ToPointer() *V2EvalRunSurface {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *V2EvalRunSurface) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "custom", "api", "sdk", "mcp", "cli", "skills", "docs":
+			return true
+		}
+	}
+	return false
+}
+
 type V2EvalRun struct {
 	// Run ID to use when polling eval-run status.
 	ID string `json:"id"`
@@ -20,8 +47,10 @@ type V2EvalRun struct {
 	// Every saved eval the run covers. A group run (`eval_tag` or `eval_ids`) lists each selected eval; `eval_id` is then empty.
 	EvalIds []string `json:"eval_ids,omitzero"`
 	// Tag that selected the evals of a group run.
-	EvalTag         optionalnullable.OptionalNullable[string] `json:"eval_tag,omitzero"`
-	ConfigurationID optionalnullable.OptionalNullable[string] `json:"configuration_id,omitzero"`
+	EvalTag optionalnullable.OptionalNullable[string] `json:"eval_tag,omitzero"`
+	// The Agent Experience surface of the evals the run covers. Null when they are under different surfaces; each eval's `surface` is then in `evals`.
+	Surface         optionalnullable.OptionalNullable[V2EvalRunSurface] `json:"surface,omitzero"`
+	ConfigurationID optionalnullable.OptionalNullable[string]           `json:"configuration_id,omitzero"`
 	// Perspective applied to every attempt in this simulation.
 	Persona optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
 	// Runnable agents selected for this simulation.
@@ -95,6 +124,13 @@ func (v *V2EvalRun) GetEvalTag() optionalnullable.OptionalNullable[string] {
 		return nil
 	}
 	return v.EvalTag
+}
+
+func (v *V2EvalRun) GetSurface() optionalnullable.OptionalNullable[V2EvalRunSurface] {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 func (v *V2EvalRun) GetConfigurationID() optionalnullable.OptionalNullable[string] {

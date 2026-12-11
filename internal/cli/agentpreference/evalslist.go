@@ -16,7 +16,7 @@ import (
 func initEvalsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "evals-list",
-		Short:   "List Evals",
+		Short:   "List Agent Preference Evals",
 		Long:    "Returns all active Agent Preference evals owned by the organization.",
 		Example: "  lightsage agent-preference evals-list",
 		Args:    cobra.NoArgs,

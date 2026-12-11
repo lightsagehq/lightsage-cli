@@ -17,6 +17,7 @@ import (
 var listCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "days", FieldPath: "Days", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 30, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 90, Description: "Days up to today (UTC) to cover."},
 	{FlagName: "eval-id", Shorthand: "e", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Optional: true, Description: "Only this eval."},
+	{FlagName: "surface", Shorthand: "s", FieldPath: "Surface", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"custom", "api", "sdk", "mcp", "cli", "skills", "docs"}, Description: "Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: 'docs' (your docs), 'mcp' (an MCP server's tools), 'cli' (a CLI's commands), 'api' (a REST API), 'sdk' (an SDK) and 'skills' (agent skills); 'custom' is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. (options: custom, api, sdk, mcp, cli, skills, docs)"},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindString, Optional: true, Description: "Only this agent ID ('harness:model'), as 'GET /v2/eval-results/summary' names it."},
 	{FlagName: "result", Shorthand: "r", FieldPath: "Result", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"passed", "failed", "errored"}, Description: "'passed', 'failed' (graded and did not pass) or 'errored' (never graded). (options: passed, failed, errored)"},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 50, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 100, Description: "Results per page."},
@@ -27,7 +28,7 @@ var listCmdMeta = []flagutil.FlagMeta{
 func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
-		Short:   "List Results",
+		Short:   "List Eval Results",
 		Long:    "Lists eval results across runs, newest first: one per attempt by one agent, with the checks the judge failed and its reasons. Filter by `eval_id`, `agent` and `result` (use `result=failed` to see why evals fail). When a result has a `run_id`, pass it to `GET /v2/eval-runs/{run_id}/trace` for the agent's step-by-step log; it is null when no run is on record. For totals across evals and agents, use `GET /v2/eval-results/summary` first.",
 		Example: "  lightsage eval-results list",
 		Args:    cobra.NoArgs,

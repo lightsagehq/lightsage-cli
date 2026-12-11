@@ -52,6 +52,7 @@ const (
 	EvalTemplateIncludedComponentBrandDocs       EvalTemplateIncludedComponent = "brand_docs"
 	EvalTemplateIncludedComponentGithubPr        EvalTemplateIncludedComponent = "github_pr"
 	EvalTemplateIncludedComponentRuntimeCommands EvalTemplateIncludedComponent = "runtime_commands"
+	EvalTemplateIncludedComponentSteps           EvalTemplateIncludedComponent = "steps"
 )
 
 func (e EvalTemplateIncludedComponent) ToPointer() *EvalTemplateIncludedComponent {
@@ -62,7 +63,7 @@ func (e EvalTemplateIncludedComponent) ToPointer() *EvalTemplateIncludedComponen
 func (e *EvalTemplateIncludedComponent) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "judges", "targets", "persona", "competitors", "tag", "category", "runs", "schedule", "repository", "environment", "search_grounding", "country", "skills", "mcp_servers", "clis", "brand_docs", "github_pr", "runtime_commands":
+		case "judges", "targets", "persona", "competitors", "tag", "category", "runs", "schedule", "repository", "environment", "search_grounding", "country", "skills", "mcp_servers", "clis", "brand_docs", "github_pr", "runtime_commands", "steps":
 			return true
 		}
 	}
@@ -96,6 +97,8 @@ type EvalTemplate struct {
 	RunsPerExecution *int64 `default:"1" json:"runs_per_execution"`
 	// Reusable runtime resources copied into each created eval.
 	Runtime *EvalTemplateRuntime `json:"runtime,omitzero"`
+	// Next steps copied onto each eval created from the template when `steps` is included: follow-ups and questions that run after the task prompt in the same agent session, in order (at most 5). `{brand}` may be used anywhere and `{chosen_provider}` only in a question with `run_condition` `not_chosen_brand`. `{integration}` is not allowed: evals created from a template have no integration attached. Editing a template's steps does not change evals already created from it.
+	Steps []EvalStepInput `json:"steps,omitzero"`
 	// Runnable agents from `GET /v2/agents`, copied when `targets` is included. CLI clients expose repeatable `--agent`.
 	Agent     []string                                  `json:"agent,omitzero"`
 	ID        string                                    `json:"id"`
@@ -207,6 +210,13 @@ func (e *EvalTemplate) GetRuntime() *EvalTemplateRuntime {
 		return nil
 	}
 	return e.Runtime
+}
+
+func (e *EvalTemplate) GetSteps() []EvalStepInput {
+	if e == nil {
+		return nil
+	}
+	return e.Steps
 }
 
 func (e *EvalTemplate) GetAgent() []string {

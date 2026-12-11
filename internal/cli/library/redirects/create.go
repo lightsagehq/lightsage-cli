@@ -27,7 +27,7 @@ var createCmdMeta = []flagutil.FlagMeta{
 func initCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "create",
-		Short:   "Create Redirect",
+		Short:   "Create Library Redirect",
 		Long:    "Records a redirect that is live on your site, so the Library can show whether it helps. The old address must be on your own site. This does not change your site. Sending the same request again returns the redirect it already made, so a retry is safe; a different `to_url` for an old address that already has a redirect is a 409.",
 		Example: "  lightsage library redirects create --from-url https://parched-gloom.biz/ --to-url https://shiny-someplace.info",
 		Args:    cobra.NoArgs,

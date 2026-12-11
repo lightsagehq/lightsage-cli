@@ -8,11 +8,40 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type V2EvalResultsSummaryEvalSurface string
+
+const (
+	V2EvalResultsSummaryEvalSurfaceCustom V2EvalResultsSummaryEvalSurface = "custom"
+	V2EvalResultsSummaryEvalSurfaceAPI    V2EvalResultsSummaryEvalSurface = "api"
+	V2EvalResultsSummaryEvalSurfaceSDK    V2EvalResultsSummaryEvalSurface = "sdk"
+	V2EvalResultsSummaryEvalSurfaceMcp    V2EvalResultsSummaryEvalSurface = "mcp"
+	V2EvalResultsSummaryEvalSurfaceCli    V2EvalResultsSummaryEvalSurface = "cli"
+	V2EvalResultsSummaryEvalSurfaceSkills V2EvalResultsSummaryEvalSurface = "skills"
+	V2EvalResultsSummaryEvalSurfaceDocs   V2EvalResultsSummaryEvalSurface = "docs"
+)
+
+func (e V2EvalResultsSummaryEvalSurface) ToPointer() *V2EvalResultsSummaryEvalSurface {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *V2EvalResultsSummaryEvalSurface) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "custom", "api", "sdk", "mcp", "cli", "skills", "docs":
+			return true
+		}
+	}
+	return false
+}
+
 type V2EvalResultsSummaryEval struct {
-	EvalID   string                      `json:"eval_id"`
-	EvalName string                      `json:"eval_name"`
-	Results  V2EvalResultsSummaryFigures `json:"results"`
-	Previous V2EvalResultsSummaryFigures `json:"previous"`
+	EvalID   string `json:"eval_id"`
+	EvalName string `json:"eval_name"`
+	// The eval's Agent Experience surface.
+	Surface  optionalnullable.OptionalNullable[V2EvalResultsSummaryEvalSurface] `json:"surface,omitzero"`
+	Results  V2EvalResultsSummaryFigures                                        `json:"results"`
+	Previous V2EvalResultsSummaryFigures                                        `json:"previous"`
 	// `results.pass_rate - previous.pass_rate`. Negative means the eval got worse. Null unless both ranges have at least 5 graded attempts.
 	PassRateChange optionalnullable.OptionalNullable[float64] `json:"pass_rate_change,omitzero"`
 	// This eval's figures for each agent, lowest pass rate first.
@@ -42,6 +71,13 @@ func (v *V2EvalResultsSummaryEval) GetEvalName() string {
 		return ""
 	}
 	return v.EvalName
+}
+
+func (v *V2EvalResultsSummaryEval) GetSurface() optionalnullable.OptionalNullable[V2EvalResultsSummaryEvalSurface] {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 func (v *V2EvalResultsSummaryEval) GetResults() V2EvalResultsSummaryFigures {

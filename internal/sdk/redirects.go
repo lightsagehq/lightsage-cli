@@ -31,7 +31,7 @@ func newRedirects(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *
 	}
 }
 
-// List Redirects
+// List Library Redirects
 // Returns redirects recorded in the Library, newest first, each with whether agents that ask for the old address are now redirected.
 func (s *Redirects) List(ctx context.Context, request *operations.V2LibraryRedirectsListRequest, opts ...operations.Option) (*operations.V2LibraryRedirectsListResponse, error) {
 	o := operations.Options{}
@@ -215,7 +215,7 @@ func (s *Redirects) List(ctx context.Context, request *operations.V2LibraryRedir
 
 }
 
-// Create Redirect
+// Create Library Redirect
 // Records a redirect that is live on your site, so the Library can show whether it helps. The old address must be on your own site. This does not change your site. Sending the same request again returns the redirect it already made, so a retry is safe; a different `to_url` for an old address that already has a redirect is a 409.
 func (s *Redirects) Create(ctx context.Context, request components.CreateLibraryRedirectRequest, opts ...operations.Option) (*operations.V2LibraryRedirectsCreateResponse, error) {
 	o := operations.Options{}
@@ -402,7 +402,7 @@ func (s *Redirects) Create(ctx context.Context, request components.CreateLibrary
 
 }
 
-// Check Redirect
+// Check Library Redirect
 // Before recording a redirect: whether its old address is on a site Agent Analytics tracks (so it can be checked), what agents got there recently, and the eval fix that redirects the same address.
 func (s *Redirects) Check(ctx context.Context, request operations.V2LibraryRedirectsCheckRequest, opts ...operations.Option) (*operations.V2LibraryRedirectsCheckResponse, error) {
 	o := operations.Options{}
@@ -586,7 +586,7 @@ func (s *Redirects) Check(ctx context.Context, request operations.V2LibraryRedir
 
 }
 
-// Get - Retrieve Redirect
+// Get - Retrieve Library Redirect
 // Returns one Library redirect.
 func (s *Redirects) Get(ctx context.Context, request operations.V2LibraryRedirectsRetrieveRequest, opts ...operations.Option) (*operations.V2LibraryRedirectsRetrieveResponse, error) {
 	o := operations.Options{}
@@ -766,7 +766,7 @@ func (s *Redirects) Get(ctx context.Context, request operations.V2LibraryRedirec
 
 }
 
-// Update Redirect
+// Update Library Redirect
 // Renames a Library redirect or changes the day it went live; omitted fields remain unchanged.
 func (s *Redirects) Update(ctx context.Context, request operations.V2LibraryRedirectsUpdateRequest, opts ...operations.Option) (*operations.V2LibraryRedirectsUpdateResponse, error) {
 	o := operations.Options{}
@@ -953,7 +953,7 @@ func (s *Redirects) Update(ctx context.Context, request operations.V2LibraryRedi
 
 }
 
-// Redirect Insights
+// Insights - Retrieve Library Redirect Insights
 // Whether agents that ask for the old address are now redirected: what Agent Analytics recorded at the old address in the 14 days before the redirect went live and since, agent visits to the new page, the eval fix that redirects the same address, and AI citations of both addresses.
 func (s *Redirects) Insights(ctx context.Context, request operations.V2LibraryRedirectsInsightsRequest, opts ...operations.Option) (*operations.V2LibraryRedirectsInsightsResponse, error) {
 	o := operations.Options{}

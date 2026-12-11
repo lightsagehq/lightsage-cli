@@ -25,7 +25,7 @@ var updateCmdMeta = []flagutil.FlagMeta{
 func initUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "update [page-id]",
-		Short:   "Update Page",
+		Short:   "Update Library Page",
 		Long:    "Renames a Library page or changes the day it went live; omitted fields remain unchanged.",
 		Example: "  lightsage library pages update --page-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

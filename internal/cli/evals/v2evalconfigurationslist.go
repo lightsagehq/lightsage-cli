@@ -23,7 +23,7 @@ var v2EvalConfigurationsListCmdMeta = []flagutil.FlagMeta{
 func initV2EvalConfigurationsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-eval-configurations-list [eval-id]",
-		Short:   "List Configurations",
+		Short:   "List Eval Configurations",
 		Long:    "Returns the saved runtime configurations for an eval, including repository, environment, and tool selections.",
 		Example: "  lightsage evals v2-eval-configurations-list --eval-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

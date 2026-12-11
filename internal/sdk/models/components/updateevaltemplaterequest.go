@@ -57,6 +57,7 @@ const (
 	UpdateEvalTemplateRequestIncludedComponentBrandDocs       UpdateEvalTemplateRequestIncludedComponent = "brand_docs"
 	UpdateEvalTemplateRequestIncludedComponentGithubPr        UpdateEvalTemplateRequestIncludedComponent = "github_pr"
 	UpdateEvalTemplateRequestIncludedComponentRuntimeCommands UpdateEvalTemplateRequestIncludedComponent = "runtime_commands"
+	UpdateEvalTemplateRequestIncludedComponentSteps           UpdateEvalTemplateRequestIncludedComponent = "steps"
 )
 
 func (e UpdateEvalTemplateRequestIncludedComponent) ToPointer() *UpdateEvalTemplateRequestIncludedComponent {
@@ -103,6 +104,8 @@ func (e *UpdateEvalTemplateRequestIncludedComponent) UnmarshalJSON(data []byte) 
 	case "github_pr":
 		fallthrough
 	case "runtime_commands":
+		fallthrough
+	case "steps":
 		*e = UpdateEvalTemplateRequestIncludedComponent(v)
 		return nil
 	default:
@@ -125,6 +128,8 @@ type UpdateEvalTemplateRequest struct {
 	Schedule                optionalnullable.OptionalNullable[EvalTemplateSchedule]                         `json:"schedule,omitzero"`
 	RunsPerExecution        *int64                                                                          `json:"runs_per_execution,omitzero"`
 	Runtime                 optionalnullable.OptionalNullable[EvalTemplateRuntime]                          `json:"runtime,omitzero"`
+	// Next steps copied onto each eval created from the template when `steps` is included: follow-ups and questions that run after the task prompt in the same agent session, in order (at most 5). `{brand}` may be used anywhere and `{chosen_provider}` only in a question with `run_condition` `not_chosen_brand`. `{integration}` is not allowed: evals created from a template have no integration attached. Editing a template's steps does not change evals already created from it.
+	Steps optionalnullable.OptionalNullable[[]EvalStepInput] `json:"steps,omitzero"`
 	// Replacement agents from `GET /v2/agents`. Omit to leave the saved agents unchanged.
 	Agent optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 }
@@ -236,6 +241,13 @@ func (u *UpdateEvalTemplateRequest) GetRuntime() optionalnullable.OptionalNullab
 		return nil
 	}
 	return u.Runtime
+}
+
+func (u *UpdateEvalTemplateRequest) GetSteps() optionalnullable.OptionalNullable[[]EvalStepInput] {
+	if u == nil {
+		return nil
+	}
+	return u.Steps
 }
 
 func (u *UpdateEvalTemplateRequest) GetAgent() optionalnullable.OptionalNullable[[]string] {

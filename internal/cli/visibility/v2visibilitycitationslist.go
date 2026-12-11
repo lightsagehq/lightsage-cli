@@ -27,7 +27,7 @@ var v2VisibilityCitationsListCmdMeta = []flagutil.FlagMeta{
 func initV2VisibilityCitationsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-visibility-citations-list",
-		Short:   "List Top Cited Urls",
+		Short:   "List Top Cited URLs",
 		Long:    "Returns URL-level citation counts ranked from most to least cited. Results can be filtered by platform and to owned or external sources. For totals by URL prefix, domain, or day compared with the previous period, use the citations summary.",
 		Example: "  lightsage visibility v2-visibility-citations-list",
 		Args:    cobra.NoArgs,

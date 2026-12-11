@@ -32,7 +32,7 @@ func newCLIs(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *hooks
 	}
 }
 
-// V2ClisList - List Clis
+// V2ClisList - List CLIs
 // Returns reusable CLIs without exposing setup or installation commands.
 func (s *CLIs) V2ClisList(ctx context.Context, opts ...operations.Option) (*operations.V2ClisListResponse, error) {
 	o := operations.Options{}

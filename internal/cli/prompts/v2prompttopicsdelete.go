@@ -24,7 +24,7 @@ var v2PromptTopicsDeleteCmdMeta = []flagutil.FlagMeta{
 func initV2PromptTopicsDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompt-topics-delete [topic-id]",
-		Short:   "Delete Topic",
+		Short:   "Delete Prompt Topic",
 		Long:    "Archives a prompt topic. Set `archive_prompts` to archive remaining prompts; otherwise the request fails with `400` if prompts remain.",
 		Example: "  lightsage prompts v2-prompt-topics-delete --topic-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

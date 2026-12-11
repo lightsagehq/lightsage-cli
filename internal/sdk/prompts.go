@@ -403,7 +403,7 @@ func (s *Prompts) V2PromptsCreate(ctx context.Context, request components.Create
 
 }
 
-// V2PromptTagsList - List Tags
+// V2PromptTagsList - List Prompt Tags
 // Returns the organization's prompt tags. Set tags on a prompt by name with `tags` on `POST /v2/prompts` or `PATCH /v2/prompts/{prompt_id}`; a name with no match creates the tag.
 func (s *Prompts) V2PromptTagsList(ctx context.Context, opts ...operations.Option) (*operations.V2PromptTagsListResponse, error) {
 	o := operations.Options{}
@@ -558,7 +558,7 @@ func (s *Prompts) V2PromptTagsList(ctx context.Context, opts ...operations.Optio
 
 }
 
-// V2PromptTopicsList - List Topics
+// V2PromptTopicsList - List Prompt Topics
 // Returns all prompt topics available to the organization.
 func (s *Prompts) V2PromptTopicsList(ctx context.Context, opts ...operations.Option) (*operations.V2PromptTopicsListResponse, error) {
 	o := operations.Options{}
@@ -713,7 +713,7 @@ func (s *Prompts) V2PromptTopicsList(ctx context.Context, opts ...operations.Opt
 
 }
 
-// V2PromptTopicsCreate - Create Topic
+// V2PromptTopicsCreate - Create Prompt Topic
 // Creates a prompt topic and returns the saved topic.
 func (s *Prompts) V2PromptTopicsCreate(ctx context.Context, request components.CreatePromptTopicRequest, opts ...operations.Option) (*operations.V2PromptTopicsCreateResponse, error) {
 	o := operations.Options{}
@@ -900,7 +900,7 @@ func (s *Prompts) V2PromptTopicsCreate(ctx context.Context, request components.C
 
 }
 
-// V2PromptTopicsUpdate - Update Topic
+// V2PromptTopicsUpdate - Update Prompt Topic
 // Renames a prompt topic and returns the updated topic.
 func (s *Prompts) V2PromptTopicsUpdate(ctx context.Context, request operations.V2PromptTopicsUpdateRequest, opts ...operations.Option) (*operations.V2PromptTopicsUpdateResponse, error) {
 	o := operations.Options{}
@@ -1087,7 +1087,7 @@ func (s *Prompts) V2PromptTopicsUpdate(ctx context.Context, request operations.V
 
 }
 
-// V2PromptTopicsDelete - Delete Topic
+// V2PromptTopicsDelete - Delete Prompt Topic
 // Archives a prompt topic. Set `archive_prompts` to archive remaining prompts; otherwise the request fails with `400` if prompts remain.
 func (s *Prompts) V2PromptTopicsDelete(ctx context.Context, request operations.V2PromptTopicsDeleteRequest, opts ...operations.Option) (*operations.V2PromptTopicsDeleteResponse, error) {
 	o := operations.Options{}
@@ -1271,7 +1271,7 @@ func (s *Prompts) V2PromptTopicsDelete(ctx context.Context, request operations.V
 
 }
 
-// V2PromptTargetsList - List Targets
+// V2PromptTargetsList - List Prompt Targets
 // Returns the answer engines and coding agents that run the organization's prompts on schedule, with each target's topic. Provide `topic_id` to list one topic's targets. How often each one runs is set with `PATCH /v2/prompts/schedule`.
 func (s *Prompts) V2PromptTargetsList(ctx context.Context, request *operations.V2PromptTargetsListRequest, opts ...operations.Option) (*operations.V2PromptTargetsListResponse, error) {
 	o := operations.Options{}
@@ -1455,7 +1455,7 @@ func (s *Prompts) V2PromptTargetsList(ctx context.Context, request *operations.V
 
 }
 
-// V2PromptTargetsSet - Set Targets
+// V2PromptTargetsSet - Set Prompt Targets
 // Sets which answer engines and coding agents run a topic's prompts on schedule, the same way the prompt editor does. The list replaces the topic's targets: targets you leave out stop running. Every prompt in the topic is set to exactly these platforms; you can still narrow one prompt afterwards with `platform_ids`. Name coding agents with IDs from `GET /v2/agents`, and list a harness more than once to run it on several models. To pick agents for a single run without changing the schedule, pass `agent` to `POST /v2/prompts/runs` instead.
 func (s *Prompts) V2PromptTargetsSet(ctx context.Context, request components.SetV2PromptTargetsRequest, opts ...operations.Option) (*operations.V2PromptTargetsSetResponse, error) {
 	o := operations.Options{}

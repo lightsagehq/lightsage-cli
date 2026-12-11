@@ -400,7 +400,7 @@ func (s *Visibility) V2VisibilityOverviewRetrieve(ctx context.Context, request *
 
 }
 
-// V2VisibilityCitationsList - List Top Cited Urls
+// V2VisibilityCitationsList - List Top Cited URLs
 // Returns URL-level citation counts ranked from most to least cited. Results can be filtered by platform and to owned or external sources. For totals by URL prefix, domain, or day compared with the previous period, use the citations summary.
 func (s *Visibility) V2VisibilityCitationsList(ctx context.Context, request *operations.V2VisibilityCitationsListRequest, opts ...operations.Option) (*operations.V2VisibilityCitationsListResponse, error) {
 	o := operations.Options{}

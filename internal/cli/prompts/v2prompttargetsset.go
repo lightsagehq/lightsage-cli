@@ -24,7 +24,7 @@ var v2PromptTargetsSetCmdMeta = []flagutil.FlagMeta{
 func initV2PromptTargetsSetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompt-targets-set",
-		Short:   "Set Targets",
+		Short:   "Set Prompt Targets",
 		Long:    "Sets which answer engines and coding agents run a topic's prompts on schedule, the same way the prompt editor does. The list replaces the topic's targets: targets you leave out stop running. Every prompt in the topic is set to exactly these platforms; you can still narrow one prompt afterwards with `platform_ids`. Name coding agents with IDs from `GET /v2/agents`, and list a harness more than once to run it on several models. To pick agents for a single run without changing the schedule, pass `agent` to `POST /v2/prompts/runs` instead.",
 		Example: "  lightsage prompts v2-prompt-targets-set --topic-id 6f1c2a9e-3b7d-4e2a-9c51-0d8e4f7a2b13 --targets '[{\"answer_engine\":\"chatgpt\",\"frequency\":\"daily\"},{\"answer_engine\":\"perplexity\",\"frequency\":\"daily\"},{\"agent\":\"claude-code:claude-opus-5-5\",\"frequency\":\"daily\"},{\"agent\":\"codex:gpt-6-1-sol\",\"frequency\":\"daily\"}]'",
 		Args:    cobra.NoArgs,

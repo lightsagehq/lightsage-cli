@@ -32,23 +32,23 @@ func (e *PublicOutdatedUsageKind) IsExact() bool {
 	return false
 }
 
-// Source - The evidence it is outdated: `deprecations` when the integration's deprecations reference lists it, `docs` when a docs page the agent opened says so, `warning` when a deprecation warning in the run's output says so, and `criteria` when the eval's task or criteria call it legacy or replaced. `judge_shutdown` when only the judge's own knowledge says the provider has shut it down; such usage fails the run only when the integration fails runs that use deprecated models and APIs.
-type Source string
+// PublicOutdatedUsageSource - The evidence it is outdated: `deprecations` when the integration's deprecations reference lists it, `docs` when a docs page the agent opened says so, `warning` when a deprecation warning in the run's output says so, and `criteria` when the eval's task or criteria call it legacy or replaced. `judge_shutdown` when only the judge's own knowledge says the provider has shut it down; such usage fails the run only when the integration fails runs that use deprecated models and APIs.
+type PublicOutdatedUsageSource string
 
 const (
-	SourceDeprecations  Source = "deprecations"
-	SourceDocs          Source = "docs"
-	SourceWarning       Source = "warning"
-	SourceCriteria      Source = "criteria"
-	SourceJudgeShutdown Source = "judge_shutdown"
+	PublicOutdatedUsageSourceDeprecations  PublicOutdatedUsageSource = "deprecations"
+	PublicOutdatedUsageSourceDocs          PublicOutdatedUsageSource = "docs"
+	PublicOutdatedUsageSourceWarning       PublicOutdatedUsageSource = "warning"
+	PublicOutdatedUsageSourceCriteria      PublicOutdatedUsageSource = "criteria"
+	PublicOutdatedUsageSourceJudgeShutdown PublicOutdatedUsageSource = "judge_shutdown"
 )
 
-func (e Source) ToPointer() *Source {
+func (e PublicOutdatedUsageSource) ToPointer() *PublicOutdatedUsageSource {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Source) IsExact() bool {
+func (e *PublicOutdatedUsageSource) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "deprecations", "docs", "warning", "criteria", "judge_shutdown":
@@ -66,7 +66,7 @@ type PublicOutdatedUsage struct {
 	// The current string that replaces it.
 	Replacement string `json:"replacement"`
 	// The evidence it is outdated: `deprecations` when the integration's deprecations reference lists it, `docs` when a docs page the agent opened says so, `warning` when a deprecation warning in the run's output says so, and `criteria` when the eval's task or criteria call it legacy or replaced. `judge_shutdown` when only the judge's own knowledge says the provider has shut it down; such usage fails the run only when the integration fails runs that use deprecated models and APIs.
-	Source Source `json:"source"`
+	Source PublicOutdatedUsageSource `json:"source"`
 	// True when the eval's own task or criteria tell the agent to use it. Such usage is listed but never fails the run.
 	AskedFor *bool `default:"false" json:"asked_for"`
 }
@@ -103,9 +103,9 @@ func (p *PublicOutdatedUsage) GetReplacement() string {
 	return p.Replacement
 }
 
-func (p *PublicOutdatedUsage) GetSource() Source {
+func (p *PublicOutdatedUsage) GetSource() PublicOutdatedUsageSource {
 	if p == nil {
-		return Source("")
+		return PublicOutdatedUsageSource("")
 	}
 	return p.Source
 }

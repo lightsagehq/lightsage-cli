@@ -4,6 +4,7 @@
 package components
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
@@ -106,6 +107,48 @@ func (u UpdateV2EvalRequestMcp) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("could not marshal union type UpdateV2EvalRequestMcp: all fields are null")
 }
 
+// UpdateV2EvalRequestSurface - The eval's surface, which cannot change: pass it only to check it. Create a new eval for another surface.
+type UpdateV2EvalRequestSurface string
+
+const (
+	UpdateV2EvalRequestSurfaceCustom UpdateV2EvalRequestSurface = "custom"
+	UpdateV2EvalRequestSurfaceAPI    UpdateV2EvalRequestSurface = "api"
+	UpdateV2EvalRequestSurfaceSDK    UpdateV2EvalRequestSurface = "sdk"
+	UpdateV2EvalRequestSurfaceMcp    UpdateV2EvalRequestSurface = "mcp"
+	UpdateV2EvalRequestSurfaceCli    UpdateV2EvalRequestSurface = "cli"
+	UpdateV2EvalRequestSurfaceSkills UpdateV2EvalRequestSurface = "skills"
+	UpdateV2EvalRequestSurfaceDocs   UpdateV2EvalRequestSurface = "docs"
+)
+
+func (e UpdateV2EvalRequestSurface) ToPointer() *UpdateV2EvalRequestSurface {
+	return &e
+}
+func (e *UpdateV2EvalRequestSurface) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "custom":
+		fallthrough
+	case "api":
+		fallthrough
+	case "sdk":
+		fallthrough
+	case "mcp":
+		fallthrough
+	case "cli":
+		fallthrough
+	case "skills":
+		fallthrough
+	case "docs":
+		*e = UpdateV2EvalRequestSurface(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for UpdateV2EvalRequestSurface: %v", v)
+	}
+}
+
 type UpdateV2EvalRequest struct {
 	Name    *string                                     `json:"name,omitzero"`
 	Prompts optionalnullable.OptionalNullable[[]string] `json:"prompts,omitzero"`
@@ -132,6 +175,10 @@ type UpdateV2EvalRequest struct {
 	Runs    *int64  `json:"runs,omitzero"`
 	// Replacement labels for the eval. Pass an empty array to clear all tags.
 	Tags optionalnullable.OptionalNullable[[]string] `json:"tags,omitzero"`
+	// The eval's surface, which cannot change: pass it only to check it. Create a new eval for another surface.
+	Surface *UpdateV2EvalRequestSurface `json:"surface,omitzero"`
+	// Replacement tools, commands, endpoints, methods or docs pages the eval covers, as on create.
+	Covers optionalnullable.OptionalNullable[[]string] `json:"covers,omitzero"`
 }
 
 func (u UpdateV2EvalRequest) MarshalJSON() ([]byte, error) {
@@ -248,6 +295,20 @@ func (u *UpdateV2EvalRequest) GetTags() optionalnullable.OptionalNullable[[]stri
 		return nil
 	}
 	return u.Tags
+}
+
+func (u *UpdateV2EvalRequest) GetSurface() *UpdateV2EvalRequestSurface {
+	if u == nil {
+		return nil
+	}
+	return u.Surface
+}
+
+func (u *UpdateV2EvalRequest) GetCovers() optionalnullable.OptionalNullable[[]string] {
+	if u == nil {
+		return nil
+	}
+	return u.Covers
 }
 
 // #region class-body-updatev2evalrequest

@@ -23,7 +23,7 @@ var v2EvalConfigurationsRetrieveCmdMeta = []flagutil.FlagMeta{
 func initV2EvalConfigurationsRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-eval-configurations-retrieve",
-		Short:   "Retrieve Configuration",
+		Short:   "Retrieve Eval Configuration",
 		Long:    "Returns one saved configuration for an eval.",
 		Example: "  lightsage evals v2-eval-configurations-retrieve --eval-id <id> --configuration-id <id>",
 		Args:    cobra.NoArgs,

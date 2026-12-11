@@ -32,7 +32,7 @@ var evalsUpdateCmdMeta = []flagutil.FlagMeta{
 func initEvalsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "evals-update [eval-id]",
-		Short:   "Update Eval",
+		Short:   "Update Agent Preference Eval",
 		Long:    "Updates an Agent Preference eval. Omitted fields remain unchanged, an empty `agent` or `tags` array clears that collection, and `persona: null` clears the saved persona. The competitor and the judge that decides the comparison cannot be changed.",
 		Example: "  lightsage agent-preference evals-update --eval-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

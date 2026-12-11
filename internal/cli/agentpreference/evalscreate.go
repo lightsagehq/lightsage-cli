@@ -32,7 +32,7 @@ var evalsCreateCmdMeta = []flagutil.FlagMeta{
 func initEvalsCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "evals-create",
-		Short:   "Create Eval",
+		Short:   "Create Agent Preference Eval",
 		Long:    "Creates a head-to-head comparison between your company and one tracked competitor. Each prompt asks an agent to choose, and a fixed judge records which company it recommended. Creating the eval does not start a run; pass the returned `id` as `eval_id` to `POST /v2/eval-runs`.",
 		Example: "  lightsage agent-preference evals-create --competitor-id 8f6f3a52-6f0d-4a4b-9f3e-0c1f4a7f2b11 --prompts 'Which web search API should I use for a research agent?'",
 		Args:    cobra.NoArgs,

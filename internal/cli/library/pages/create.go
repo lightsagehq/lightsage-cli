@@ -26,7 +26,7 @@ var createCmdMeta = []flagutil.FlagMeta{
 func initCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "create",
-		Short:   "Create Page",
+		Short:   "Create Library Page",
 		Long:    "Adds a live page to the Library to track its citations and agent visits. Tracking fills in within a few minutes.",
 		Example: "  lightsage library pages create --url https://nutritious-invite.biz/",
 		Args:    cobra.NoArgs,

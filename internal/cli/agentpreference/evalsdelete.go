@@ -23,7 +23,7 @@ var evalsDeleteCmdMeta = []flagutil.FlagMeta{
 func initEvalsDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "evals-delete [eval-id]",
-		Short:   "Delete Eval",
+		Short:   "Delete Agent Preference Eval",
 		Long:    "Permanently deletes an Agent Preference eval and returns its last saved state.",
 		Example: "  lightsage agent-preference evals-delete --eval-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

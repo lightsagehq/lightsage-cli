@@ -11,6 +11,7 @@ import (
 	"github.com/lightsagehq/cli/internal/cli/agents"
 	"github.com/lightsagehq/cli/internal/cli/clis"
 	"github.com/lightsagehq/cli/internal/cli/environments"
+	"github.com/lightsagehq/cli/internal/cli/evalanalytics"
 	"github.com/lightsagehq/cli/internal/cli/evalresults"
 	"github.com/lightsagehq/cli/internal/cli/evalruns"
 	"github.com/lightsagehq/cli/internal/cli/evals"
@@ -24,6 +25,7 @@ import (
 	"github.com/lightsagehq/cli/internal/cli/siteaudits"
 	"github.com/lightsagehq/cli/internal/cli/skills"
 	"github.com/lightsagehq/cli/internal/cli/status"
+	"github.com/lightsagehq/cli/internal/cli/surfaces"
 	"github.com/lightsagehq/cli/internal/cli/tasks"
 	"github.com/lightsagehq/cli/internal/cli/visibility"
 	"github.com/lightsagehq/cli/internal/clierrors"
@@ -50,7 +52,7 @@ func NewRootCommand() (*cobra.Command, error) {
 	rootCmd := &cobra.Command{
 		Use:           "lightsage",
 		Short:         "Lightsage Public API: Public API for Lightsage CLI and external integrations",
-		Long:          "Lightsage Public API: Public API for Lightsage CLI and external integrations.",
+		Long:          "Lightsage Public API: Public API for Lightsage CLI and external integrations.\n\n## Rate limits\n\nEvery response carries the IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers). `RateLimit-Policy` lists the quota for the call, for example `\"read\";q=600;w=60` (600 requests per 60 seconds, per API key); responses that no single policy covers, such as `GET /v2/status` or a `401`, list every policy. On authenticated calls `RateLimit` gives the quota left and the seconds until it resets, for example `\"read\";a=599;w=42`. A `429` adds `Retry-After` in seconds, which takes precedence. The older `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (Unix time in milliseconds) headers are sent alongside `RateLimit`. If the quota cannot be checked, the call still succeeds and `RateLimit` and the older headers are left out, so treat them as optional.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -91,6 +93,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := tasks.InitTasksRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init tasks: %w", err)
+	}
+	if err := evalanalytics.InitEvalAnalyticsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init eval-analytics: %w", err)
 	}
 	if err := library.InitLibraryRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init library: %w", err)
@@ -136,6 +141,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := skills.InitSkillsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init skills: %w", err)
+	}
+	if err := surfaces.InitSurfacesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init surfaces: %w", err)
 	}
 	if err := initConfigureCmd(rootCmd); err != nil {
 		return nil, fmt.Errorf("init configure: %w", err)

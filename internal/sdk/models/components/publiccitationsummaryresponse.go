@@ -8,21 +8,21 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-type GroupBy string
+type PublicCitationSummaryResponseGroupBy string
 
 const (
-	GroupByURLPrefix GroupBy = "url_prefix"
-	GroupByURL       GroupBy = "url"
-	GroupByDomain    GroupBy = "domain"
-	GroupByDay       GroupBy = "day"
+	PublicCitationSummaryResponseGroupByURLPrefix PublicCitationSummaryResponseGroupBy = "url_prefix"
+	PublicCitationSummaryResponseGroupByURL       PublicCitationSummaryResponseGroupBy = "url"
+	PublicCitationSummaryResponseGroupByDomain    PublicCitationSummaryResponseGroupBy = "domain"
+	PublicCitationSummaryResponseGroupByDay       PublicCitationSummaryResponseGroupBy = "day"
 )
 
-func (e GroupBy) ToPointer() *GroupBy {
+func (e PublicCitationSummaryResponseGroupBy) ToPointer() *PublicCitationSummaryResponseGroupBy {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *GroupBy) IsExact() bool {
+func (e *PublicCitationSummaryResponseGroupBy) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "url_prefix", "url", "domain", "day":
@@ -79,8 +79,8 @@ func (e *PublicCitationSummaryResponseHeadlineMetric) IsExact() bool {
 }
 
 type PublicCitationSummaryResponse struct {
-	Period  PublicResolvedPeriod `json:"period"`
-	GroupBy GroupBy              `json:"group_by"`
+	Period  PublicResolvedPeriod                 `json:"period"`
+	GroupBy PublicCitationSummaryResponseGroupBy `json:"group_by"`
 	// URL prefix filter applied, if any.
 	URLPrefix  optionalnullable.OptionalNullable[string] `json:"url_prefix,omitzero"`
 	SourceType PublicCitationSummaryResponseSourceType   `json:"source_type"`
@@ -116,9 +116,9 @@ func (p *PublicCitationSummaryResponse) GetPeriod() PublicResolvedPeriod {
 	return p.Period
 }
 
-func (p *PublicCitationSummaryResponse) GetGroupBy() GroupBy {
+func (p *PublicCitationSummaryResponse) GetGroupBy() PublicCitationSummaryResponseGroupBy {
 	if p == nil {
-		return GroupBy("")
+		return PublicCitationSummaryResponseGroupBy("")
 	}
 	return p.GroupBy
 }

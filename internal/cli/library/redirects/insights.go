@@ -23,7 +23,7 @@ var insightsCmdMeta = []flagutil.FlagMeta{
 func initInsightsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "insights [redirect-id]",
-		Short:   "Redirect Insights",
+		Short:   "Retrieve Library Redirect Insights",
 		Long:    "Whether agents that ask for the old address are now redirected: what Agent Analytics recorded at the old address in the 14 days before the redirect went live and since, agent visits to the new page, the eval fix that redirects the same address, and AI citations of both addresses.",
 		Example: "  lightsage library redirects insights --redirect-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

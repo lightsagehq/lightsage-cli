@@ -6,40 +6,48 @@ package components
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
-// EvalTemplateBatchItemType - Eval subject type used for organization and reporting.
-type EvalTemplateBatchItemType string
+// EvalTemplateBatchItemSurface - The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).
+type EvalTemplateBatchItemSurface string
 
 const (
-	EvalTemplateBatchItemTypeWorkflow EvalTemplateBatchItemType = "workflow"
-	EvalTemplateBatchItemTypeMcp      EvalTemplateBatchItemType = "mcp"
-	EvalTemplateBatchItemTypeCli      EvalTemplateBatchItemType = "cli"
-	EvalTemplateBatchItemTypeSkill    EvalTemplateBatchItemType = "skill"
+	EvalTemplateBatchItemSurfaceCustom EvalTemplateBatchItemSurface = "custom"
+	EvalTemplateBatchItemSurfaceAPI    EvalTemplateBatchItemSurface = "api"
+	EvalTemplateBatchItemSurfaceSDK    EvalTemplateBatchItemSurface = "sdk"
+	EvalTemplateBatchItemSurfaceMcp    EvalTemplateBatchItemSurface = "mcp"
+	EvalTemplateBatchItemSurfaceCli    EvalTemplateBatchItemSurface = "cli"
+	EvalTemplateBatchItemSurfaceSkills EvalTemplateBatchItemSurface = "skills"
+	EvalTemplateBatchItemSurfaceDocs   EvalTemplateBatchItemSurface = "docs"
 )
 
-func (e EvalTemplateBatchItemType) ToPointer() *EvalTemplateBatchItemType {
+func (e EvalTemplateBatchItemSurface) ToPointer() *EvalTemplateBatchItemSurface {
 	return &e
 }
-func (e *EvalTemplateBatchItemType) UnmarshalJSON(data []byte) error {
+func (e *EvalTemplateBatchItemSurface) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
 	}
 	switch v {
-	case "workflow":
+	case "custom":
+		fallthrough
+	case "api":
+		fallthrough
+	case "sdk":
 		fallthrough
 	case "mcp":
 		fallthrough
 	case "cli":
 		fallthrough
-	case "skill":
-		*e = EvalTemplateBatchItemType(v)
+	case "skills":
+		fallthrough
+	case "docs":
+		*e = EvalTemplateBatchItemSurface(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for EvalTemplateBatchItemType: %v", v)
+		return fmt.Errorf("invalid value for EvalTemplateBatchItemSurface: %v", v)
 	}
 }
 
@@ -49,10 +57,10 @@ type EvalTemplateBatchItem struct {
 	Name string `json:"name"`
 	// Task prompts owned by this eval. Judges, targets, scheduling, and runtime resources come from the template.
 	Prompts []string `json:"prompts"`
-	// Eval subject type used for organization and reporting.
-	Type *EvalTemplateBatchItemType `default:"workflow" json:"type"`
-	// Optional subject identifier associated with this eval.
-	SubjectID optionalnullable.OptionalNullable[string] `json:"subject_id,omitzero"`
+	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).
+	Surface *EvalTemplateBatchItemSurface `default:"custom" json:"surface"`
+	// What the eval covers: tool, command, endpoint or method names (or ids from `GET /v2/surfaces/{surface_id}/entries`) for `mcp`, `cli`, `api` and `sdk` evals, or docs page paths for `docs` evals. Required for `mcp`, `cli`, `api` and `sdk`.
+	Covers []string `json:"covers,omitzero"`
 }
 
 func (e EvalTemplateBatchItem) MarshalJSON() ([]byte, error) {
@@ -80,16 +88,16 @@ func (e *EvalTemplateBatchItem) GetPrompts() []string {
 	return e.Prompts
 }
 
-func (e *EvalTemplateBatchItem) GetType() *EvalTemplateBatchItemType {
+func (e *EvalTemplateBatchItem) GetSurface() *EvalTemplateBatchItemSurface {
 	if e == nil {
 		return nil
 	}
-	return e.Type
+	return e.Surface
 }
 
-func (e *EvalTemplateBatchItem) GetSubjectID() optionalnullable.OptionalNullable[string] {
+func (e *EvalTemplateBatchItem) GetCovers() []string {
 	if e == nil {
 		return nil
 	}
-	return e.SubjectID
+	return e.Covers
 }

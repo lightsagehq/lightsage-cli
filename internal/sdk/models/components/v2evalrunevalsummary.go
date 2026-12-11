@@ -8,11 +8,40 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type V2EvalRunEvalSummarySurface string
+
+const (
+	V2EvalRunEvalSummarySurfaceCustom V2EvalRunEvalSummarySurface = "custom"
+	V2EvalRunEvalSummarySurfaceAPI    V2EvalRunEvalSummarySurface = "api"
+	V2EvalRunEvalSummarySurfaceSDK    V2EvalRunEvalSummarySurface = "sdk"
+	V2EvalRunEvalSummarySurfaceMcp    V2EvalRunEvalSummarySurface = "mcp"
+	V2EvalRunEvalSummarySurfaceCli    V2EvalRunEvalSummarySurface = "cli"
+	V2EvalRunEvalSummarySurfaceSkills V2EvalRunEvalSummarySurface = "skills"
+	V2EvalRunEvalSummarySurfaceDocs   V2EvalRunEvalSummarySurface = "docs"
+)
+
+func (e V2EvalRunEvalSummarySurface) ToPointer() *V2EvalRunEvalSummarySurface {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *V2EvalRunEvalSummarySurface) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "custom", "api", "sdk", "mcp", "cli", "skills", "docs":
+			return true
+		}
+	}
+	return false
+}
+
 type V2EvalRunEvalSummary struct {
 	// Saved eval ID.
 	EvalID string `json:"eval_id"`
 	// Eval display name.
 	Name optionalnullable.OptionalNullable[string] `json:"name,omitzero"`
+	// The eval's Agent Experience surface.
+	Surface optionalnullable.OptionalNullable[V2EvalRunEvalSummarySurface] `json:"surface,omitzero"`
 	// Attempts the run makes for this eval.
 	Attempts *int64 `default:"0" json:"attempts"`
 	// Attempts that have a result so far.
@@ -50,6 +79,13 @@ func (v *V2EvalRunEvalSummary) GetName() optionalnullable.OptionalNullable[strin
 		return nil
 	}
 	return v.Name
+}
+
+func (v *V2EvalRunEvalSummary) GetSurface() optionalnullable.OptionalNullable[V2EvalRunEvalSummarySurface] {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 func (v *V2EvalRunEvalSummary) GetAttempts() *int64 {

@@ -4,13 +4,59 @@
 package operations
 
 import (
+	"encoding/json"
+	"fmt"
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+// V2EvalsListSurface - Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
+type V2EvalsListSurface string
+
+const (
+	V2EvalsListSurfaceCustom V2EvalsListSurface = "custom"
+	V2EvalsListSurfaceAPI    V2EvalsListSurface = "api"
+	V2EvalsListSurfaceSDK    V2EvalsListSurface = "sdk"
+	V2EvalsListSurfaceMcp    V2EvalsListSurface = "mcp"
+	V2EvalsListSurfaceCli    V2EvalsListSurface = "cli"
+	V2EvalsListSurfaceSkills V2EvalsListSurface = "skills"
+	V2EvalsListSurfaceDocs   V2EvalsListSurface = "docs"
+)
+
+func (e V2EvalsListSurface) ToPointer() *V2EvalsListSurface {
+	return &e
+}
+func (e *V2EvalsListSurface) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "custom":
+		fallthrough
+	case "api":
+		fallthrough
+	case "sdk":
+		fallthrough
+	case "mcp":
+		fallthrough
+	case "cli":
+		fallthrough
+	case "skills":
+		fallthrough
+	case "docs":
+		*e = V2EvalsListSurface(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for V2EvalsListSurface: %v", v)
+	}
+}
+
 type V2EvalsListRequest struct {
 	// Only evals carrying this tag, matched ignoring case.
 	Tag *string `queryParam:"style=form,explode=true,name=tag"`
+	// Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
+	Surface *V2EvalsListSurface `queryParam:"style=form,explode=true,name=surface"`
 }
 
 func (v *V2EvalsListRequest) GetTag() *string {
@@ -18,6 +64,13 @@ func (v *V2EvalsListRequest) GetTag() *string {
 		return nil
 	}
 	return v.Tag
+}
+
+func (v *V2EvalsListRequest) GetSurface() *V2EvalsListSurface {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 // #region class-body-v2evalslistrequest

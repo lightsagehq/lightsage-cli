@@ -4,6 +4,7 @@
 package components
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
@@ -105,6 +106,48 @@ func (u CreateV2EvalRequestMcp) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("could not marshal union type CreateV2EvalRequestMcp: all fields are null")
 }
 
+// CreateV2EvalRequestSurface - The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).
+type CreateV2EvalRequestSurface string
+
+const (
+	CreateV2EvalRequestSurfaceCustom CreateV2EvalRequestSurface = "custom"
+	CreateV2EvalRequestSurfaceAPI    CreateV2EvalRequestSurface = "api"
+	CreateV2EvalRequestSurfaceSDK    CreateV2EvalRequestSurface = "sdk"
+	CreateV2EvalRequestSurfaceMcp    CreateV2EvalRequestSurface = "mcp"
+	CreateV2EvalRequestSurfaceCli    CreateV2EvalRequestSurface = "cli"
+	CreateV2EvalRequestSurfaceSkills CreateV2EvalRequestSurface = "skills"
+	CreateV2EvalRequestSurfaceDocs   CreateV2EvalRequestSurface = "docs"
+)
+
+func (e CreateV2EvalRequestSurface) ToPointer() *CreateV2EvalRequestSurface {
+	return &e
+}
+func (e *CreateV2EvalRequestSurface) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "custom":
+		fallthrough
+	case "api":
+		fallthrough
+	case "sdk":
+		fallthrough
+	case "mcp":
+		fallthrough
+	case "cli":
+		fallthrough
+	case "skills":
+		fallthrough
+	case "docs":
+		*e = CreateV2EvalRequestSurface(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for CreateV2EvalRequestSurface: %v", v)
+	}
+}
+
 type CreateV2EvalRequest struct {
 	Name string `json:"name"`
 	// Task prompts. CLI clients expose this as repeatable `--prompt`.
@@ -135,6 +178,10 @@ type CreateV2EvalRequest struct {
 	Runs *int64 `default:"1" json:"runs"`
 	// Optional labels for organizing the eval. CLI clients may expose this string array as a repeatable `--tag` flag.
 	Tags []string `json:"tags,omitzero"`
+	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).
+	Surface *CreateV2EvalRequestSurface `default:"custom" json:"surface"`
+	// What the eval covers: tool, command, endpoint or method names (or ids from `GET /v2/surfaces/{surface_id}/entries`) for `mcp`, `cli`, `api` and `sdk` evals, or docs page paths for `docs` evals. Required for `mcp`, `cli`, `api` and `sdk`.
+	Covers []string `json:"covers,omitzero"`
 }
 
 func (c CreateV2EvalRequest) MarshalJSON() ([]byte, error) {
@@ -251,6 +298,20 @@ func (c *CreateV2EvalRequest) GetTags() []string {
 		return nil
 	}
 	return c.Tags
+}
+
+func (c *CreateV2EvalRequest) GetSurface() *CreateV2EvalRequestSurface {
+	if c == nil {
+		return nil
+	}
+	return c.Surface
+}
+
+func (c *CreateV2EvalRequest) GetCovers() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Covers
 }
 
 // #region class-body-createv2evalrequest

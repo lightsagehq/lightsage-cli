@@ -24,7 +24,7 @@ var listCmdMeta = []flagutil.FlagMeta{
 func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
-		Short:   "List Pages",
+		Short:   "List Library Pages",
 		Long:    "Returns live pages in the Library, most recently updated first, with their citations and agent visits over the last 30 days. Content waiting to go live is pending publication on Tasks.",
 		Example: "  lightsage library pages list",
 		Args:    cobra.NoArgs,

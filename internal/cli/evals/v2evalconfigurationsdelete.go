@@ -23,7 +23,7 @@ var v2EvalConfigurationsDeleteCmdMeta = []flagutil.FlagMeta{
 func initV2EvalConfigurationsDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-eval-configurations-delete",
-		Short:   "Delete Configuration",
+		Short:   "Delete Eval Configuration",
 		Long:    "Permanently deletes an eval configuration and returns its last saved state.",
 		Example: "  lightsage evals v2-eval-configurations-delete --eval-id <id> --configuration-id <id>",
 		Args:    cobra.NoArgs,

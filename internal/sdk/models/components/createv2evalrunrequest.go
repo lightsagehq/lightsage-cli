@@ -4,11 +4,54 @@
 package components
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
+
+// CreateV2EvalRunRequestSurface - The Agent Experience surface (`custom`, `api`, `sdk`, `mcp`, `cli`, `skills` or `docs`). Without `prompts` it is the group-run form: runs every saved eval under this surface in one run, each with its own saved settings, and with `eval_tag` only that surface's evals carrying the tag (list them with `GET /v2/evals?surface=`). With `prompts` (direct create-and-run) it is the surface of the eval the run creates, as on `POST /v2/evals`. Cannot be sent with `eval_id` or `eval_ids`: a saved eval keeps its own surface.
+type CreateV2EvalRunRequestSurface string
+
+const (
+	CreateV2EvalRunRequestSurfaceCustom CreateV2EvalRunRequestSurface = "custom"
+	CreateV2EvalRunRequestSurfaceAPI    CreateV2EvalRunRequestSurface = "api"
+	CreateV2EvalRunRequestSurfaceSDK    CreateV2EvalRunRequestSurface = "sdk"
+	CreateV2EvalRunRequestSurfaceMcp    CreateV2EvalRunRequestSurface = "mcp"
+	CreateV2EvalRunRequestSurfaceCli    CreateV2EvalRunRequestSurface = "cli"
+	CreateV2EvalRunRequestSurfaceSkills CreateV2EvalRunRequestSurface = "skills"
+	CreateV2EvalRunRequestSurfaceDocs   CreateV2EvalRunRequestSurface = "docs"
+)
+
+func (e CreateV2EvalRunRequestSurface) ToPointer() *CreateV2EvalRunRequestSurface {
+	return &e
+}
+func (e *CreateV2EvalRunRequestSurface) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "custom":
+		fallthrough
+	case "api":
+		fallthrough
+	case "sdk":
+		fallthrough
+	case "mcp":
+		fallthrough
+	case "cli":
+		fallthrough
+	case "skills":
+		fallthrough
+	case "docs":
+		*e = CreateV2EvalRunRequestSurface(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for CreateV2EvalRunRequestSurface: %v", v)
+	}
+}
 
 type CreateV2EvalRunRequestMcpType string
 
@@ -116,6 +159,10 @@ type CreateV2EvalRunRequest struct {
 	EvalIds optionalnullable.OptionalNullable[[]string] `json:"eval_ids,omitzero"`
 	// Group-run form only. Runs every saved eval that carries this tag (matched ignoring case) in one run, each with its own saved settings. List the evals a tag selects with `GET /v2/evals?tag=`. Cannot be combined with `eval_id` or `eval_ids`.
 	EvalTag *string `json:"eval_tag,omitzero"`
+	// The Agent Experience surface (`custom`, `api`, `sdk`, `mcp`, `cli`, `skills` or `docs`). Without `prompts` it is the group-run form: runs every saved eval under this surface in one run, each with its own saved settings, and with `eval_tag` only that surface's evals carrying the tag (list them with `GET /v2/evals?surface=`). With `prompts` (direct create-and-run) it is the surface of the eval the run creates, as on `POST /v2/evals`. Cannot be sent with `eval_id` or `eval_ids`: a saved eval keeps its own surface.
+	Surface *CreateV2EvalRunRequestSurface `json:"surface,omitzero"`
+	// Direct create-and-run form only. What the eval the run creates covers, as on `POST /v2/evals`: What the eval covers: tool, command, endpoint or method names (or ids from `GET /v2/surfaces/{surface_id}/entries`) for `mcp`, `cli`, `api` and `sdk` evals, or docs page paths for `docs` evals. Required for `mcp`, `cli`, `api` and `sdk`.
+	Covers []string `json:"covers,omitzero"`
 	// Direct create-and-run form only. Display name for the durable eval. Defaults to the first prompt.
 	Name *string `json:"name,omitzero"`
 	// Task prompts. Required in direct mode; in saved mode, replaces saved prompts for this launch. CLI clients expose repeatable `--prompt`.
@@ -191,6 +238,20 @@ func (c *CreateV2EvalRunRequest) GetEvalTag() *string {
 		return nil
 	}
 	return c.EvalTag
+}
+
+func (c *CreateV2EvalRunRequest) GetSurface() *CreateV2EvalRunRequestSurface {
+	if c == nil {
+		return nil
+	}
+	return c.Surface
+}
+
+func (c *CreateV2EvalRunRequest) GetCovers() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Covers
 }
 
 func (c *CreateV2EvalRunRequest) GetName() *string {

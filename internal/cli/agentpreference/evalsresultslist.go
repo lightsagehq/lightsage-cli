@@ -25,7 +25,7 @@ var evalsResultsListCmdMeta = []flagutil.FlagMeta{
 func initEvalsResultsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "evals-results-list [eval-id]",
-		Short:   "List Results",
+		Short:   "List Agent Preference Eval Results",
 		Long:    "Returns recorded attempts for an Agent Preference eval, newest first, each with whether your company won, lost, or tied against the competitor.",
 		Example: "  lightsage agent-preference evals-results-list --eval-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

@@ -17,13 +17,14 @@ import (
 var summaryCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "days", FieldPath: "Days", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 30, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 90, Description: "Days up to today (UTC) to cover. The response also covers the same number of days before."},
 	{FlagName: "eval-id", Shorthand: "e", FieldPath: "EvalID", Kind: flagutil.FlagKindString, Optional: true, Description: "Only this eval. Leave out for every eval."},
+	{FlagName: "surface", Shorthand: "s", FieldPath: "Surface", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"custom", "api", "sdk", "mcp", "cli", "skills", "docs"}, Description: "Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: 'docs' (your docs), 'mcp' (an MCP server's tools), 'cli' (a CLI's commands), 'api' (a REST API), 'sdk' (an SDK) and 'skills' (agent skills); 'custom' is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. (options: custom, api, sdk, mcp, cli, skills, docs)"},
 }
 
 // initSummaryCmd initializes the summary command.
 func initSummaryCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "summary",
-		Short:   "Retrieve Summary",
+		Short:   "Retrieve Eval Results Summary",
 		Long:    "Start here for any question about how evals are doing. Returns, in one call, totals for the last `days` days and the same number of days before: for every eval and every agent (harness and model), the attempts, pass rate, average agent time and average tool calls, and how the pass rate changed. Answers which evals got worse and which agents fail most without retrieving runs one at a time. To see the individual results behind the current period's figures and the judge's reasons, use `GET /v2/eval-results` with the same `days`; results from the previous period are not listed.",
 		Example: "  lightsage eval-results summary",
 		Args:    cobra.NoArgs,

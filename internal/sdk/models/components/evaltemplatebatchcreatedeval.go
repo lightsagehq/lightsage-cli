@@ -7,13 +7,42 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
 )
 
+type EvalTemplateBatchCreatedEvalSurface string
+
+const (
+	EvalTemplateBatchCreatedEvalSurfaceCustom EvalTemplateBatchCreatedEvalSurface = "custom"
+	EvalTemplateBatchCreatedEvalSurfaceAPI    EvalTemplateBatchCreatedEvalSurface = "api"
+	EvalTemplateBatchCreatedEvalSurfaceSDK    EvalTemplateBatchCreatedEvalSurface = "sdk"
+	EvalTemplateBatchCreatedEvalSurfaceMcp    EvalTemplateBatchCreatedEvalSurface = "mcp"
+	EvalTemplateBatchCreatedEvalSurfaceCli    EvalTemplateBatchCreatedEvalSurface = "cli"
+	EvalTemplateBatchCreatedEvalSurfaceSkills EvalTemplateBatchCreatedEvalSurface = "skills"
+	EvalTemplateBatchCreatedEvalSurfaceDocs   EvalTemplateBatchCreatedEvalSurface = "docs"
+)
+
+func (e EvalTemplateBatchCreatedEvalSurface) ToPointer() *EvalTemplateBatchCreatedEvalSurface {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *EvalTemplateBatchCreatedEvalSurface) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "custom", "api", "sdk", "mcp", "cli", "skills", "docs":
+			return true
+		}
+	}
+	return false
+}
+
 type EvalTemplateBatchCreatedEval struct {
-	ID             string                                    `json:"id"`
-	EvalID         optionalnullable.OptionalNullable[string] `json:"eval_id,omitzero"`
-	Name           string                                    `json:"name"`
-	Prompt         string                                    `json:"prompt"`
-	CompetitorID   optionalnullable.OptionalNullable[string] `json:"competitor_id,omitzero"`
-	CompetitorName optionalnullable.OptionalNullable[string] `json:"competitor_name,omitzero"`
+	ID     string                                    `json:"id"`
+	EvalID optionalnullable.OptionalNullable[string] `json:"eval_id,omitzero"`
+	Name   string                                    `json:"name"`
+	Prompt string                                    `json:"prompt"`
+	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
+	Surface        optionalnullable.OptionalNullable[EvalTemplateBatchCreatedEvalSurface] `json:"surface,omitzero"`
+	CompetitorID   optionalnullable.OptionalNullable[string]                              `json:"competitor_id,omitzero"`
+	CompetitorName optionalnullable.OptionalNullable[string]                              `json:"competitor_name,omitzero"`
 }
 
 func (e *EvalTemplateBatchCreatedEval) GetID() string {
@@ -42,6 +71,13 @@ func (e *EvalTemplateBatchCreatedEval) GetPrompt() string {
 		return ""
 	}
 	return e.Prompt
+}
+
+func (e *EvalTemplateBatchCreatedEval) GetSurface() optionalnullable.OptionalNullable[EvalTemplateBatchCreatedEvalSurface] {
+	if e == nil {
+		return nil
+	}
+	return e.Surface
 }
 
 func (e *EvalTemplateBatchCreatedEval) GetCompetitorID() optionalnullable.OptionalNullable[string] {

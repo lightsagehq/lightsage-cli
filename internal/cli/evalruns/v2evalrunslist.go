@@ -17,14 +17,15 @@ import (
 var v2EvalRunsListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 25, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 100, Description: "integer value"},
 	{FlagName: "offset", FieldPath: "Offset", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "integer value"},
+	{FlagName: "surface", Shorthand: "s", FieldPath: "Surface", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"custom", "api", "sdk", "mcp", "cli", "skills", "docs"}, Description: "Only runs that covered evals under this Agent Experience surface: 'custom', 'api', 'sdk', 'mcp', 'cli', 'skills' or 'docs'. (options: custom, api, sdk, mcp, cli, skills, docs)"},
 }
 
 // initV2EvalRunsListCmd initializes the v2-eval-runs-list command.
 func initV2EvalRunsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-eval-runs-list",
-		Short:   "List Runs",
-		Long:    "Returns custom eval runs, ordered newest first, with lifecycle state and progress. Includes scheduled, onboarding, and pull request runs and runs started in the Lightsage app, as well as runs started through `POST /v2/eval-runs`. This lists runs and their status only: to see how evals did across runs, use `GET /v2/eval-results/summary` and `GET /v2/eval-results` instead of retrieving runs one at a time.",
+		Short:   "List Eval Runs",
+		Long:    "Returns custom eval runs, ordered newest first, with lifecycle state and progress. Includes scheduled, onboarding, and pull request runs and runs started in the Lightsage app, as well as runs started through `POST /v2/eval-runs`. This lists runs and their status only: to see how evals did across runs, use `GET /v2/eval-results/summary` and `GET /v2/eval-results` instead of retrieving runs one at a time. Pass `surface` to list only the runs that covered evals under one Agent Experience surface; each run lists its evals' `surfaces`.",
 		Example: "  lightsage eval-runs v2-eval-runs-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2EvalRunsListCmd,

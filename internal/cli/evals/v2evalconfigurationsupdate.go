@@ -33,7 +33,7 @@ var v2EvalConfigurationsUpdateCmdMeta = []flagutil.FlagMeta{
 func initV2EvalConfigurationsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-eval-configurations-update",
-		Short:   "Update Configuration",
+		Short:   "Update Eval Configuration",
 		Long:    "Updates an eval configuration; omitted fields remain unchanged.",
 		Example: "  lightsage evals v2-eval-configurations-update --eval-id <id> --configuration-id <id>",
 		Args:    cobra.NoArgs,

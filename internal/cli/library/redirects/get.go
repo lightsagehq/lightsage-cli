@@ -23,7 +23,7 @@ var getCmdMeta = []flagutil.FlagMeta{
 func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [redirect-id]",
-		Short:   "Retrieve Redirect",
+		Short:   "Retrieve Library Redirect",
 		Long:    "Returns one Library redirect.",
 		Example: "  lightsage library redirects get --redirect-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

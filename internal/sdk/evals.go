@@ -33,7 +33,7 @@ func newEvals(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *hook
 }
 
 // V2EvalsList - List Evals
-// Returns all active eval definitions owned by the organization. Agent Preference evals are not included; list them with `GET /v2/agent-preference/evals`. Pass `tag` to list only the evals carrying that tag: the evals a group run with the same `eval_tag` starts.
+// Returns all active eval definitions owned by the organization. Agent Preference evals are not included; list them with `GET /v2/agent-preference/evals`. Pass `tag` to list only the evals carrying that tag: the evals a group run with the same `eval_tag` starts. Pass `surface` to list only the evals under one Agent Experience surface.
 func (s *Evals) V2EvalsList(ctx context.Context, request *operations.V2EvalsListRequest, opts ...operations.Option) (*operations.V2EvalsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -217,7 +217,7 @@ func (s *Evals) V2EvalsList(ctx context.Context, request *operations.V2EvalsList
 }
 
 // V2EvalsCreate - Create Eval
-// Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, grounding policy, repeat count, and tags are saved with the eval. `search_grounding` supports `disabled`, `enabled`, and `default`; `default` preserves normal platform behavior. Creating the eval does not start a run and does not accept secret environment values.
+// Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, grounding policy, repeat count, and tags are saved with the eval. `surface` says what the eval tests (an MCP server, a CLI, an API, an SDK, skills, your docs, or any task) and `covers` names the tools, commands, endpoints, methods or docs pages it covers (list a connected surface's entries with `GET /v2/surfaces/{surface_id}/entries`). `search_grounding` supports `disabled`, `enabled`, and `default`; `default` preserves normal platform behavior. Creating the eval does not start a run and does not accept secret environment values.
 //
 // Evals measure how well agents complete tasks with your product. To track how agents and answer engines answer research questions, including which brands they mention and cite, run prompts with `POST /v2/prompts/runs` instead.
 func (s *Evals) V2EvalsCreate(ctx context.Context, request components.CreateV2EvalRequest, opts ...operations.Option) (*operations.V2EvalsCreateResponse, error) {
@@ -1214,7 +1214,7 @@ func (s *Evals) V2EvalsDelete(ctx context.Context, request operations.V2EvalsDel
 
 }
 
-// V2EvalConfigurationsList - List Configurations
+// V2EvalConfigurationsList - List Eval Configurations
 // Returns the saved runtime configurations for an eval, including repository, environment, and tool selections.
 func (s *Evals) V2EvalConfigurationsList(ctx context.Context, request operations.V2EvalConfigurationsListRequest, opts ...operations.Option) (*operations.V2EvalConfigurationsListResponse, error) {
 	o := operations.Options{}
@@ -1394,7 +1394,7 @@ func (s *Evals) V2EvalConfigurationsList(ctx context.Context, request operations
 
 }
 
-// V2EvalConfigurationsCreate - Create Configuration
+// V2EvalConfigurationsCreate - Create Eval Configuration
 // Creates a saved runtime configuration that pairs an eval with a repository, environment, and selected tools.
 func (s *Evals) V2EvalConfigurationsCreate(ctx context.Context, request operations.V2EvalConfigurationsCreateRequest, opts ...operations.Option) (*operations.V2EvalConfigurationsCreateResponse, error) {
 	o := operations.Options{}
@@ -1581,7 +1581,7 @@ func (s *Evals) V2EvalConfigurationsCreate(ctx context.Context, request operatio
 
 }
 
-// V2EvalConfigurationsRetrieve - Retrieve Configuration
+// V2EvalConfigurationsRetrieve - Retrieve Eval Configuration
 // Returns one saved configuration for an eval.
 func (s *Evals) V2EvalConfigurationsRetrieve(ctx context.Context, request operations.V2EvalConfigurationsRetrieveRequest, opts ...operations.Option) (*operations.V2EvalConfigurationsRetrieveResponse, error) {
 	o := operations.Options{}
@@ -1761,7 +1761,7 @@ func (s *Evals) V2EvalConfigurationsRetrieve(ctx context.Context, request operat
 
 }
 
-// V2EvalConfigurationsUpdate - Update Configuration
+// V2EvalConfigurationsUpdate - Update Eval Configuration
 // Updates an eval configuration; omitted fields remain unchanged.
 func (s *Evals) V2EvalConfigurationsUpdate(ctx context.Context, request operations.V2EvalConfigurationsUpdateRequest, opts ...operations.Option) (*operations.V2EvalConfigurationsUpdateResponse, error) {
 	o := operations.Options{}
@@ -1948,7 +1948,7 @@ func (s *Evals) V2EvalConfigurationsUpdate(ctx context.Context, request operatio
 
 }
 
-// V2EvalConfigurationsDelete - Delete Configuration
+// V2EvalConfigurationsDelete - Delete Eval Configuration
 // Permanently deletes an eval configuration and returns its last saved state.
 func (s *Evals) V2EvalConfigurationsDelete(ctx context.Context, request operations.V2EvalConfigurationsDeleteRequest, opts ...operations.Option) (*operations.V2EvalConfigurationsDeleteResponse, error) {
 	o := operations.Options{}
@@ -2136,8 +2136,8 @@ func (s *Evals) V2EvalConfigurationsDelete(ctx context.Context, request operatio
 // Send one of these flat request forms:
 //
 // - **Saved eval:** provide `eval_id`; optionally replace its prompts, persona, agents, CLIs, MCPs, setup commands, cleanup commands, starting `repository`, or runs for this launch only; the saved eval is not changed. A saved configuration can still provide repository, environment, skills, and legacy tool selections.
-// - **Group run:** provide `eval_tag` to run every saved eval carrying that tag, or `eval_ids` to run a chosen list, all in one run. Each eval uses its own saved prompts, judges, agents, and tools. Only `agent`, `runs`, `include_env_vars`, `search_grounding`, `country`, and environment variables for the launch can be sent, and they apply to every selected eval. The run returns `eval_ids` and `eval_tag`; poll and cancel it like any other run. List the evals a tag selects with `GET /v2/evals?tag=`.
-// - **Direct create-and-run:** provide `prompts`, `judges`, and `agent`. You may also provide a persona, tags, repository, write-only environment variables, saved or inline CLIs and MCP servers, skills, setup commands, and cleanup commands.
+// - **Group run:** provide `eval_tag` to run every saved eval carrying that tag, `surface` (without `prompts`) to run every saved eval under an Agent Experience surface (with `eval_tag`, only that surface's evals carrying the tag), or `eval_ids` to run a chosen list, all in one run. Each eval uses its own saved prompts, judges, agents, and tools. Only `agent`, `runs`, `include_env_vars`, `search_grounding`, `country`, and environment variables for the launch can be sent, and they apply to every selected eval. The run returns `eval_ids` and `eval_tag`; poll and cancel it like any other run. List the evals a tag selects with `GET /v2/evals?tag=`.
+// - **Direct create-and-run:** provide `prompts`, `judges`, and `agent`. You may also provide `surface` and `covers` for the eval it creates (as on `POST /v2/evals`), a persona, tags, repository, write-only environment variables, saved or inline CLIs and MCP servers, skills, setup commands, and cleanup commands.
 //
 // The run fans out across prompts × agents × runs. Persona is shared metadata and does not multiply attempts. No separate `mode` field is required. If the organization lacks the estimated credits, the request fails with `402` before dispatching work. To check a request and see its attempts and estimated credits without starting it, send the same body to `POST /v2/eval-runs/preview`.
 //

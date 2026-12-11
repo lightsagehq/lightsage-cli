@@ -50,6 +50,10 @@ func Float64(f float64) *float64 { return &f }
 func Pointer[T any](v T) *T { return &v }
 
 // Lightsage Public API: Public API for Lightsage CLI and external integrations.
+//
+// ## Rate limits
+//
+// Every response carries the IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers). `RateLimit-Policy` lists the quota for the call, for example `"read";q=600;w=60` (600 requests per 60 seconds, per API key); responses that no single policy covers, such as `GET /v2/status` or a `401`, list every policy. On authenticated calls `RateLimit` gives the quota left and the seconds until it resets, for example `"read";a=599;w=42`. A `429` adds `Retry-After` in seconds, which takes precedence. The older `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (Unix time in milliseconds) headers are sent alongside `RateLimit`. If the quota cannot be checked, the call still succeeds and `RateLimit` and the older headers are left out, so treat them as optional.
 type Lightsage struct {
 	SDKVersion string
 	// Check API availability and validate the calling API key.
@@ -61,8 +65,9 @@ type Lightsage struct {
 	// Review ranked opportunities computed from prompt visibility results.
 	Opportunities *Opportunities
 	// Manage the persisted action queue and task lifecycle.
-	Tasks   *Tasks
-	Library *Library
+	Tasks         *Tasks
+	EvalAnalytics *EvalAnalytics
+	Library       *Library
 	// Review website audit results and page-level findings.
 	SiteAudits *SiteAudits
 	// See which coding agents, AI bots, and people visit your tracked sites, which pages they read, which pages return errors, and where the visits come from.
@@ -87,7 +92,8 @@ type Lightsage struct {
 	// List reusable command-line interfaces without exposing setup commands.
 	CLIs *CLIs
 	// List reusable skills available to workflows and evals.
-	Skills *Skills
+	Skills   *Skills
+	Surfaces *Surfaces
 
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
@@ -163,10 +169,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.11.29",
+		SDKVersion: "0.11.30",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.11.29 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.11.29",
+			UserAgent:         "speakeasy-sdk/go 0.11.30 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
+			SDKVersion:        "0.11.30",
 			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
@@ -189,6 +195,7 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.Prompts = newPrompts(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Opportunities = newOpportunities(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Tasks = newTasks(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.EvalAnalytics = newEvalAnalytics(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Library = newLibrary(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.SiteAudits = newSiteAudits(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AgentAnalytics = newAgentAnalytics(sdk, sdk.sdkConfiguration, sdk.hooks)
@@ -204,6 +211,7 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.MCPServers = newMCPServers(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.CLIs = newCLIs(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Skills = newSkills(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Surfaces = newSurfaces(sdk, sdk.sdkConfiguration, sdk.hooks)
 
 	return sdk
 }

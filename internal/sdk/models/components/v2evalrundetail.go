@@ -8,6 +8,33 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type V2EvalRunDetailSurface string
+
+const (
+	V2EvalRunDetailSurfaceCustom V2EvalRunDetailSurface = "custom"
+	V2EvalRunDetailSurfaceAPI    V2EvalRunDetailSurface = "api"
+	V2EvalRunDetailSurfaceSDK    V2EvalRunDetailSurface = "sdk"
+	V2EvalRunDetailSurfaceMcp    V2EvalRunDetailSurface = "mcp"
+	V2EvalRunDetailSurfaceCli    V2EvalRunDetailSurface = "cli"
+	V2EvalRunDetailSurfaceSkills V2EvalRunDetailSurface = "skills"
+	V2EvalRunDetailSurfaceDocs   V2EvalRunDetailSurface = "docs"
+)
+
+func (e V2EvalRunDetailSurface) ToPointer() *V2EvalRunDetailSurface {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *V2EvalRunDetailSurface) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "custom", "api", "sdk", "mcp", "cli", "skills", "docs":
+			return true
+		}
+	}
+	return false
+}
+
 type V2EvalRunDetail struct {
 	// Run ID to use when polling eval-run status.
 	ID string `json:"id"`
@@ -20,8 +47,10 @@ type V2EvalRunDetail struct {
 	// Every saved eval the run covers. A group run (`eval_tag` or `eval_ids`) lists each selected eval; `eval_id` is then empty.
 	EvalIds []string `json:"eval_ids,omitzero"`
 	// Tag that selected the evals of a group run.
-	EvalTag         optionalnullable.OptionalNullable[string] `json:"eval_tag,omitzero"`
-	ConfigurationID optionalnullable.OptionalNullable[string] `json:"configuration_id,omitzero"`
+	EvalTag optionalnullable.OptionalNullable[string] `json:"eval_tag,omitzero"`
+	// The Agent Experience surface of the evals the run covers. Null when they are under different surfaces; each eval's `surface` is then in `evals`.
+	Surface         optionalnullable.OptionalNullable[V2EvalRunDetailSurface] `json:"surface,omitzero"`
+	ConfigurationID optionalnullable.OptionalNullable[string]                 `json:"configuration_id,omitzero"`
 	// Perspective applied to every attempt in this simulation.
 	Persona optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
 	// Runnable agents selected for this simulation.
@@ -103,6 +132,13 @@ func (v *V2EvalRunDetail) GetEvalTag() optionalnullable.OptionalNullable[string]
 		return nil
 	}
 	return v.EvalTag
+}
+
+func (v *V2EvalRunDetail) GetSurface() optionalnullable.OptionalNullable[V2EvalRunDetailSurface] {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 func (v *V2EvalRunDetail) GetConfigurationID() optionalnullable.OptionalNullable[string] {

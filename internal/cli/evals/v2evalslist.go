@@ -16,6 +16,7 @@ import (
 
 var v2EvalsListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "tag", Shorthand: "t", FieldPath: "Tag", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, Description: "Only evals carrying this tag, matched ignoring case."},
+	{FlagName: "surface", Shorthand: "s", FieldPath: "Surface", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"custom", "api", "sdk", "mcp", "cli", "skills", "docs"}, Description: "Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: 'docs' (your docs), 'mcp' (an MCP server's tools), 'cli' (a CLI's commands), 'api' (a REST API), 'sdk' (an SDK) and 'skills' (agent skills); 'custom' is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. (options: custom, api, sdk, mcp, cli, skills, docs)"},
 }
 
 // initV2EvalsListCmd initializes the v2-evals-list command.
@@ -23,7 +24,7 @@ func initV2EvalsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-evals-list",
 		Short:   "List Evals",
-		Long:    "Returns all active eval definitions owned by the organization. Agent Preference evals are not included; list them with `GET /v2/agent-preference/evals`. Pass `tag` to list only the evals carrying that tag: the evals a group run with the same `eval_tag` starts.",
+		Long:    "Returns all active eval definitions owned by the organization. Agent Preference evals are not included; list them with `GET /v2/agent-preference/evals`. Pass `tag` to list only the evals carrying that tag: the evals a group run with the same `eval_tag` starts. Pass `surface` to list only the evals under one Agent Experience surface.",
 		Example: "  lightsage evals v2-evals-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2EvalsListCmd,

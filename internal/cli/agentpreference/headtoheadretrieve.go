@@ -22,7 +22,7 @@ var headToHeadRetrieveCmdMeta = []flagutil.FlagMeta{
 func initHeadToHeadRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "head-to-head-retrieve",
-		Short:   "Retrieve Head To Head",
+		Short:   "Retrieve Agent Preference Head-to-Head Record",
 		Long:    "Returns how often agents recommended your company over each tracked competitor: wins, losses, ties, and win rate per competitor plus a combined record. Calculated from the most recent attempts across all Agent Preference evals, up to `limit`; `truncated` reports whether older attempts were left out.",
 		Example: "  lightsage agent-preference head-to-head-retrieve",
 		Args:    cobra.NoArgs,

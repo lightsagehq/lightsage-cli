@@ -4,13 +4,59 @@
 package operations
 
 import (
+	"encoding/json"
+	"fmt"
 	"github.com/lightsagehq/cli/internal/sdk/models/components"
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+// V2EvalRunsListSurface - Only runs that covered evals under this Agent Experience surface: `custom`, `api`, `sdk`, `mcp`, `cli`, `skills` or `docs`.
+type V2EvalRunsListSurface string
+
+const (
+	V2EvalRunsListSurfaceCustom V2EvalRunsListSurface = "custom"
+	V2EvalRunsListSurfaceAPI    V2EvalRunsListSurface = "api"
+	V2EvalRunsListSurfaceSDK    V2EvalRunsListSurface = "sdk"
+	V2EvalRunsListSurfaceMcp    V2EvalRunsListSurface = "mcp"
+	V2EvalRunsListSurfaceCli    V2EvalRunsListSurface = "cli"
+	V2EvalRunsListSurfaceSkills V2EvalRunsListSurface = "skills"
+	V2EvalRunsListSurfaceDocs   V2EvalRunsListSurface = "docs"
+)
+
+func (e V2EvalRunsListSurface) ToPointer() *V2EvalRunsListSurface {
+	return &e
+}
+func (e *V2EvalRunsListSurface) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "custom":
+		fallthrough
+	case "api":
+		fallthrough
+	case "sdk":
+		fallthrough
+	case "mcp":
+		fallthrough
+	case "cli":
+		fallthrough
+	case "skills":
+		fallthrough
+	case "docs":
+		*e = V2EvalRunsListSurface(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for V2EvalRunsListSurface: %v", v)
+	}
+}
+
 type V2EvalRunsListRequest struct {
 	Limit  *int64 `default:"25" queryParam:"style=form,explode=true,name=limit"`
 	Offset *int64 `default:"0" queryParam:"style=form,explode=true,name=offset"`
+	// Only runs that covered evals under this Agent Experience surface: `custom`, `api`, `sdk`, `mcp`, `cli`, `skills` or `docs`.
+	Surface *V2EvalRunsListSurface `queryParam:"style=form,explode=true,name=surface"`
 }
 
 func (v V2EvalRunsListRequest) MarshalJSON() ([]byte, error) {
@@ -36,6 +82,13 @@ func (v *V2EvalRunsListRequest) GetOffset() *int64 {
 		return nil
 	}
 	return v.Offset
+}
+
+func (v *V2EvalRunsListRequest) GetSurface() *V2EvalRunsListSurface {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 // #region class-body-v2evalrunslistrequest

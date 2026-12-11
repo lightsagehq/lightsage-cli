@@ -23,7 +23,7 @@ var evalsRetrieveCmdMeta = []flagutil.FlagMeta{
 func initEvalsRetrieveCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "evals-retrieve [eval-id]",
-		Short:   "Retrieve Eval",
+		Short:   "Retrieve Agent Preference Eval",
 		Long:    "Returns one Agent Preference eval.",
 		Example: "  lightsage agent-preference evals-retrieve --eval-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

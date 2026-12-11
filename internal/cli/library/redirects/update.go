@@ -25,7 +25,7 @@ var updateCmdMeta = []flagutil.FlagMeta{
 func initUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "update [redirect-id]",
-		Short:   "Update Redirect",
+		Short:   "Update Library Redirect",
 		Long:    "Renames a Library redirect or changes the day it went live; omitted fields remain unchanged.",
 		Example: "  lightsage library redirects update --redirect-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

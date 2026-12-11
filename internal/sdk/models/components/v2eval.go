@@ -242,6 +242,33 @@ func (u V2EvalMcp) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("could not marshal union type V2EvalMcp: all fields are null")
 }
 
+type V2EvalSurface string
+
+const (
+	V2EvalSurfaceCustom V2EvalSurface = "custom"
+	V2EvalSurfaceAPI    V2EvalSurface = "api"
+	V2EvalSurfaceSDK    V2EvalSurface = "sdk"
+	V2EvalSurfaceMcp    V2EvalSurface = "mcp"
+	V2EvalSurfaceCli    V2EvalSurface = "cli"
+	V2EvalSurfaceSkills V2EvalSurface = "skills"
+	V2EvalSurfaceDocs   V2EvalSurface = "docs"
+)
+
+func (e V2EvalSurface) ToPointer() *V2EvalSurface {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *V2EvalSurface) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "custom", "api", "sdk", "mcp", "cli", "skills", "docs":
+			return true
+		}
+	}
+	return false
+}
+
 type V2Eval struct {
 	ID      string   `json:"id"`
 	Name    string   `json:"name"`
@@ -260,9 +287,13 @@ type V2Eval struct {
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
 	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
-	Country   optionalnullable.OptionalNullable[string] `json:"country,omitzero"`
-	Runs      *int64                                    `default:"1" json:"runs"`
-	Tags      []string                                  `json:"tags,omitzero"`
+	Country optionalnullable.OptionalNullable[string] `json:"country,omitzero"`
+	Runs    *int64                                    `default:"1" json:"runs"`
+	Tags    []string                                  `json:"tags,omitzero"`
+	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
+	Surface optionalnullable.OptionalNullable[V2EvalSurface] `json:"surface,omitzero"`
+	// Tool, command, endpoint or method names, or docs page paths, the eval covers.
+	Covers    []string                                  `json:"covers,omitzero"`
 	CreatedAt optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
 	UpdatedAt optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
 }
@@ -388,6 +419,20 @@ func (v *V2Eval) GetTags() []string {
 		return nil
 	}
 	return v.Tags
+}
+
+func (v *V2Eval) GetSurface() optionalnullable.OptionalNullable[V2EvalSurface] {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
+}
+
+func (v *V2Eval) GetCovers() []string {
+	if v == nil {
+		return nil
+	}
+	return v.Covers
 }
 
 func (v *V2Eval) GetCreatedAt() optionalnullable.OptionalNullable[string] {

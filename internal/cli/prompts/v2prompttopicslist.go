@@ -16,7 +16,7 @@ import (
 func initV2PromptTopicsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompt-topics-list",
-		Short:   "List Topics",
+		Short:   "List Prompt Topics",
 		Long:    "Returns all prompt topics available to the organization.",
 		Example: "  lightsage prompts v2-prompt-topics-list",
 		Args:    cobra.NoArgs,

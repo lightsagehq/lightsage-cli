@@ -33,7 +33,7 @@ var v2EvalConfigurationsCreateCmdMeta = []flagutil.FlagMeta{
 func initV2EvalConfigurationsCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-eval-configurations-create [eval-id]",
-		Short:   "Create Configuration",
+		Short:   "Create Eval Configuration",
 		Long:    "Creates a saved runtime configuration that pairs an eval with a repository, environment, and selected tools.",
 		Example: "  lightsage evals v2-eval-configurations-create --eval-id <id> --name <value>",
 		Args:    flagutil.PositionalFlagArgs,

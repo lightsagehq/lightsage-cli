@@ -24,7 +24,7 @@ var v2PromptTopicsUpdateCmdMeta = []flagutil.FlagMeta{
 func initV2PromptTopicsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompt-topics-update [topic-id]",
-		Short:   "Update Topic",
+		Short:   "Update Prompt Topic",
 		Long:    "Renames a prompt topic and returns the updated topic.",
 		Example: "  lightsage prompts v2-prompt-topics-update --topic-id <id> --name <value>",
 		Args:    flagutil.PositionalFlagArgs,

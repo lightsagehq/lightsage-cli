@@ -24,7 +24,7 @@ var insightsCmdMeta = []flagutil.FlagMeta{
 func initInsightsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "insights [page-id]",
-		Short:   "Page Insights",
+		Short:   "Retrieve Library Page Insights",
 		Long:    "Returns a page's citations and agent visits per day, the last period against the one before, citations by AI platform and its trend. Counts run through yesterday.",
 		Example: "  lightsage library pages insights --page-id <id>",
 		Args:    flagutil.PositionalFlagArgs,

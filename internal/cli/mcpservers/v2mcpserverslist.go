@@ -16,7 +16,7 @@ import (
 func initV2McpServersListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-mcp-servers-list",
-		Short:   "List Mcp Servers",
+		Short:   "List MCP Servers",
 		Long:    "Returns reusable MCP servers without exposing credentials or secret values.",
 		Example: "  lightsage MCP-servers v2-mcp-servers-list",
 		Args:    cobra.NoArgs,

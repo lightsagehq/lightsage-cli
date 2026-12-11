@@ -23,7 +23,7 @@ var v2PromptTopicsCreateCmdMeta = []flagutil.FlagMeta{
 func initV2PromptTopicsCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompt-topics-create",
-		Short:   "Create Topic",
+		Short:   "Create Prompt Topic",
 		Long:    "Creates a prompt topic and returns the saved topic.",
 		Example: "  lightsage prompts v2-prompt-topics-create --name <value>",
 		Args:    cobra.NoArgs,

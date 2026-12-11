@@ -23,7 +23,7 @@ var listCmdMeta = []flagutil.FlagMeta{
 func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
-		Short:   "List Redirects",
+		Short:   "List Library Redirects",
 		Long:    "Returns redirects recorded in the Library, newest first, each with whether agents that ask for the old address are now redirected.",
 		Example: "  lightsage library redirects list",
 		Args:    cobra.NoArgs,

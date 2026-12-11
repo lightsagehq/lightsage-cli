@@ -187,7 +187,7 @@ func (s *Agents) V2AgentsList(ctx context.Context, opts ...operations.Option) (*
 
 }
 
-// V2CountriesList - List Countries
+// V2CountriesList - List Eval Run Countries
 // Returns the countries an eval's agents can run from, and the country evals run from when they set none. Pass a code as `country` to `POST /v2/evals`, `PATCH /v2/evals/{eval_id}`, an eval configuration or `POST /v2/eval-runs` to run the agents with that country's time zone and an internet address there.
 func (s *Agents) V2CountriesList(ctx context.Context, opts ...operations.Option) (*operations.V2CountriesListResponse, error) {
 	o := operations.Options{}

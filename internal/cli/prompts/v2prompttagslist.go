@@ -16,7 +16,7 @@ import (
 func initV2PromptTagsListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-prompt-tags-list",
-		Short:   "List Tags",
+		Short:   "List Prompt Tags",
 		Long:    "Returns the organization's prompt tags. Set tags on a prompt by name with `tags` on `POST /v2/prompts` or `PATCH /v2/prompts/{prompt_id}`; a name with no match creates the tag.",
 		Example: "  lightsage prompts v2-prompt-tags-list",
 		Args:    cobra.NoArgs,

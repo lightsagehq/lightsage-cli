@@ -8,6 +8,33 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+type V2EvalRunPreviewSurface string
+
+const (
+	V2EvalRunPreviewSurfaceCustom V2EvalRunPreviewSurface = "custom"
+	V2EvalRunPreviewSurfaceAPI    V2EvalRunPreviewSurface = "api"
+	V2EvalRunPreviewSurfaceSDK    V2EvalRunPreviewSurface = "sdk"
+	V2EvalRunPreviewSurfaceMcp    V2EvalRunPreviewSurface = "mcp"
+	V2EvalRunPreviewSurfaceCli    V2EvalRunPreviewSurface = "cli"
+	V2EvalRunPreviewSurfaceSkills V2EvalRunPreviewSurface = "skills"
+	V2EvalRunPreviewSurfaceDocs   V2EvalRunPreviewSurface = "docs"
+)
+
+func (e V2EvalRunPreviewSurface) ToPointer() *V2EvalRunPreviewSurface {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *V2EvalRunPreviewSurface) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "custom", "api", "sdk", "mcp", "cli", "skills", "docs":
+			return true
+		}
+	}
+	return false
+}
+
 type V2EvalRunPreview struct {
 	// The saved eval of a saved-run request.
 	EvalID optionalnullable.OptionalNullable[string] `json:"eval_id,omitzero"`
@@ -15,6 +42,8 @@ type V2EvalRunPreview struct {
 	EvalIds []string `json:"eval_ids,omitzero"`
 	// Tag that selected the evals of a group run.
 	EvalTag optionalnullable.OptionalNullable[string] `json:"eval_tag,omitzero"`
+	// The Agent Experience surface of the evals the run covers. Null when they are under different surfaces; each eval's `surface` is then in `evals`.
+	Surface optionalnullable.OptionalNullable[V2EvalRunPreviewSurface] `json:"surface,omitzero"`
 	// Each eval the run would cover, with the agents it would run.
 	Evals []V2EvalRunPreviewEval `json:"evals,omitzero"`
 	// Every agent the run would use, across all evals.
@@ -59,6 +88,13 @@ func (v *V2EvalRunPreview) GetEvalTag() optionalnullable.OptionalNullable[string
 		return nil
 	}
 	return v.EvalTag
+}
+
+func (v *V2EvalRunPreview) GetSurface() optionalnullable.OptionalNullable[V2EvalRunPreviewSurface] {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 func (v *V2EvalRunPreview) GetEvals() []V2EvalRunPreviewEval {

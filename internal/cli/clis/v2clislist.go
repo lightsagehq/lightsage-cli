@@ -16,7 +16,7 @@ import (
 func initV2ClisListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-clis-list",
-		Short:   "List Clis",
+		Short:   "List CLIs",
 		Long:    "Returns reusable CLIs without exposing setup or installation commands.",
 		Example: "  lightsage clis v2-clis-list",
 		Args:    cobra.NoArgs,

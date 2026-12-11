@@ -10,6 +10,48 @@ import (
 	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
 )
 
+// V2EvalResultsListSurface - Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
+type V2EvalResultsListSurface string
+
+const (
+	V2EvalResultsListSurfaceCustom V2EvalResultsListSurface = "custom"
+	V2EvalResultsListSurfaceAPI    V2EvalResultsListSurface = "api"
+	V2EvalResultsListSurfaceSDK    V2EvalResultsListSurface = "sdk"
+	V2EvalResultsListSurfaceMcp    V2EvalResultsListSurface = "mcp"
+	V2EvalResultsListSurfaceCli    V2EvalResultsListSurface = "cli"
+	V2EvalResultsListSurfaceSkills V2EvalResultsListSurface = "skills"
+	V2EvalResultsListSurfaceDocs   V2EvalResultsListSurface = "docs"
+)
+
+func (e V2EvalResultsListSurface) ToPointer() *V2EvalResultsListSurface {
+	return &e
+}
+func (e *V2EvalResultsListSurface) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "custom":
+		fallthrough
+	case "api":
+		fallthrough
+	case "sdk":
+		fallthrough
+	case "mcp":
+		fallthrough
+	case "cli":
+		fallthrough
+	case "skills":
+		fallthrough
+	case "docs":
+		*e = V2EvalResultsListSurface(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for V2EvalResultsListSurface: %v", v)
+	}
+}
+
 // Result - `passed`, `failed` (graded and did not pass) or `errored` (never graded).
 type Result string
 
@@ -45,6 +87,8 @@ type V2EvalResultsListRequest struct {
 	Days *int64 `default:"30" queryParam:"style=form,explode=true,name=days"`
 	// Only this eval.
 	EvalID *string `queryParam:"style=form,explode=true,name=eval_id"`
+	// Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
+	Surface *V2EvalResultsListSurface `queryParam:"style=form,explode=true,name=surface"`
 	// Only this agent ID (`harness:model`), as `GET /v2/eval-results/summary` names it.
 	Agent *string `queryParam:"style=form,explode=true,name=agent"`
 	// `passed`, `failed` (graded and did not pass) or `errored` (never graded).
@@ -78,6 +122,13 @@ func (v *V2EvalResultsListRequest) GetEvalID() *string {
 		return nil
 	}
 	return v.EvalID
+}
+
+func (v *V2EvalResultsListRequest) GetSurface() *V2EvalResultsListSurface {
+	if v == nil {
+		return nil
+	}
+	return v.Surface
 }
 
 func (v *V2EvalResultsListRequest) GetAgent() *string {
