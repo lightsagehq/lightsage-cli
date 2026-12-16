@@ -3,9 +3,9 @@
 # This script downloads and installs the latest version of the lightsage CLI
 #
 # Usage:
-#   iwr -useb https://raw.githubusercontent.com/lightsagehq/cli/main/scripts/install.ps1 | iex
+#   iwr -useb https://raw.githubusercontent.com/lightsagehq/lightsage-cli/main/scripts/install.ps1 | iex
 #   or
-#   Invoke-WebRequest -Uri https://raw.githubusercontent.com/lightsagehq/cli/main/scripts/install.ps1 -UseBasicParsing | Invoke-Expression
+#   Invoke-WebRequest -Uri https://raw.githubusercontent.com/lightsagehq/lightsage-cli/main/scripts/install.ps1 -UseBasicParsing | Invoke-Expression
 #
 # Options:
 #   $env:CLI_INSTALL_DIR - Installation directory (default: $env:LOCALAPPDATA\Programs\lightsage)
@@ -16,7 +16,7 @@
 param()
 
 # Configuration
-$Repo = "lightsagehq/cli"
+$Repo = "lightsagehq/lightsage-cli"
 $BinaryName = "lightsage.exe"
 $DefaultInstallDir = Join-Path $env:LOCALAPPDATA "Programs\lightsage"
 $InstallDir = if ($env:CLI_INSTALL_DIR) { $env:CLI_INSTALL_DIR } else { $DefaultInstallDir }
