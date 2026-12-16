@@ -5,14 +5,14 @@ management:
   docVersion: 1.0.0
   speakeasyVersion: 1.800.1
   generationVersion: 2.943.0
-  releaseVersion: 0.11.30
-  configChecksum: 989b5cb8f12d60c2ae4402ea7e32e209
-  repoURL: https://github.com/lightsagehq/cli.git
-  installationURL: https://github.com/lightsagehq/cli
+  releaseVersion: 0.12.0
+  configChecksum: 70eb335896377f66e25cc570a7812918
+  repoURL: https://github.com/lightsagehq/lightsage-cli.git
+  installationURL: https://github.com/lightsagehq/lightsage-cli
 persistentEdits:
-  generation_id: e17ae095-cdca-4f83-8fd8-4e90d5a8ece0
-  pristine_commit_hash: 94ccc8337acf3f1c3a77ddb2dfceacab23294604
-  pristine_tree_hash: 3ba78d3b95b31bf2441cdcb8f6a2205c607af51c
+  generation_id: e18a5165-0fc7-4c78-b131-afdc57a64f3d
+  pristine_commit_hash: 56d0304ae403bf50199c2ec2bc759bd6a40cb931
+  pristine_tree_hash: 4ba18415c7280b3bce54379200343511c77d3017
 features:
   cli:
     additionalProperties: 0.0.1
@@ -567,8 +567,8 @@ trackedFiles:
     pristine_git_object: b936b7dd992a6d3d13ebd8236e8a191472687831
   internal/cli/version.go:
     id: 7b0665492f72
-    last_write_checksum: sha1:73c3e161362a8074bc82919c8f21b887b5ce178f
-    pristine_git_object: 1df1594a8812f9a6026f61e7c181400b5ae85e70
+    last_write_checksum: sha1:6b00b8f55ee4544ec652ca17d7f4094538479a9f
+    pristine_git_object: 78980ac19806f75d1ba0bf0180f49914a9ecc044
   internal/cli/visibility/root.go:
     id: 1353c0743b5d
     last_write_checksum: sha1:2d2f3a4bdb9d79b67e157093de50ffa6174e69c4
@@ -743,8 +743,8 @@ trackedFiles:
     pristine_git_object: 07cc9fdc02a589390ef4d3a12466db1053e41268
   internal/sdk/lightsage.go:
     id: f4b8245f5509
-    last_write_checksum: sha1:7bac5fabf27d641c23646fa0c5ea026024476061
-    pristine_git_object: a0c03014412e2fd24b00adf8fef430d3d2d86023
+    last_write_checksum: sha1:af3c51750e7b713b341479075ee25b06f2335435
+    pristine_git_object: 9182b331e2c5c6a505cbc6e83a64f85573c0ecc0
   internal/sdk/mcpservers.go:
     id: 4a06d0499605
     last_write_checksum: sha1:a407d237a716c9f255952f75422f743f1f42ee27
@@ -2391,16 +2391,8 @@ trackedFiles:
     pristine_git_object: 12e36bce26f5e43d2f044823fed0eddfa109b14b
   internal/usage/schema.go:
     id: 0f40f4612437
-    last_write_checksum: sha1:c63d079d8f5d6c56c700c8bcc3ff20b7d086411e
-    pristine_git_object: baa74b9230ac539dbc20a39d87e229201c2662bf
-  scripts/install.ps1:
-    id: fee0853709e9
-    last_write_checksum: sha1:1b92aac541b2046bfdef6cf8daced4f3d4273eba
-    pristine_git_object: 0af9879832c805c16bf051444aba6a88539bacd5
-  scripts/install.sh:
-    id: 1f022802374d
-    last_write_checksum: sha1:9d1560b0b6a5293e5421fdda2f01f17db87ea4d2
-    pristine_git_object: 4f7798eb338ab4a43f821890fdea7fcf68d3833d
+    last_write_checksum: sha1:975997a5336299d70658b195a4119fd74f7a7718
+    pristine_git_object: fed8fe5e8a35dc28abb240529d5a3dc56193d99c
 examples:
   status_get:
     speakeasy-default-status-get:
@@ -4586,4 +4578,3 @@ examples:
         "422":
           application/json: {}
 examplesVersion: 1.0.2
-releaseNotes: "## Cli SDK Changes:\n* `Lightsage.Evals.V2EvalsBatchCreate()`: \n  *  `request.Request.Evals[]` **Changed** (Breaking ⚠️)\n  *  `response.Results[].Base.Surface` **Added**\n* `Lightsage.Evals.V2EvalsUpdate()`: \n  *  `request.Request.Body` **Changed**\n  *  `response` **Changed**\n* `Lightsage.EvalTemplates.V2EvalTemplatesDelete()`:  `response` **Changed**\n* `Lightsage.EvalAnalytics.Findings()`: **Added**\n* `Lightsage.EvalAnalytics.Coverage()`: **Added**\n* `Lightsage.EvalAnalytics.Journey()`: **Added**\n* `Lightsage.Surfaces.List()`: **Added**\n* `Lightsage.Surfaces.Entries()`: **Added**\n* `Lightsage.Evals.V2EvalsList()`: \n  *  `request.Request.Surface` **Added**\n  *  `response.Data[]` **Changed**\n* `Lightsage.Evals.V2EvalsCreate()`: \n  *  `request.Request` **Changed**\n  *  `response` **Changed**\n* `Lightsage.EvalAnalytics.Scores()`: **Added**\n* `Lightsage.Evals.V2EvalsRetrieve()`:  `response` **Changed**\n* `Lightsage.EvalAnalytics.Summary()`: **Added**\n* `Lightsage.EvalAnalytics.Failures()`: **Added**\n* `Lightsage.Evals.Preview()`: \n  *  `request.Request` **Changed**\n  *  `response` **Changed**\n* `Lightsage.Evals.V2EvalsDelete()`:  `response` **Changed**\n* `Lightsage.Evals.Cancel()`:  `response.Surface` **Added**\n* `Lightsage.Evals.Get()`:  `response` **Changed**\n* `Lightsage.EvalTemplates.V2EvalTemplatesList()`:  `response.Data[]` **Changed**\n* `Lightsage.EvalTemplates.V2EvalTemplatesCreate()`: \n  *  `request.Request` **Changed**\n  *  `response` **Changed**\n* `Lightsage.EvalTemplates.V2EvalTemplatesRetrieve()`:  `response` **Changed**\n* `Lightsage.EvalTemplates.V2EvalTemplatesUpdate()`: \n  *  `request.Request.Body` **Changed**\n  *  `response` **Changed**\n* `Lightsage.Evals.Run()`: \n  *  `request.Request` **Changed**\n  *  `response.Surface` **Added**\n* `Lightsage.EvalRuns.V2EvalRunsList()`: \n  *  `request.Request.Surface` **Added**\n  *  `response.Data[].Surface` **Added**\n* `Lightsage.EvalResults.Summary()`: \n  *  `request.Request.Surface` **Added**\n  *  `response.Evals[].Surface` **Added**\n* `Lightsage.EvalResults.List()`: \n  *  `request.Request.Surface` **Added**\n"

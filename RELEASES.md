@@ -531,3 +531,11 @@ Based on:
 - Speakeasy CLI 1.800.1 (2.943.0) https://github.com/speakeasy-api/speakeasy
 ### Generated
 - [cli v0.11.30] .
+
+## 2026-12-16 09:18:45
+### Changes
+Based on:
+- OpenAPI Doc  
+- Speakeasy CLI 1.800.1 (2.943.0) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [cli v0.12.0] .
