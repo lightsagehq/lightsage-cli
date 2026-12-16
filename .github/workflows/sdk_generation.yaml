@@ -96,6 +96,9 @@ jobs:
           # Keep generated releases on incremental patch versions.
           cli_environment_variables: |
             SPEAKEASY_BUMP_OVERRIDE=patch
+            GIT_CONFIG_COUNT=1
+            GIT_CONFIG_KEY_0=fetch.unpackLimit
+            GIT_CONFIG_VALUE_0=1000000
           enable_sdk_changelog: true
 
       - name: Log Generation Output
