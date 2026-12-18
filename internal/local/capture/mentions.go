@@ -14,7 +14,11 @@ import (
 var (
 	recommend    = regexp.MustCompile(`(?i)\b(?:i(?:'d| would)? recommend|recommend(?:ed|ation)?|go with|best (?:choice|option|pick|bet|fit)|top (?:pick|choice)|my pick|i(?:'d| would) (?:pick|choose|use|go with)|winner|bottom line|verdict)\b`)
 	numberedItem = regexp.MustCompile(`^\s*(?:#{1,6}\s*)?(?:\*\*)?(\d{1,2})[.)]\s+(.*)$`)
+	negation     = regexp.MustCompile(`(?i)(?:\b(?:not|never|cannot)\b|n['’]t\b)`)
+	clauseBreak  = regexp.MustCompile(`(?i)[,;:]|\bbut\b`)
 )
+
+const negationWindow = 4
 
 type entity struct {
 	name       string
@@ -96,6 +100,17 @@ func firstHit(found []*entity, text string, last bool) *entity {
 	return hits[0].e
 }
 
+func negated(before string) bool {
+	if breaks := clauseBreak.FindAllStringIndex(before, -1); len(breaks) > 0 {
+		before = before[breaks[len(breaks)-1][1]:]
+	}
+	words := strings.Fields(before)
+	if len(words) > negationWindow {
+		words = words[len(words)-negationWindow:]
+	}
+	return negation.MatchString(strings.Join(words, " "))
+}
+
 // BrandMentions lists the brands the text mentions, in order of first mention, with ranks and recommendations.
 func BrandMentions(text string, seq int, brand types.Brand, competitors []types.Competitor) []types.BrandMention {
 	type located struct {
@@ -135,22 +150,36 @@ func BrandMentions(text string, seq int, brand types.Brand, competitors []types.
 	}
 
 	recommended := map[*entity]bool{}
+	rejected := map[*entity]bool{}
 	for _, sentence := range Sentences(text) {
-		loc := recommend.FindStringIndex(sentence)
-		if loc == nil {
-			continue
-		}
-		pick := firstHit(found, sentence[loc[0]:], false)
-		if pick == nil {
-			pick = firstHit(found, sentence[:loc[0]], true)
-		}
-		if pick != nil {
-			recommended[pick] = true
+		cues := recommend.FindAllStringIndex(sentence, -1)
+		for i, loc := range cues {
+			end := len(sentence)
+			if i+1 < len(cues) {
+				end = cues[i+1][0]
+			}
+			pick := firstHit(found, sentence[loc[0]:end], false)
+			if pick == nil && end < len(sentence) {
+				continue
+			}
+			if pick == nil {
+				pick = firstHit(found, sentence[:loc[0]], true)
+			}
+			if negated(sentence[:loc[0]]) {
+				if pick != nil {
+					rejected[pick] = true
+				}
+				continue
+			}
+			if pick != nil {
+				recommended[pick] = true
+			}
+			break
 		}
 	}
 	if len(recommended) == 0 {
 		for _, e := range rankOrder {
-			if ranks[e] == 1 {
+			if ranks[e] == 1 && !rejected[e] {
 				recommended[e] = true
 			}
 		}

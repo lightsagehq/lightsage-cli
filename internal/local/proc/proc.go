@@ -36,7 +36,7 @@ type lineWriter struct {
 	stream  string
 	buf     *bytes.Buffer
 	text    *strings.Builder
-	pending string
+	pending []byte
 	onLine  func(string, string)
 	size    *int
 	max     int
@@ -65,18 +65,27 @@ func (w *lineWriter) Write(p []byte) (int, error) {
 	if w.onLine == nil {
 		return n, nil
 	}
-	lines := strings.Split(w.pending+string(p), "\n")
-	w.pending = lines[len(lines)-1]
-	for _, line := range lines[:len(lines)-1] {
-		w.onLine(strings.TrimSuffix(line, "\r"), w.stream)
+	for {
+		i := bytes.IndexByte(p, '\n')
+		if i < 0 {
+			break
+		}
+		w.pending = append(w.pending, p[:i]...)
+		w.emit()
+		p = p[i+1:]
 	}
+	w.pending = append(w.pending, p...)
 	return n, nil
 }
 
+func (w *lineWriter) emit() {
+	w.onLine(string(bytes.TrimSuffix(w.pending, []byte("\r"))), w.stream)
+	w.pending = w.pending[:0]
+}
+
 func (w *lineWriter) flush() {
-	if w.onLine != nil && w.pending != "" {
-		w.onLine(strings.TrimSuffix(w.pending, "\r"), w.stream)
-		w.pending = ""
+	if w.onLine != nil && len(w.pending) > 0 {
+		w.emit()
 	}
 }
 

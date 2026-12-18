@@ -283,7 +283,8 @@ func hasExperience(card *types.Scorecard) bool {
 	return false
 }
 
-// ComparePair picks the two sessions to compare. It defaults to the newest two that ran Agent Experience evals.
+// ComparePair picks the two sessions to compare. It defaults to the newest two that ran Agent Experience evals;
+// given only a before session, it compares that with the newest later one that did.
 func (s *Store) ComparePair(beforeID, afterID string) (before, after StoredSession, err error) {
 	if beforeID != "" && afterID != "" {
 		if before, err = s.loadScored(beforeID); err != nil {
@@ -294,6 +295,25 @@ func (s *Store) ComparePair(beforeID, afterID string) (before, after StoredSessi
 	}
 	sessions, err := s.ListSessions()
 	if err != nil {
+		return
+	}
+	if beforeID != "" {
+		if before, err = s.loadScored(beforeID); err != nil {
+			return
+		}
+		for _, session := range sessions {
+			if session.ID == beforeID {
+				break
+			}
+			card, e := s.ReadScorecard(session.ID)
+			if e != nil {
+				return before, after, e
+			}
+			if hasExperience(card) {
+				return before, StoredSession{session, *card}, nil
+			}
+		}
+		err = errorf("No run after %s has Agent Experience evals. Run `lightsage eval run` again first", beforeID)
 		return
 	}
 	scored := []StoredSession{}

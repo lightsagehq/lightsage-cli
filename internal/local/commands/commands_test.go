@@ -18,6 +18,7 @@ import (
 	"github.com/lightsagehq/lightsage-cli/internal/local/config"
 	"github.com/lightsagehq/lightsage-cli/internal/local/draft"
 	"github.com/lightsagehq/lightsage-cli/internal/local/skill"
+	"github.com/lightsagehq/lightsage-cli/internal/local/store"
 	"github.com/lightsagehq/lightsage-cli/internal/local/testutil"
 	"github.com/lightsagehq/lightsage-cli/internal/local/types"
 	"github.com/spf13/cobra"
@@ -540,6 +541,18 @@ func TestEvalRunAndList(t *testing.T) {
 	}
 	if r := h.run("compare"); r.code != ExitUsage {
 		t.Errorf("compare with one run: %+v", r)
+	}
+	sessions, _ := store.At(h.deps.Cwd).ListSessions()
+	for range 2 {
+		if r := h.run("eval", "run", "say-hi"); r.code != 0 {
+			t.Fatalf("%+v", r)
+		}
+	}
+	latest, _ := store.At(h.deps.Cwd).ListSessions()
+	r = h.run("compare", sessions[0].ID, "-o", "json")
+	var pair struct{ Before, After struct{ SessionID string } }
+	if r.code != 0 || json.Unmarshal([]byte(r.out), &pair) != nil || pair.Before.SessionID != sessions[0].ID || pair.After.SessionID != latest[0].ID {
+		t.Errorf("compare one id: %+v", r)
 	}
 }
 

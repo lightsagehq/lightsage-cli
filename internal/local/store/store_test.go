@@ -182,6 +182,16 @@ func TestComparePair(t *testing.T) {
 	if before.Session.ID != first.ID() || after.Session.ID != second.ID() {
 		t.Fatal(before.Session.ID, after.Session.ID)
 	}
+	before, after, err = f.store.ComparePair(first.ID(), "")
+	if err != nil || before.Session.ID != first.ID() || after.Session.ID != third.ID() {
+		t.Fatal(err, before.Session.ID, after.Session.ID)
+	}
+	if _, _, err := f.store.ComparePair(third.ID(), ""); !errors.As(err, &se) {
+		t.Fatal(err)
+	}
+	if _, _, err := f.store.ComparePair("nope", ""); err == nil {
+		t.Fatal("unknown before id")
+	}
 }
 
 func TestRejectsEscapingIDs(t *testing.T) {

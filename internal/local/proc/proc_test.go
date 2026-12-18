@@ -1,9 +1,12 @@
 package proc
 
 import (
+	"bytes"
 	"context"
 	"os"
 	"slices"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -39,5 +42,19 @@ func TestRunPassesStdin(t *testing.T) {
 	res, err := Run(context.Background(), "/bin/sh", []string{"-c", "cat"}, os.Environ(), Options{Input: []byte("hello")})
 	if err != nil || string(res.Stdout) != "hello" {
 		t.Fatal(res, err)
+	}
+}
+
+func TestLineWriterJoinsLinesAcrossWrites(t *testing.T) {
+	lines := []string{}
+	size := 0
+	w := &lineWriter{mu: &sync.Mutex{}, stream: "stdout", buf: &bytes.Buffer{}, text: &strings.Builder{}, size: &size, onLine: func(l, _ string) { lines = append(lines, l) }}
+	long := strings.Repeat("a", 1<<20)
+	for _, chunk := range []string{"he", "llo\r", "\nwor", "ld\n\n", long[:1000], long[1000:], "\nlast"} {
+		w.Write([]byte(chunk))
+	}
+	w.flush()
+	if !slices.Equal(lines, []string{"hello", "world", "", long, "last"}) {
+		t.Fatal(len(lines), lines[:min(len(lines), 3)])
 	}
 }

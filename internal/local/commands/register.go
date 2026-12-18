@@ -28,7 +28,7 @@ func Register(root *cobra.Command, d *Deps) {
 	}
 
 	validate := &cobra.Command{Use: "validate", Short: "Check lightsage.yaml against the schema and rules", Args: usageArgs(cobra.NoArgs), RunE: runE(d, runValidate)}
-	compare := &cobra.Command{Use: "compare [before] [after]", Short: "Compare Agent Experience between two local runs (default: the last two)", Args: usageArgs(cobra.MaximumNArgs(2)), RunE: runE(d, runCompare)}
+	compare := &cobra.Command{Use: "compare [before] [after]", Short: "Compare Agent Experience between two local runs (default: the last two; one run compares it with the newest)", Args: usageArgs(cobra.MaximumNArgs(2)), RunE: runE(d, runCompare)}
 	judge := &cobra.Command{Use: "judge [session] [runId]", Short: "Judge a local session's saved transcripts again with your coding agent, e.g. after changing criteria", Args: usageArgs(cobra.MaximumNArgs(2)), RunE: runE(d, runJudge)}
 	judge.Flags().String("agent", "", "agent that judges (default: the judge the session used, else the first signed-in agent in lightsage.yaml)")
 	instructions := &cobra.Command{Use: "instructions [topic]", Short: "Print guidance for coding agents that use the local commands", Args: usageArgs(cobra.MaximumNArgs(1)), RunE: runE(d, runInstructions)}

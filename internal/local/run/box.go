@@ -160,7 +160,50 @@ var baseline = strings.Join([]string{
 	"git tag " + baseTag,
 }, " && ")
 
-var diffCommand = "git add -A >/dev/null 2>&1; git diff --cached --no-color --binary " + baseTag
+const (
+	diffMaxBytes = 4 << 20
+	diffIndex    = ".git/lightsage-index"
+	diffFile     = ".git/lightsage.diff"
+	addLog       = ".git/lightsage-add.log"
+	addProblems  = "^(error|fatal)|Permission denied"
+	unreadNote   = "[Lightsage could not read some files, so this diff may leave them out:]"
+)
+
+var diffCommand = workspaceDiffCommand(diffMaxBytes)
+
+const filesCommand = "GIT_INDEX_FILE=" + diffIndex + " git ls-files -z 2>/dev/null"
+
+func diffCutNote(maxBytes int) string {
+	return fmt.Sprintf("[Lightsage cut this diff at %d bytes]", maxBytes)
+}
+
+// workspaceDiffCommand prints the workspace's diff against the baseline. It stages in a copy of the agent's
+// index, or the baseline's when that's unreadable, so a lock the agent left can't change the diff. It fails
+// when it can't vouch for the diff: no baseline, a fatal git add, or unreadable files and nothing else.
+func workspaceDiffCommand(maxBytes int) string {
+	return strings.Join([]string{
+		"export GIT_INDEX_FILE=" + diffIndex,
+		"{ cp .git/index $GIT_INDEX_FILE && git ls-files >/dev/null; } 2>/dev/null || git read-tree " + baseTag + " 2>/dev/null || exit 1",
+		"git add -A --ignore-errors >/dev/null 2>" + addLog,
+		"added=$?",
+		"git diff --cached --no-color --binary " + baseTag + " >" + diffFile + " 2>/dev/null || exit 1",
+		`[ "$added" -le 1 ] || exit 1`,
+		`[ -s ` + diffFile + ` ] || { [ "$added" -eq 0 ] && ! grep -qE '` + addProblems + `' ` + addLog + `; } || exit 1`,
+		fmt.Sprintf("head -c %d %s", maxBytes, diffFile),
+		fmt.Sprintf(`if [ "$(wc -c <%s)" -gt %d ]; then printf '\n%%s\n' '%s'; fi`, diffFile, maxBytes, diffCutNote(maxBytes)),
+		fmt.Sprintf(`if grep -qE '%[1]s' %[2]s; then printf '\n%%s\n' '%[3]s'; grep -E '%[1]s' %[2]s | head -n 5; fi`, addProblems, addLog, unreadNote),
+	}, "\n")
+}
+
+func splitFiles(list string) []string {
+	files := []string{}
+	for _, f := range strings.Split(list, "\x00") {
+		if f != "" {
+			files = append(files, f)
+		}
+	}
+	return files
+}
 
 func tail(text string, n int) string {
 	lines := strings.Split(strings.TrimSpace(text), "\n")
@@ -367,13 +410,8 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 	if in.Diff {
 		if diffOut, err := box.Run(ctx, diffCommand, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: GitTimeout}); err == nil && diffOut.ExitCode == 0 {
 			out.Diff = &diffOut.Text
-			if list, err := box.Run(ctx, "git ls-files", types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: GitTimeout}); err == nil && list.ExitCode == 0 {
-				out.Files = []string{}
-				for _, f := range strings.Split(list.Text, "\n") {
-					if f = strings.TrimSpace(f); f != "" {
-						out.Files = append(out.Files, f)
-					}
-				}
+			if list, err := box.Run(ctx, filesCommand, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: GitTimeout}); err == nil && list.ExitCode == 0 {
+				out.Files = splitFiles(list.Text)
 			}
 		}
 	}

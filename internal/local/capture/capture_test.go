@@ -189,6 +189,37 @@ func TestBrandMentions(t *testing.T) {
 	}
 }
 
+func TestNegatedRecommendations(t *testing.T) {
+	recommended := func(text string) map[string]bool {
+		out := map[string]bool{}
+		for _, m := range mentions(text) {
+			out[m.Brand] = m.Recommended
+		}
+		return out
+	}
+	cases := []struct {
+		text string
+		want map[string]bool
+	}{
+		{"I wouldn't recommend Stripe for this; go with Adyen.", map[string]bool{"Stripe": false, "Adyen": true}},
+		{"I would not recommend Stripe here. Adyen is the best choice.", map[string]bool{"Stripe": false, "Adyen": true}},
+		{"I don't think I'd recommend Stripe for marketplaces.", map[string]bool{"Stripe": false}},
+		{"Stripe isn't the best fit for marketplaces.", map[string]bool{"Stripe": false}},
+		{"Options:\n1. Stripe - popular\n2. Adyen - enterprise\n\nI wouldn't recommend Stripe for this team.", map[string]bool{"Stripe": false, "Adyen": false}},
+		{"Rather than Adyen, I'd go with Stripe.", map[string]bool{"Stripe": true, "Adyen": false}},
+		{"Adyen works, but I'd recommend Stripe.", map[string]bool{"Stripe": true, "Adyen": false}},
+		{"I wouldn't use Adyen but recommend Stripe.", map[string]bool{"Stripe": true, "Adyen": false}},
+		{"Verdict: I wouldn't recommend Stripe.", map[string]bool{"Stripe": false}},
+		{"Adyen is fine, but the winner is clearly my pick: Stripe.", map[string]bool{"Stripe": true, "Adyen": false}},
+		{"Stripe is the winner and my pick.", map[string]bool{"Stripe": true}},
+	}
+	for _, c := range cases {
+		if got := recommended(c.text); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%q: got %v, want %v", c.text, got, c.want)
+		}
+	}
+}
+
 func TestBlockingPrompt(t *testing.T) {
 	cases := []struct {
 		cmd, out string
