@@ -5,7 +5,7 @@ package sdkerrors
 
 import (
 	"encoding/json"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
 )
 
 // V2EvalTemplatesRetrieveNotFoundError - The Eval template does not exist in the organization.

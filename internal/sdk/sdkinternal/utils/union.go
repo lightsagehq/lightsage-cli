@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lightsagehq/cli/internal/sdk/types"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/types"
 )
 
 // UnionCandidate represents a candidate type during union deserialization
