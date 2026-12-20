@@ -125,18 +125,20 @@ type DocsInputs struct {
 
 // CustomEval is one Agent Experience eval. Exactly the inputs of its Kind are set.
 type CustomEval struct {
-	ID       string       `json:"id" yaml:"id"`
-	Name     string       `json:"name" yaml:"name"`
-	Kind     EvalKind     `json:"kind" yaml:"kind"`
-	Prompt   string       `json:"prompt" yaml:"prompt"`
-	Criteria []string     `json:"criteria" yaml:"criteria"`
-	Rules    []RuleCheck  `json:"rules" yaml:"rules"`
-	CLI      *CLIInputs   `json:"cli,omitempty" yaml:"cli,omitempty"`
-	API      *APIInputs   `json:"api,omitempty" yaml:"api,omitempty"`
-	SDK      *SDKInputs   `json:"sdk,omitempty" yaml:"sdk,omitempty"`
-	MCP      *MCPInputs   `json:"mcp,omitempty" yaml:"mcp,omitempty"`
-	Skill    *SkillInputs `json:"skill,omitempty" yaml:"skill,omitempty"`
-	Docs     *DocsInputs  `json:"docs,omitempty" yaml:"docs,omitempty"`
+	ID       string      `json:"id" yaml:"id"`
+	Name     string      `json:"name" yaml:"name"`
+	Kind     EvalKind    `json:"kind" yaml:"kind"`
+	Prompt   string      `json:"prompt" yaml:"prompt"`
+	Criteria []string    `json:"criteria" yaml:"criteria"`
+	Rules    []RuleCheck `json:"rules" yaml:"rules"`
+	// Setup holds shell commands that run in the empty workspace before the agent, such as a framework's create command.
+	Setup []string     `json:"setup,omitempty" yaml:"setup,omitempty"`
+	CLI   *CLIInputs   `json:"cli,omitempty" yaml:"cli,omitempty"`
+	API   *APIInputs   `json:"api,omitempty" yaml:"api,omitempty"`
+	SDK   *SDKInputs   `json:"sdk,omitempty" yaml:"sdk,omitempty"`
+	MCP   *MCPInputs   `json:"mcp,omitempty" yaml:"mcp,omitempty"`
+	Skill *SkillInputs `json:"skill,omitempty" yaml:"skill,omitempty"`
+	Docs  *DocsInputs  `json:"docs,omitempty" yaml:"docs,omitempty"`
 }
 
 // Thresholds fail a CI run: misses allowed per score, as a count or a percentage.

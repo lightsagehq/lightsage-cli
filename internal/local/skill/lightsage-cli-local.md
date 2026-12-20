@@ -53,7 +53,10 @@ Everything is in `lightsage.yaml`. Results stay in `.lightsage/` (the last 10 ru
 | `lightsage instructions [topic]` | Print this guidance (`-o json` for structured output) |
 | `lightsage install-skill` | Install this Skill for Claude Code, Codex, OpenCode or Pi |
 
-Eval kinds: `cli`, `api`, `sdk`, `mcp`, `skill`, `docs`, `custom`.
+Eval kinds: `cli`, `api`, `sdk`, `mcp`, `skill`, `docs`, `custom`. Any eval can take
+`setup: [<shell command>]`, run in the empty `/workspace` before the agent (such as
+`npx create-next-app@latest . --yes`). Each run saves the workspace setup left as `setup.patch` and
+the agent's changes as `diff.patch`.
 
 ### In CI
 

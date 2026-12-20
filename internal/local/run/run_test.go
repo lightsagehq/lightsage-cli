@@ -287,6 +287,21 @@ func TestSetup(t *testing.T) {
 	}
 }
 
+func TestSetupRunsTheEvalsOwnCommandsFirst(t *testing.T) {
+	c := setupCtx(testdata)
+	i := slices.IndexFunc(c.Config.Evals, func(e types.CustomEval) bool { return e.ID == "create-payment-intent" })
+	c.Config.Evals[i].Setup = []string{"npx create-next-app@latest . --yes", "npm install zod"}
+	s, err := Setup(runFor("create-payment-intent"), c)
+	want := []SetupStep{
+		{"Setup", "npx create-next-app@latest . --yes"},
+		{"Setup", "npm install zod"},
+		{"CLI install", "lightsage-install-bin /opt/lightsage/inputs/bin"},
+	}
+	if err != nil || !reflect.DeepEqual(s.Steps, want) {
+		t.Errorf("steps = %+v, %v", s.Steps, err)
+	}
+}
+
 func TestSetupRefusesOutsidePaths(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.Symlink(filepath.Join(testdata, "skills"), filepath.Join(dir, "skills")); err != nil {

@@ -185,6 +185,29 @@ evals:
 	}
 }
 
+func TestEvalSetup(t *testing.T) {
+	l := Parse(base+`evals:
+  - { id: a, name: A, prompt: p, kind: custom, criteria: [x], setup: ["npx create-next-app@latest . --yes", "npm install zod"] }
+  - { id: b, name: B, prompt: p, kind: sdk, criteria: [x], sdk: { ecosystem: npm, package: stripe }, setup: [npm init -y] }
+`, ParseOptions{})
+	if errs := l.Errors(); len(errs) != 0 {
+		t.Fatal(errs)
+	}
+	if got := l.Config.Evals[0].Setup; !slices.Equal(got, []string{"npx create-next-app@latest . --yes", "npm install zod"}) {
+		t.Fatal(got)
+	}
+	if got := l.Config.Evals[1].Setup; !slices.Equal(got, []string{"npm init -y"}) {
+		t.Fatal(got)
+	}
+	bad := `evals:
+  - { id: a, name: A, prompt: p, kind: custom, criteria: [x], setup: ["  "] }
+  - { id: b, name: B, prompt: p, kind: custom, criteria: [x], setup: npm init -y }
+`
+	if got := paths(errorsOf(bad)); !slices.Equal(got, []string{"evals.0.setup.0", "evals.1.setup"}) {
+		t.Fatal(got)
+	}
+}
+
 func TestUnknownModelWarns(t *testing.T) {
 	issues := Parse(base+"agents: [codex:gpt-9]\nprompts: [{ id: a, text: x, topic: t }]\n", ParseOptions{}).Issues
 	if len(issues) != 1 || issues[0].Severity != "warning" || issues[0].Path != "agents.0" {

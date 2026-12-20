@@ -137,6 +137,10 @@ func Setup(r types.Run, c SetupContext) (*RunSetup, error) {
 	}
 	e := c.Config.Evals[i]
 	resolve := func(p string) (string, error) { return config.ResolvePath(c.BaseDir, p, c.AllowOutsidePaths) }
+	// The eval's own setup runs first, in the empty workspace, so a create command finds an empty folder.
+	for _, command := range e.Setup {
+		setup.Steps = append(setup.Steps, SetupStep{"Setup", command})
+	}
 
 	switch e.Kind {
 	case types.KindCLI:
