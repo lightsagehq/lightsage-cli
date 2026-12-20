@@ -6,8 +6,8 @@ package operations
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // V2EvalRunsListSurface - Only runs that covered evals under this Agent Experience surface: `custom`, `api`, `sdk`, `mcp`, `cli`, `skills` or `docs`.

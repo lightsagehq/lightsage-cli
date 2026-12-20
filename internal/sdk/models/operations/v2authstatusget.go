@@ -4,7 +4,7 @@
 package operations
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
 )
 
 type V2AuthStatusGetResponse struct {

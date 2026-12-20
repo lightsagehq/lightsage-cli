@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // V2PromptResponseStatus - The prompt lifecycle status. Only `active` prompts run on schedule.

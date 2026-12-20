@@ -4,9 +4,9 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
-	"github.com/lightsagehq/cli/internal/sdk/types"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/types"
 )
 
 // LibraryRedirectSummaryStatus - Whether agents that ask for the old address are now redirected, from what Agent Analytics recorded at the old address since the redirect went live. `not_working` when requests that still got an error or the old page are at least as many as requests that were redirected (this can show before 7 days). Otherwise `checking` until it has been live 7 days and at least one agent has asked for the old address, then `working` (redirected requests outnumber the rest; `answer` says so when some still fail). `cant_check` when the old address is on a site Agent Analytics does not track. Only 301, 302, 303, 307 and 308 count as redirected. Agent Analytics does not record where a redirect points, so `working` means agents are sent on, not that they reach `to_url`.

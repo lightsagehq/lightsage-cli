@@ -6,8 +6,8 @@ package operations
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // V2EvalsListSurface - Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.

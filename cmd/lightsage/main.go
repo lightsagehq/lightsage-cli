@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/lightsagehq/cli/internal/cli"
-	"github.com/lightsagehq/cli/internal/clierrors"
+	"github.com/lightsagehq/lightsage-cli/internal/cli"
+	"github.com/lightsagehq/lightsage-cli/internal/clierrors"
 )
 
 // version and buildTime can be set at build time using Go linker flags:

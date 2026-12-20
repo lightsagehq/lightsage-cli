@@ -15,8 +15,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lightsagehq/cli/internal/clierrors"
-	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/clierrors"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
 )
 
 type ErrorType string

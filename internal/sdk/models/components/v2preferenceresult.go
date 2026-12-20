@@ -4,7 +4,7 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
 // Outcome - `won` when the agent recommended your company, `lost` when it recommended the competitor, and `tie` when it recommended both equally or neither.

@@ -7,8 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // CreateV2EvalRunRequestSurface - The Agent Experience surface (`custom`, `api`, `sdk`, `mcp`, `cli`, `skills` or `docs`). Without `prompts` it is the group-run form: runs every saved eval under this surface in one run, each with its own saved settings, and with `eval_tag` only that surface's evals carrying the tag (list them with `GET /v2/evals?surface=`). With `prompts` (direct create-and-run) it is the surface of the eval the run creates, as on `POST /v2/evals`. Cannot be sent with `eval_id` or `eval_ids`: a saved eval keeps its own surface.
