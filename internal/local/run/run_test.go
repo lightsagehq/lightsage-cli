@@ -292,13 +292,10 @@ func TestSetupRunsTheEvalsOwnCommandsFirst(t *testing.T) {
 	i := slices.IndexFunc(c.Config.Evals, func(e types.CustomEval) bool { return e.ID == "create-payment-intent" })
 	c.Config.Evals[i].Setup = []string{"npx create-next-app@latest . --yes", "npm install zod"}
 	s, err := Setup(runFor("create-payment-intent"), c)
-	want := []SetupStep{
-		{"Setup", "npx create-next-app@latest . --yes"},
-		{"Setup", "npm install zod"},
-		{"CLI install", "lightsage-install-bin /opt/lightsage/inputs/bin"},
-	}
-	if err != nil || !reflect.DeepEqual(s.Steps, want) {
-		t.Errorf("steps = %+v, %v", s.Steps, err)
+	first := []SetupStep{{"Setup", "npx create-next-app@latest . --yes"}, {"Setup", "npm install zod"}}
+	then := []SetupStep{{"CLI install", "lightsage-install-bin /opt/lightsage/inputs/bin"}}
+	if err != nil || !reflect.DeepEqual(s.First, first) || !reflect.DeepEqual(s.Steps, then) {
+		t.Errorf("first = %+v, steps = %+v, %v", s.First, s.Steps, err)
 	}
 }
 
@@ -376,8 +373,12 @@ func TestRunAgentInBox(t *testing.T) {
 
 func TestRunAgentInBoxSavesTheSetupWorkspace(t *testing.T) {
 	scaffold := "diff --git a/package.json b/package.json\nnew file mode 100644\n"
-	r := &testutil.FakeRunner{Handler: func(cmd string, _ *testutil.FakeBox) (types.RunOutput, bool) {
+	putsBeforeSetup := -1
+	r := &testutil.FakeRunner{Handler: func(cmd string, b *testutil.FakeBox) (types.RunOutput, bool) {
 		switch {
+		case cmd == "npx create-next-app@latest . --yes":
+			putsBeforeSetup = len(b.Puts)
+			return types.RunOutput{}, true
 		case cmd == setupDiffCommand:
 			return types.RunOutput{Text: scaffold}, true
 		case cmd == diffCommand:
@@ -387,10 +388,14 @@ func TestRunAgentInBoxSavesTheSetupWorkspace(t *testing.T) {
 	}}
 	in := baseInput(r)
 	in.Diff = true
-	in.Setup = &RunSetup{Env: map[string]string{}, Steps: []SetupStep{{"Setup", "npx create-next-app@latest . --yes"}}}
+	in.Setup = &RunSetup{Env: map[string]string{}, First: []SetupStep{{"Setup", "npx create-next-app@latest . --yes"}},
+		Files: []types.BoxFile{{Path: "/workspace/.mcp.json", Data: []byte("{}")}}}
 	out, err := RunAgentInBox(context.Background(), in)
 	if err != nil || out.SetupDiff == nil || *out.SetupDiff != scaffold || out.Diff == nil || !strings.Contains(*out.Diff, "page.tsx") {
 		t.Fatalf("out = %+v, %v", out, err)
+	}
+	if putsBeforeSetup != 0 || len(r.Boxes[0].Puts) == 0 {
+		t.Errorf("the eval's setup ran after %d files were put in; it must find an empty workspace", putsBeforeSetup)
 	}
 	cmds := r.Boxes[0].Commands
 	setupAt, baseAt := slices.Index(cmds, "npx create-next-app@latest . --yes"), slices.IndexFunc(cmds, func(c string) bool { return strings.Contains(c, "git init") })

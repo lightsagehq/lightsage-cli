@@ -29,7 +29,10 @@ type SetupStep struct {
 type RunSetup struct {
 	Mounts []types.Mount
 	Files  []types.BoxFile
-	// Steps run in the box, in order, before the agent starts.
+	// First runs in the empty workspace, before any file is put in the box: the eval's own setup, so a
+	// create command finds an empty folder.
+	First []SetupStep
+	// Steps run in the box, in order, after the files are in and before the agent starts.
 	Steps []SetupStep
 	// Env holds secret values for the box's environment.
 	Env map[string]string
@@ -50,7 +53,7 @@ type SetupContext struct {
 }
 
 func emptySetup() *RunSetup {
-	return &RunSetup{Mounts: []types.Mount{}, Files: []types.BoxFile{}, Steps: []SetupStep{}, Env: map[string]string{}, Notes: []string{}, MCPServers: []string{}}
+	return &RunSetup{Mounts: []types.Mount{}, Files: []types.BoxFile{}, First: []SetupStep{}, Steps: []SetupStep{}, Env: map[string]string{}, Notes: []string{}, MCPServers: []string{}}
 }
 
 func secretValue(c SetupContext, name string) string {
@@ -137,9 +140,8 @@ func Setup(r types.Run, c SetupContext) (*RunSetup, error) {
 	}
 	e := c.Config.Evals[i]
 	resolve := func(p string) (string, error) { return config.ResolvePath(c.BaseDir, p, c.AllowOutsidePaths) }
-	// The eval's own setup runs first, in the empty workspace, so a create command finds an empty folder.
 	for _, command := range e.Setup {
-		setup.Steps = append(setup.Steps, SetupStep{"Setup", command})
+		setup.First = append(setup.First, SetupStep{"Setup", command})
 	}
 
 	switch e.Kind {

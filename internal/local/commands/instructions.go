@@ -61,7 +61,7 @@ var GuidanceTopics = []GuidanceTopic{
 	{
 		ID: "evals", Title: "Test one part of the product",
 		Steps: []string{
-			"Add an eval with lightsage eval add, giving its kind, a task prompt that names the product, and pass criteria.",
+			"Add an eval with lightsage eval add, giving its kind, a task prompt that names the product, and pass criteria. A task that starts from an existing app gets --setup commands, such as a framework's create command, which run in the empty workspace before the agent.",
 			"Add a discovery prompt with --kind discovery --topic, or a preference eval with --kind preference --competitor (a name, domain or alias from competitors, or a new competitor).",
 			"Run just that eval, or every eval of one kind, while you work on the product.",
 			"After a fix, rerun the evals that failed with --failed, then compare.",

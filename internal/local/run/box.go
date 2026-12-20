@@ -200,7 +200,7 @@ func RunSecrets(c *types.AgentCredentials, setup *RunSetup, extra []string) []st
 func BoxLifetime(timeout float64, setup *RunSetup) float64 {
 	steps := 0
 	if setup != nil {
-		steps = len(setup.Steps)
+		steps = len(setup.First) + len(setup.Steps)
 	}
 	return math.Ceil(timeout + float64(steps*SetupTimeout+4*GitTimeout+lifetimeMargin))
 }
@@ -299,6 +299,32 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 	}()
 
 	inv := d.Invocation(types.InvocationInput{Prompt: in.Prompt, Model: in.Model, Workdir: docker.BoxWorkdir, WebSearch: in.WebSearch, NoTools: in.NoTools})
+	runSteps := func(steps []SetupStep) (bool, error) {
+		for _, step := range steps {
+			res, err := box.Run(ctx, step.Command, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: SetupTimeout})
+			if in.Tracker.Interrupted() {
+				return false, ErrInterrupted
+			}
+			if err != nil {
+				return false, errors.New(clean(err.Error()))
+			}
+			if res.ExitCode != 0 || res.TimedOut {
+				why := fmt.Sprintf(" (exit %d)", res.ExitCode)
+				if res.TimedOut {
+					why = " (timed out)"
+				}
+				out.ExitCode = types.IntPtr(res.ExitCode)
+				out.Error = fmt.Sprintf("%s failed%s: %s", step.Label, why, tail(res.Text, 5))
+				return false, nil
+			}
+		}
+		return true, nil
+	}
+	if ok, err := runSteps(setup.First); err != nil {
+		return out, err
+	} else if !ok {
+		return finish(out), nil
+	}
 	files := []types.BoxFile{}
 	for _, f := range creds.Files {
 		if login != nil && f.Path == creds.Login.BoxPath {
@@ -312,23 +338,10 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 			return out, errors.New(clean(err.Error()))
 		}
 	}
-	for _, step := range setup.Steps {
-		res, err := box.Run(ctx, step.Command, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: SetupTimeout})
-		if in.Tracker.Interrupted() {
-			return out, ErrInterrupted
-		}
-		if err != nil {
-			return out, errors.New(clean(err.Error()))
-		}
-		if res.ExitCode != 0 || res.TimedOut {
-			why := fmt.Sprintf(" (exit %d)", res.ExitCode)
-			if res.TimedOut {
-				why = " (timed out)"
-			}
-			out.ExitCode = types.IntPtr(res.ExitCode)
-			out.Error = fmt.Sprintf("%s failed%s: %s", step.Label, why, tail(res.Text, 5))
-			return finish(out), nil
-		}
+	if ok, err := runSteps(setup.Steps); err != nil {
+		return out, err
+	} else if !ok {
+		return finish(out), nil
 	}
 	if in.Diff {
 		res, err := box.Run(ctx, baseline, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: GitTimeout})
