@@ -14,6 +14,7 @@ import (
 
 const (
 	planCacheTTL      = 24 * time.Hour
+	planFailureTTL    = time.Hour
 	planLookupTimeout = 90
 	fetchedMark       = "@@lightsage-fetched"
 	bundledMark       = "@@lightsage-bundled"
@@ -68,12 +69,17 @@ func (c PlanCache) entries() map[string]planEntry {
 	return out
 }
 
+// get returns an account's models and whether the cache answers for it. A lookup that found nothing is
+// kept for an hour, so a machine that can't reach OpenAI doesn't start a box on every command.
 func (c PlanCache) get(account string) ([]string, bool) {
 	e, ok := c.entries()[account]
-	if !ok || len(e.Models) == 0 || c.now().Sub(e.At) > planCacheTTL {
+	if !ok {
 		return nil, false
 	}
-	return e.Models, true
+	if len(e.Models) == 0 {
+		return nil, c.now().Sub(e.At) <= planFailureTTL
+	}
+	return e.Models, c.now().Sub(e.At) <= planCacheTTL
 }
 
 func (c PlanCache) put(account string, models []string) {
@@ -89,30 +95,51 @@ func (c PlanCache) put(account string, models []string) {
 	_ = os.WriteFile(c.Path, data, 0o600)
 }
 
-// AddPlanModels sets PlanModels on every detected login that runs OpenAI models on Codex's ChatGPT login,
-// from the cache or by asking Codex in a box. Without Docker, the runtime image or an answer from Codex
-// it changes nothing, and the fixed model list applies.
+// AddPlanModels sets PlanModels on every detected login that runs OpenAI models on a ChatGPT login, from
+// the cache or by asking Codex in a box: with Codex's own login, else with the agent's own ChatGPT login.
+// Without Docker, the runtime image or an answer from Codex it changes nothing, and the fixed model list
+// applies.
 func AddPlanModels(ctx context.Context, runner types.Runner, image string, detected []agents.Detected, cache PlanCache) {
-	var codex *agents.Detected
-	for i := range detected {
-		if detected[i].Harness == types.Codex && detected[i].Credentials != nil && detected[i].Credentials.ChatGPTAccount != "" {
-			codex = &detected[i]
-		}
-	}
-	if codex == nil {
-		return
-	}
-	account := codex.Credentials.ChatGPTAccount
-	models, ok := cache.get(account)
-	if !ok {
-		if models = askCodex(ctx, runner, image, *codex); models == nil {
-			return
-		}
-		cache.put(account, models)
-	}
+	accounts := []string{}
+	lookup := map[string]*types.AgentCredentials{}
 	for _, d := range detected {
-		if d.Credentials != nil && d.Credentials.ChatGPTAccount == account {
-			d.Credentials.PlanModels = models
+		c := d.Credentials
+		if c == nil || c.ChatGPTAccount == "" {
+			continue
+		}
+		account := c.ChatGPTAccount
+		if _, seen := lookup[account]; !seen {
+			accounts = append(accounts, account)
+			lookup[account] = nil
+		}
+		switch {
+		case d.Harness == types.Codex:
+			lookup[account] = c
+		case c.PlanAuth != "" && lookup[account] == nil:
+			lookup[account] = &types.AgentCredentials{Env: map[string]string{}, ExpiresAt: agents.CodexExpiry(c.PlanAuth),
+				Files: []types.BoxFile{{Path: agents.CodexHomeInBox + "/auth.json", Data: []byte(c.PlanAuth), Secret: true}}}
+		}
+	}
+	codex, _ := agents.Get(string(types.Codex))
+	for _, account := range accounts {
+		models, ok := cache.get(account)
+		if !ok {
+			creds := lookup[account]
+			if creds == nil || codex == nil {
+				continue
+			}
+			var ran bool
+			if models, ran = askCodex(ctx, runner, image, codex, creds); ran {
+				cache.put(account, models)
+			}
+		}
+		if len(models) == 0 {
+			continue
+		}
+		for _, d := range detected {
+			if d.Credentials != nil && d.Credentials.ChatGPTAccount == account {
+				d.Credentials.PlanModels = models
+			}
 		}
 	}
 }
@@ -131,34 +158,39 @@ func (*lineParser) Push(line string) []types.Event {
 
 func (*lineParser) End() []types.Event { return nil }
 
-func askCodex(ctx context.Context, runner types.Runner, image string, codex agents.Detected) []string {
+// askCodex returns the plan's models, and whether Codex ran and answered, even with nothing usable: only
+// then is the answer worth keeping.
+func askCodex(ctx context.Context, runner types.Runner, image string, codex *agents.Driver, creds *types.AgentCredentials) ([]string, bool) {
 	if runner == nil || runner.Available(ctx) != nil {
-		return nil
+		return nil, false
 	}
 	if checker, ok := runner.(interface {
 		HasImage(ctx context.Context, image string) (bool, error)
 	}); ok {
 		if has, err := checker.HasImage(ctx, image); err != nil || !has {
-			return nil
+			return nil, false
 		}
 	}
-	driver := *codex.Driver
+	driver := *codex
 	driver.Invocation = func(types.InvocationInput) types.Invocation { return types.Invocation{Command: planCommand} }
 	driver.Adapter = func([]string) types.Adapter { return lineAdapter{} }
 	tracker := NewBoxTracker(runner)
 	defer tracker.CloseAll()
 	out, err := RunAgentInBox(ctx, AgentRunInput{
-		Tracker: tracker, Image: image, Driver: &driver, Credentials: codex.Credentials,
+		Tracker: tracker, Image: image, Driver: &driver, Credentials: creds,
 		Timeout: planLookupTimeout, Labels: map[string]string{"lightsage.role": "plan-models"},
 	})
-	if err != nil || out.Error != "" {
-		return nil
+	if err != nil {
+		return nil, false
+	}
+	if out.Error != "" {
+		return nil, true
 	}
 	lines := []string{}
 	for _, e := range out.Events {
 		lines = append(lines, e.Text)
 	}
-	return planFromOutput(strings.Join(lines, "\n"))
+	return planFromOutput(strings.Join(lines, "\n")), true
 }
 
 func planFromOutput(text string) []string {

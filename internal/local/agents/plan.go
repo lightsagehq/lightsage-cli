@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/lightsagehq/lightsage-cli/internal/local/types"
 )
@@ -83,11 +84,30 @@ func PlanModels(fetched, bundled string) []string {
 func ChatGPTAccount(codexAuth string) string {
 	tokens, _ := parseObject(codexAuth)["tokens"].(map[string]any)
 	account, _ := tokens["account_id"].(string)
+	return accountKey(account, chatGPTPlan(tokens["id_token"]))
+}
+
+func accountKey(account, plan string) string {
 	if account == "" {
 		return ""
 	}
-	sum := sha256.Sum256([]byte(account + ":" + chatGPTPlan(tokens["id_token"])))
+	sum := sha256.Sum256([]byte(account + ":" + plan))
 	return hex.EncodeToString(sum[:8])
+}
+
+// PlanLookup is for an OpenCode or Pi ChatGPT login of its own (an OAuth entry with access and accountId):
+// the account's name, as ChatGPTAccount gives it, and a Codex auth.json with only the access token, so
+// Codex can say which models the plan offers. With no refresh token, the lookup can't rotate the login
+// the agent keeps. Both are "" when the entry isn't such a login.
+func PlanLookup(entry map[string]any) (account, codexAuth string) {
+	access, _ := entry["access"].(string)
+	id, _ := entry["accountId"].(string)
+	if entry["type"] != "oauth" || access == "" || id == "" {
+		return "", ""
+	}
+	auth := map[string]any{"auth_mode": "chatgpt", "OPENAI_API_KEY": nil, "last_refresh": time.Now().UTC().Format(time.RFC3339Nano),
+		"tokens": map[string]any{"id_token": access, "access_token": access, "refresh_token": "", "account_id": id}}
+	return accountKey(id, chatGPTPlan(access)), mustJSON(auth)
 }
 
 func chatGPTPlan(idToken any) string {

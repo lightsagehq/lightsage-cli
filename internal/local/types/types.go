@@ -248,6 +248,9 @@ type AgentCredentials struct {
 	ChatGPTAccount string
 	// PlanModels are the OpenAI models that login's plan can run, Codex's default first; nil when unknown.
 	PlanModels []string
+	// PlanAuth is a Codex auth.json for asking which models the plan offers, when the ChatGPT login is the
+	// agent's own rather than Codex's; "" otherwise.
+	PlanAuth string
 }
 
 // CredentialsFor returns the credentials runs of model use.

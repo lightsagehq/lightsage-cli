@@ -115,7 +115,8 @@ A bare harness name, such as `--agents codex`, runs that agent's default model (
 
 Which OpenAI models a ChatGPT login can run depends on its plan: the Free plan, for example, can't run
 `gpt-6-1-terra`. So when Codex, OpenCode or Pi use a ChatGPT login, the CLI asks Codex in the runtime
-image which models the plan offers, and keeps the answer for a day. `lightsage agents` and
+image which models the plan offers (OpenCode and Pi with a ChatGPT login of their own included), and
+keeps the answer for a day, or an hour when Codex couldn't say. `lightsage agents` and
 `lightsage doctor` then mark only those models runnable, and when the plan can't run the usual default,
 the agent runs the model Codex picks for that plan. A model OpenAI adds to the plan shows up there
 before this CLI knows its name. Without Docker or the runtime image, the CLI uses its own list.

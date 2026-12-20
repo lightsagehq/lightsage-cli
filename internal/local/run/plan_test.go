@@ -95,8 +95,10 @@ func TestAddPlanModelsKeepsTheFixedListWhenCodexCantSay(t *testing.T) {
 		if found[1].Credentials.PlanModels != nil {
 			t.Errorf("%s: %v", name, found[1].Credentials.PlanModels)
 		}
-		if _, err := os.Stat(cache.Path); err == nil {
-			t.Errorf("%s: cached a non-answer", name)
+		// Codex ran but couldn't say: kept for an hour. Docker or the image missing: nothing ran, nothing kept.
+		_, err := os.Stat(cache.Path)
+		if ran := r.Unavailable == "" && !r.MissingImage; ran != (err == nil) {
+			t.Errorf("%s: cached = %v", name, err == nil)
 		}
 	}
 	apiKey := []agents.Detected{{Harness: types.Codex, Driver: agents.Drivers[types.Codex], Credentials: &types.AgentCredentials{Logins: []string{"openai-key"}}}}
@@ -104,5 +106,36 @@ func TestAddPlanModelsKeepsTheFixedListWhenCodexCantSay(t *testing.T) {
 	AddPlanModels(context.Background(), r, "image", apiKey, PlanCache{})
 	if len(r.Boxes) != 0 || apiKey[0].Credentials.PlanModels != nil {
 		t.Fatal("an API key has no ChatGPT plan to ask about")
+	}
+}
+
+func TestAFailedLookupWaitsAnHour(t *testing.T) {
+	now := time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
+	cache := PlanCache{Path: filepath.Join(t.TempDir(), "plan-models.json"), Now: func() time.Time { return now }}
+	offline := codexAnswers(bundled)
+	AddPlanModels(context.Background(), offline, "image", chatGPTLogins(), cache)
+	AddPlanModels(context.Background(), offline, "image", chatGPTLogins(), cache)
+	if len(offline.Boxes) != 1 {
+		t.Fatalf("asked Codex %d times within the hour", len(offline.Boxes))
+	}
+	now = now.Add(61 * time.Minute)
+	found := chatGPTLogins()
+	AddPlanModels(context.Background(), codexAnswers(freePlan), "image", found, cache)
+	if found[1].Credentials.PlanModels[0] != "gpt-6-luna" {
+		t.Fatal("asked again after an hour", found[1].Credentials.PlanModels)
+	}
+}
+
+func TestOpenCodesOwnChatGPTLoginIsAskedAbout(t *testing.T) {
+	planAuth := `{"tokens":{"access_token":"a","refresh_token":"","account_id":"acct-2"}}`
+	found := []agents.Detected{{Harness: types.OpenCode, Driver: agents.Drivers[types.OpenCode],
+		Credentials: &types.AgentCredentials{Logins: []string{"chatgpt"}, ChatGPTAccount: "acct-2", PlanAuth: planAuth}}}
+	r := codexAnswers(freePlan)
+	AddPlanModels(context.Background(), r, "image", found, PlanCache{})
+	if !slices.Equal(found[0].Credentials.PlanModels, []string{"gpt-6-luna", "gpt-5-6-luna"}) {
+		t.Fatal(found[0].Credentials.PlanModels)
+	}
+	if puts := r.Boxes[0].Puts; len(puts) != 1 || puts[0].Path != agents.CodexHomeInBox+"/auth.json" || puts[0].Data != planAuth || !puts[0].Secret {
+		t.Fatal(puts)
 	}
 }

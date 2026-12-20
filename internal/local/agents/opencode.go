@@ -100,6 +100,9 @@ func authFileCredentials(host types.HostEnv, authFile, boxPath string, keyEnvs [
 		if _, ok := usable[p]; ok {
 			hasOpenAI = true
 		}
+		if entry, _ := usable[p].(map[string]any); own.PlanAuth == "" {
+			own.ChatGPTAccount, own.PlanAuth = PlanLookup(entry)
+		}
 	}
 	var chat *types.AgentCredentials
 	if !hasOpenAI {

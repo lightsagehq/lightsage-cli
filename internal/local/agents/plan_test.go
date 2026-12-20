@@ -124,3 +124,37 @@ func TestThePlanDecidesWhichOpenAIModelsRun(t *testing.T) {
 		t.Fatal("an unknown plan keeps the fixed list", err)
 	}
 }
+
+func accessToken(account, plan string, exp int64) string {
+	claims, _ := json.Marshal(map[string]any{"exp": exp, "https://api.openai.com/auth": map[string]string{"chatgpt_plan_type": plan, "chatgpt_account_id": account}})
+	return "h." + base64.RawURLEncoding.EncodeToString(claims) + ".s"
+}
+
+func TestAnAgentsOwnChatGPTLoginCanBeAskedAboutItsPlan(t *testing.T) {
+	entry := map[string]any{"type": "oauth", "access": accessToken("acct-fake", "free", 1_900_000_000), "refresh": "keep-me", "accountId": "acct-fake"}
+	account, auth := PlanLookup(entry)
+	codex, _ := json.Marshal(map[string]any{"tokens": map[string]any{"id_token": idToken("free"), "account_id": "acct-fake"}})
+	if account == "" || account != ChatGPTAccount(string(codex)) {
+		t.Fatal("the same account and plan should share one name, so Codex's lookup and the agent's share a cache entry", account)
+	}
+	tokens, _ := parseObject(auth)["tokens"].(map[string]any)
+	if tokens["access_token"] != entry["access"] || tokens["refresh_token"] != "" || strings.Contains(auth, "keep-me") {
+		t.Fatal("the lookup gets the access token only, so it can't rotate the agent's refresh token", auth)
+	}
+	if a, _ := PlanLookup(map[string]any{"type": "api", "key": "sk-fake"}); a != "" {
+		t.Fatal("an API key has no plan")
+	}
+
+	home := newHome(t)
+	writeHome(t, home, ".local/share/opencode/auth.json", `{"openai":`+string(must(json.Marshal(entry)))+`}`)
+	writeHome(t, home, ".pi/agent/auth.json", `{"openai-codex":`+string(must(json.Marshal(entry)))+`}`)
+	for _, d := range []*Driver{openCodeDriver, piDriver} {
+		creds, _ := d.FindCredentials(ctx, host(home, nil, ""))
+		got, _ := parseObject(creds.PlanAuth)["tokens"].(map[string]any)
+		if creds.ChatGPTAccount != account || got["access_token"] != entry["access"] || got["refresh_token"] != "" {
+			t.Errorf("%s: %q %q", d.Harness, creds.ChatGPTAccount, creds.PlanAuth)
+		}
+	}
+}
+
+func must(b []byte, _ error) []byte { return b }
