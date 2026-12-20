@@ -25,7 +25,8 @@ type PutRecord struct {
 // Handler answers a command in a fake box; ok false falls back to the default behaviour.
 type Handler func(command string, box *FakeBox) (out types.RunOutput, ok bool)
 
-// FakeBox keeps files in memory and plays back `cat <file>` line by line; every other command succeeds.
+// FakeBox keeps files in memory and plays back `cat <file>`, and a handler's output, line by line; every
+// other command succeeds.
 // Closing it removes its files, as removing a container does.
 type FakeBox struct {
 	id       string
@@ -48,6 +49,13 @@ func (b *FakeBox) Run(_ context.Context, command string, opts types.RunOptions) 
 	b.mu.Unlock()
 	if b.handler != nil {
 		if out, ok := b.handler(command, b); ok {
+			if opts.OnLine != nil {
+				for _, line := range strings.Split(out.Text, "\n") {
+					if line != "" {
+						opts.OnLine(line, "stdout")
+					}
+				}
+			}
 			return out, nil
 		}
 	}

@@ -56,6 +56,14 @@ func agentRows(detected []agents.Detected) []agentRow {
 		}
 		row.Default = agents.ID(h, defaultModel)
 		models := append([]string{}, agents.KnownModels[h]...)
+		if signedIn {
+			// Models the ChatGPT plan offers that this CLI doesn't know yet, such as a new release.
+			for _, m := range found.Credentials.PlanModels {
+				if !slices.Contains(models, m) {
+					models = append(models, m)
+				}
+			}
+		}
 		if !slices.Contains(models, defaultModel) {
 			models = append([]string{defaultModel}, models...)
 		}

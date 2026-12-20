@@ -242,6 +242,9 @@ func agentCheck(ref types.AgentRef, detected map[types.Harness]agents.Detected, 
 	model, use := ref.Model, "model"
 	if model == "" {
 		model, use = found.Driver.DefaultFor(creds), "default"
+		if plan := creds.PlanModels; len(plan) > 0 && model == plan[0] && !slices.Contains(append([]string{found.Driver.DefaultModel}, found.Driver.FallbackModels...), model) {
+			use = "default for your ChatGPT plan"
+		}
 	}
 	if found.Driver.Supports != nil {
 		if err := found.Driver.Supports(model, creds); err != nil {
