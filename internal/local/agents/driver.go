@@ -32,12 +32,16 @@ type Driver struct {
 }
 
 // DefaultFor is the default model for this login: DefaultModel when the login can run it, else the
-// first fallback it can run, else DefaultModel.
+// first fallback it can run, else the model Codex picks for the login's ChatGPT plan, else DefaultModel.
 func (d *Driver) DefaultFor(creds *types.AgentCredentials) string {
 	if d.Supports == nil || creds == nil {
 		return d.DefaultModel
 	}
-	for _, m := range append([]string{d.DefaultModel}, d.FallbackModels...) {
+	candidates := append([]string{d.DefaultModel}, d.FallbackModels...)
+	if len(creds.PlanModels) > 0 {
+		candidates = append(candidates, creds.PlanModels[0])
+	}
+	for _, m := range candidates {
 		if d.Supports(m, creds) == nil {
 			return m
 		}

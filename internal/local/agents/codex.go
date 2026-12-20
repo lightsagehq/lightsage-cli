@@ -110,6 +110,7 @@ var codexDriver = &Driver{
 			boxPath := CodexHomeInBox + "/auth.json"
 			creds := &types.AgentCredentials{Source: DisplayPath(host, authFile), Env: map[string]string{}, Files: []types.BoxFile{{Path: boxPath, Data: []byte(auth), Secret: true}}, Logins: openAILogins(auth)}
 			if CodexHasTokens(auth) {
+				creds.ChatGPTAccount = ChatGPTAccount(auth)
 				creds.ExpiresAt = CodexExpiry(auth)
 				creds.Login = &types.RefreshableLogin{HostPath: authFile, BoxPath: boxPath, Expiry: CodexExpiry}
 			}
@@ -149,10 +150,10 @@ var codexDriver = &Driver{
 		}
 		return []types.BoxFile{{Path: CodexMCPPath, Data: []byte(CodexMCPToml(servers)), Secret: true}}
 	},
-	Supports: func(model string, _ *types.AgentCredentials) error {
+	Supports: func(model string, creds *types.AgentCredentials) error {
 		if ModelVendor(model) != "openai" {
 			return fmt.Errorf("Codex runs OpenAI models only, not %s", model)
 		}
-		return nil
+		return planAllows(model, creds)
 	},
 }
