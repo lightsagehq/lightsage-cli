@@ -374,6 +374,39 @@ func TestRunAgentInBox(t *testing.T) {
 	}
 }
 
+func TestRunAgentInBoxSavesTheSetupWorkspace(t *testing.T) {
+	scaffold := "diff --git a/package.json b/package.json\nnew file mode 100644\n"
+	r := &testutil.FakeRunner{Handler: func(cmd string, _ *testutil.FakeBox) (types.RunOutput, bool) {
+		switch {
+		case cmd == setupDiffCommand:
+			return types.RunOutput{Text: scaffold}, true
+		case cmd == diffCommand:
+			return types.RunOutput{Text: "diff --git a/app/page.tsx b/app/page.tsx\n"}, true
+		}
+		return types.RunOutput{}, false
+	}}
+	in := baseInput(r)
+	in.Diff = true
+	in.Setup = &RunSetup{Env: map[string]string{}, Steps: []SetupStep{{"Setup", "npx create-next-app@latest . --yes"}}}
+	out, err := RunAgentInBox(context.Background(), in)
+	if err != nil || out.SetupDiff == nil || *out.SetupDiff != scaffold || out.Diff == nil || !strings.Contains(*out.Diff, "page.tsx") {
+		t.Fatalf("out = %+v, %v", out, err)
+	}
+	cmds := r.Boxes[0].Commands
+	setupAt, baseAt := slices.Index(cmds, "npx create-next-app@latest . --yes"), slices.IndexFunc(cmds, func(c string) bool { return strings.Contains(c, "git init") })
+	if setupAt < 0 || baseAt < setupAt || cmds[baseAt+1] != setupDiffCommand {
+		t.Errorf("commands = %q", cmds)
+	}
+
+	// An empty workspace leaves no setup patch.
+	empty := &testutil.FakeRunner{}
+	in = baseInput(empty)
+	in.Diff = true
+	if out, _ := RunAgentInBox(context.Background(), in); out.SetupDiff != nil {
+		t.Errorf("setup diff = %q", *out.SetupDiff)
+	}
+}
+
 func TestRunAgentInBoxFailedSetup(t *testing.T) {
 	r := &testutil.FakeRunner{Handler: func(cmd string, _ *testutil.FakeBox) (types.RunOutput, bool) {
 		if cmd == "brew install x" {

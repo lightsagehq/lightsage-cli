@@ -138,6 +138,9 @@ type AgentRunOutput struct {
 	EndedAt   string
 	// Diff is nil when no diff was taken.
 	Diff *string
+	// SetupDiff is the workspace the agent started from, as a patch from an empty folder; nil when it was empty
+	// or no diff was taken. Applying it and then Diff to an empty folder gives the workspace at the end.
+	SetupDiff *string
 	// Files lists the workspace's files at the end of the run; nil when they weren't listed.
 	Files []string
 	// Error is set when setup failed, or the agent exited non-zero.
@@ -161,6 +164,9 @@ var baseline = strings.Join([]string{
 }, " && ")
 
 var diffCommand = "git add -A >/dev/null 2>&1; git diff --cached --no-color --binary " + baseTag
+
+// setupDiffCommand is the baseline against an empty tree: what setup steps and input files put in the workspace.
+var setupDiffCommand = `git diff --no-color --binary "$(git hash-object -t tree /dev/null)" ` + baseTag
 
 func tail(text string, n int) string {
 	lines := strings.Split(strings.TrimSpace(text), "\n")
@@ -196,7 +202,7 @@ func BoxLifetime(timeout float64, setup *RunSetup) float64 {
 	if setup != nil {
 		steps = len(setup.Steps)
 	}
-	return math.Ceil(timeout + float64(steps*SetupTimeout+3*GitTimeout+lifetimeMargin))
+	return math.Ceil(timeout + float64(steps*SetupTimeout+4*GitTimeout+lifetimeMargin))
 }
 
 // RunAgentInBox does one headless agent run in a fresh box: inputs and credentials in, setup steps,
@@ -235,6 +241,10 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 		if o.Diff != nil {
 			v := clean(*o.Diff)
 			o.Diff = &v
+		}
+		if o.SetupDiff != nil {
+			v := clean(*o.SetupDiff)
+			o.SetupDiff = &v
 		}
 		for i, f := range o.Files {
 			o.Files[i] = clean(f)
@@ -329,6 +339,10 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 			out.ExitCode = types.IntPtr(res.ExitCode)
 			out.Error = "Couldn't snapshot the workspace: " + tail(res.Text, 5)
 			return finish(out), nil
+		}
+		if setupOut, err := box.Run(ctx, setupDiffCommand, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: GitTimeout}); err == nil &&
+			setupOut.ExitCode == 0 && strings.TrimSpace(setupOut.Text) != "" {
+			out.SetupDiff = &setupOut.Text
 		}
 	}
 

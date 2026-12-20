@@ -406,6 +406,15 @@ func (w *SessionWriter) WriteDiff(run, patch string) error {
 	return w.write(rel, patch)
 }
 
+// WriteSetupDiff saves the workspace the agent started from, as a patch from an empty folder.
+func (w *SessionWriter) WriteSetupDiff(run, patch string) error {
+	rel, err := runPath(run, "setup.patch")
+	if err != nil {
+		return err
+	}
+	return w.write(rel, patch)
+}
+
 func (w *SessionWriter) WriteResult(r types.RunResult) error {
 	rel, err := runPath(r.Run.ID, "result.json")
 	if err != nil {
