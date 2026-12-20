@@ -113,6 +113,13 @@ lightsage check --agents claude-code:claude-sonnet-5-5,codex:gpt-6-1-terra
 
 A bare harness name, such as `--agents codex`, runs that agent's default model (the one `lightsage agents` marks).
 
+Which OpenAI models a ChatGPT login can run depends on its plan: the Free plan, for example, can't run
+`gpt-6-1-terra`. So when Codex, OpenCode or Pi use a ChatGPT login, the CLI asks Codex in the runtime
+image which models the plan offers, and keeps the answer for a day. `lightsage agents` and
+`lightsage doctor` then mark only those models runnable, and when the plan can't run the usual default,
+the agent runs the model Codex picks for that plan. A model OpenAI adds to the plan shows up there
+before this CLI knows its name. Without Docker or the runtime image, the CLI uses its own list.
+
 | Agent | Subscription login | Or an API key |
 | --- | --- | --- |
 | Claude Code | Claude (your `claude` login, or `claude setup-token`) | `ANTHROPIC_API_KEY` |
