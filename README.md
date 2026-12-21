@@ -194,6 +194,20 @@ scorecard, verdicts, findings and each Discovery and Preference run's final answ
 The same CLI also covers the full Lightsage API (prompts, evals, eval runs, visibility, tasks and more),
 listed below.
 
+### Brands
+
+An organization can have several brands. Commands about one brand (prompts, visibility, evals, tasks,
+findings and more) use your organization's default brand unless you name another with `--brand`: its
+domain, ID or exact name. `lightsage brands list` lists them. To use one brand for a whole session,
+set it once:
+
+```sh
+export LIGHTSAGE_BRAND=dagster.io
+```
+
+`--brand` on a command wins over `LIGHTSAGE_BRAND`. Your API key belongs to one organization; to work
+in another, log in with that organization's key.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). The API commands below are generated from our OpenAPI spec;

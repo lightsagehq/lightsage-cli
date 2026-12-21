@@ -54,7 +54,7 @@ func NewClient(cmd *cobra.Command, allowedSecurityFields ...string) (*sdk.Lights
 	if testClient := testclient.NewTestHTTPClient(); testClient != nil {
 		httpClient = testClient
 	}
-	httpClient = WrapClientForDiagnostics(cmd, httpClient)
+	httpClient = WithDefaultBrand(WrapClientForDiagnostics(cmd, httpClient))
 	sdkOpts = append(sdkOpts, sdk.WithClient(httpClient))
 	return sdk.New(sdkOpts...), nil
 }
