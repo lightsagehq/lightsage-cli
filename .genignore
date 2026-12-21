@@ -13,3 +13,7 @@ go.sum
 # which conflicts on every run.
 scripts/install.sh
 scripts/install.ps1
+
+# `go install .../cmd/lightsage` must build the CLI we ship. The generated
+# version builds one without the local commands.
+cmd/lightsage/main.go
