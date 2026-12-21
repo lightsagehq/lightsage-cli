@@ -175,7 +175,7 @@ func writeUpdateNotification(latestVersion string) bool {
 	}
 	fmt.Fprintf(
 		updateCheckErrWriter,
-		"A new Lightsage CLI version is available: %s -> %s\nUpdate with: brew update && brew upgrade lightsage\n",
+		"A new Lightsage CLI version is available: %s -> %s\nUpdate with: brew update && brew upgrade lightsage\nInstalled another way? See https://github.com/lightsagehq/lightsage-cli#cli-installation\n",
 		generatedcli.Version,
 		latestVersion,
 	)

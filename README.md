@@ -55,6 +55,13 @@ lightsage doctor          # Docker, the runtime image and each agent's login, wi
 lightsage check yourproduct.com
 ```
 
+If Homebrew isn't installed or its install fails, for example because your Xcode Command Line Tools are
+outdated, use the install script instead:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/lightsagehq/lightsage-cli/main/scripts/install.sh | bash
+```
+
 The first run has your agent read your product (its `--help`, OpenAPI spec or MCP tools), find
 competitors and write `lightsage.yaml`. Review it, then press Enter to run. Results stay on your
 machine in `.lightsage/`.
