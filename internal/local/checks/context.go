@@ -201,26 +201,3 @@ func eventsOf(t types.Transcript, kind string) []types.Event {
 func PreferenceUndecided(o *types.PreferenceOutcome) bool {
 	return o == nil || o.Winner == "unclear"
 }
-
-// PreferenceFromCapture is the winner when the answer's recommendation settles it, or nil when the judge has to decide.
-func PreferenceFromCapture(c types.Capture, competitor string) *types.PreferenceOutcome {
-	var own, theirs *types.BrandMention
-	for i := range c.Mentions {
-		m := &c.Mentions[i]
-		if m.IsOwnBrand && own == nil {
-			own = m
-		}
-		if !m.IsOwnBrand && theirs == nil && strings.EqualFold(m.Brand, competitor) {
-			theirs = m
-		}
-	}
-	ownWins := own != nil && own.Recommended
-	theyWin := theirs != nil && theirs.Recommended
-	if ownWins == theyWin {
-		return nil
-	}
-	if ownWins {
-		return &types.PreferenceOutcome{Winner: "brand", Reasons: []string{}, Seqs: []int{own.Seq}}
-	}
-	return &types.PreferenceOutcome{Winner: "competitor", Reasons: []string{}, Seqs: []int{theirs.Seq}}
-}

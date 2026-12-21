@@ -29,7 +29,7 @@ func RunMiss(r types.RunResult, cfg *types.Config) bool {
 		}
 		return true
 	case types.Preference:
-		outcome := preferenceOf(r, cfg)
+		outcome := preferenceOf(r)
 		return outcome != nil && outcome.Winner == "competitor"
 	}
 	if r.Status != types.StatusCompleted {
@@ -58,7 +58,7 @@ func RunUndecided(r types.RunResult, cfg *types.Config) bool {
 	}
 	switch r.Run.Kind {
 	case types.Preference:
-		return checks.PreferenceUndecided(preferenceOf(r, cfg))
+		return checks.PreferenceUndecided(preferenceOf(r))
 	case types.Experience:
 		for _, v := range r.JudgeVerdicts {
 			if v.Pass == nil {
@@ -69,17 +69,8 @@ func RunUndecided(r types.RunResult, cfg *types.Config) bool {
 	return false
 }
 
-func preferenceOf(r types.RunResult, cfg *types.Config) *types.PreferenceOutcome {
-	if r.Preference != nil {
-		return r.Preference
-	}
-	competitor := ""
-	for _, p := range cfg.Preference {
-		if p.ID == r.Run.ItemID {
-			competitor = p.Competitor
-		}
-	}
-	return checks.PreferenceFromCapture(r.Capture, competitor)
+func preferenceOf(r types.RunResult) *types.PreferenceOutcome {
+	return r.Preference
 }
 
 func itemName(cfg *types.Config, kind types.RunKind, itemID string) string {

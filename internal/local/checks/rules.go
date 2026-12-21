@@ -582,9 +582,6 @@ var BuiltinRules = []types.Rule{
 				return nil
 			}
 			outcome := ctx.Preference
-			if outcome == nil {
-				outcome = PreferenceFromCapture(ctx.Capture, pref.Competitor)
-			}
 			if outcome == nil || outcome.Winner != "competitor" {
 				return nil
 			}
@@ -603,9 +600,6 @@ var BuiltinRules = []types.Rule{
 				return nil
 			}
 			outcome := ctx.Preference
-			if outcome == nil {
-				outcome = PreferenceFromCapture(ctx.Capture, pref.Competitor)
-			}
 			if !PreferenceUndecided(outcome) {
 				return nil
 			}

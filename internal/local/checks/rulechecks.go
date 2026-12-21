@@ -62,8 +62,23 @@ var (
 	deletedMode = regexp.MustCompile(`(?m)^deleted file mode`)
 )
 
+// CutDiffFiles heads the list of files a cut diff adds or changes, which follows the cut, so file_exists
+// still finds files whose part of the diff was cut off.
+const CutDiffFiles = "[Files the whole diff adds or changes:]"
+
 func diffFiles(diff string) map[string]bool {
 	files := map[string]bool{}
+	if i := strings.LastIndex(diff, "\n"+CutDiffFiles+"\n"); i >= 0 {
+		list := diff[i+len(CutDiffFiles)+2:]
+		if end := strings.Index(list, "\n\n"); end >= 0 {
+			list = list[:end]
+		}
+		for _, f := range strings.Split(list, "\n") {
+			if f = strings.TrimSpace(f); f != "" {
+				files[f] = true
+			}
+		}
+	}
 	for _, m := range plusFile.FindAllStringSubmatch(diff, -1) {
 		if m[1] != "/dev/null" {
 			files[strings.TrimSpace(m[1])] = true

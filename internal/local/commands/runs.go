@@ -37,7 +37,7 @@ func addRunFlags(cmd *cobra.Command) {
 	cmd.Flags().Int("samples", 0, "runs per prompt and agent")
 	cmd.Flags().Int("parallel", 0, "runs at a time")
 	cmd.Flags().String("timeout", "", "minutes each run may take, or a duration like 15m (default 10)")
-	cmd.Flags().String("judge-agent", "", "agent that judges criteria (default: the first agent that runs)")
+	cmd.Flags().String("judge-agent", "", "agent that judges criteria and reads discovery and preference answers (default: the first agent that runs)")
 	cmd.Flags().Bool("upload", false, "upload the scorecard, verdicts, findings and answers to Lightsage (needs lightsage auth login)")
 	cmd.Flags().Bool("include-transcripts", false, "with --upload, also upload transcripts (they can hold secrets)")
 	cmd.Flags().StringSlice("fail-on", nil, "exit 1 when a score misses more than this, e.g. experience>0 or discovery>20% (repeatable; default: failOn in lightsage.yaml)")

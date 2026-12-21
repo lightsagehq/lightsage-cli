@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/lightsagehq/lightsage-cli/internal/local/config"
 	"github.com/lightsagehq/lightsage-cli/internal/local/draft"
 	"github.com/lightsagehq/lightsage-cli/internal/local/skill"
+	"github.com/lightsagehq/lightsage-cli/internal/local/store"
 	"github.com/lightsagehq/lightsage-cli/internal/local/testutil"
 	"github.com/lightsagehq/lightsage-cli/internal/local/types"
 	"github.com/spf13/cobra"
@@ -56,6 +58,19 @@ func newHarness(t *testing.T) *harness {
 	driver := testutil.ReplayDriver(func(prompt string) string {
 		if h.judge != "" && strings.HasPrefix(prompt, "Judge one run") {
 			return testutil.ClaudeStream(nil, h.judge)
+		}
+		// As the judge of a discovery or preference answer, credit Stripe, citing the answer's event.
+		seq := 0
+		for _, line := range strings.Split(prompt, "\n") {
+			if n, event, ok := strings.Cut(line, "\t"); ok && strings.Contains(event, h.answer) {
+				seq, _ = strconv.Atoi(n)
+			}
+		}
+		switch {
+		case strings.HasPrefix(prompt, "A coding agent answered a question"):
+			return testutil.ClaudeStream(nil, fmt.Sprintf(`{"mentions":[{"brand":"Stripe","recommended":true,"seqs":[%d]}]}`, seq))
+		case strings.HasPrefix(prompt, "A coding agent was asked to choose"):
+			return testutil.ClaudeStream(nil, fmt.Sprintf(`{"chose":"Stripe","reasons":["It said so."],"seqs":[%d]}`, seq))
 		}
 		return testutil.ClaudeStream(nil, h.answer)
 	})
@@ -540,6 +555,18 @@ func TestEvalRunAndList(t *testing.T) {
 	}
 	if r := h.run("compare"); r.code != ExitUsage {
 		t.Errorf("compare with one run: %+v", r)
+	}
+	sessions, _ := store.At(h.deps.Cwd).ListSessions()
+	for range 2 {
+		if r := h.run("eval", "run", "say-hi"); r.code != 0 {
+			t.Fatalf("%+v", r)
+		}
+	}
+	latest, _ := store.At(h.deps.Cwd).ListSessions()
+	r = h.run("compare", sessions[0].ID, "-o", "json")
+	var pair struct{ Before, After struct{ SessionID string } }
+	if r.code != 0 || json.Unmarshal([]byte(r.out), &pair) != nil || pair.Before.SessionID != sessions[0].ID || pair.After.SessionID != latest[0].ID {
+		t.Errorf("compare one id: %+v", r)
 	}
 }
 

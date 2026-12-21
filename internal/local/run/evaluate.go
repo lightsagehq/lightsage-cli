@@ -58,47 +58,39 @@ type EvaluateInput struct {
 	Error      string
 	Diff       *string
 	Files      []string
-	// Judge is optional: without one, criteria stay undecided and captures aren't second-guessed.
+	// Judge is optional: without one, criteria and discovery and preference answers stay undecided.
 	Judge          judge.Judge
 	TranscriptPath string
 	DurationMs     int64
 }
 
-// DiscoveryUndecided says whether the capture can't tell which brands the answer mentions, so the
-// judge should read it.
-func DiscoveryUndecided(t types.Transcript, c types.Capture, brand types.Brand) bool {
-	assistant := []string{}
-	for _, e := range t.Events {
-		if e.Type == "message" && e.Role == "assistant" {
-			assistant = append(assistant, e.Text)
-		}
-	}
-	if _, _, ok := capture.FinalAnswer(t); !ok {
-		return len(assistant) > 0
-	}
-	for _, m := range c.Mentions {
-		if m.IsOwnBrand {
-			return false
-		}
-	}
-	for _, text := range assistant {
-		if config.Mentions(text, brand.Entity()) {
+// namedIn says whether the events the judge cited name the entity, so a judge can't credit a brand the
+// answer never names.
+func namedIn(t types.Transcript, seqs []int, e types.Entity) bool {
+	for _, ev := range t.Events {
+		if slices.Contains(seqs, ev.Seq) && config.Mentions(ev.Text, e) {
 			return true
 		}
 	}
 	return false
 }
 
+// judgedMentions has the judge read which brands a discovery answer mentions and recommends. Ranks
+// come from the capture's numbered list, which the judge isn't asked about.
 func judgedMentions(ctx context.Context, j judge.Judge, t types.Transcript, c types.Capture, cfg *types.Config) ([]types.BrandMention, error) {
 	type entity struct {
-		name string
-		own  bool
+		types.Entity
+		own bool
 	}
-	entities := []entity{{cfg.Brand.Name, true}}
+	entities := []entity{{cfg.Brand.Entity(), true}}
 	names := []string{cfg.Brand.Name}
 	for _, comp := range cfg.Competitors {
-		entities = append(entities, entity{comp.Name, false})
+		entities = append(entities, entity{comp.Entity(), false})
 		names = append(names, comp.Name)
+	}
+	ranks := map[string]int{}
+	for _, m := range c.Mentions {
+		ranks[m.Brand] = m.Rank
 	}
 	reply, err := j.Judge(ctx, judge.BuildDiscoveryPrompt(t, names, c))
 	if err != nil {
@@ -119,38 +111,37 @@ func judgedMentions(ctx context.Context, j judge.Judge, t types.Transcript, c ty
 		if judge.SeqProblem(m.Seqs, t) != "" {
 			continue
 		}
-		i := slices.IndexFunc(entities, func(e entity) bool { return strings.EqualFold(e.name, m.Brand) })
-		if i < 0 || slices.ContainsFunc(out, func(o types.BrandMention) bool { return o.Brand == entities[i].name }) {
+		i := slices.IndexFunc(entities, func(e entity) bool { return strings.EqualFold(e.Name, m.Brand) })
+		if i < 0 || slices.ContainsFunc(out, func(o types.BrandMention) bool { return o.Brand == entities[i].Name }) {
+			continue
+		}
+		if !namedIn(t, m.Seqs, entities[i].Entity) {
 			continue
 		}
 		seq := fallback
 		if len(m.Seqs) > 0 {
 			seq = m.Seqs[0]
 		}
-		out = append(out, types.BrandMention{Brand: entities[i].name, IsOwnBrand: entities[i].own, Position: len(out) + 1, Recommended: m.Recommended, Seq: seq})
+		out = append(out, types.BrandMention{Brand: entities[i].Name, IsOwnBrand: entities[i].own, Position: len(out) + 1, Rank: ranks[entities[i].Name], Recommended: m.Recommended, Seq: seq})
 	}
 	return out, nil
 }
 
+// preferenceOutcome is the judge's call on who won. With no judge, or one that fails, it's nil, and the
+// run is undecided.
 func preferenceOutcome(ctx context.Context, in EvaluateInput, c types.Capture) (*types.PreferenceOutcome, error) {
+	if in.Judge == nil {
+		return nil, nil
+	}
 	competitor := ""
 	for _, p := range in.Config.Preference {
 		if p.ID == in.Run.ItemID {
 			competitor = p.Competitor
 		}
 	}
-	fromCapture := checks.PreferenceFromCapture(c, competitor)
-	if (fromCapture != nil && fromCapture.Winner == "brand") || in.Judge == nil {
-		return fromCapture, nil
-	}
 	judged, err := judge.Preference(ctx, in.Judge, in.Transcript, in.Config.Brand.Name, competitor, c)
 	if err != nil {
 		return nil, err
-	}
-	if judged.Winner == "unclear" && fromCapture != nil {
-		out := *fromCapture
-		out.Reasons = judged.Reasons
-		return &out, nil
 	}
 	return &judged, nil
 }
@@ -171,8 +162,10 @@ func EvaluateRun(ctx context.Context, in EvaluateInput) types.RunResult {
 	judgeError := ""
 	var preference *types.PreferenceOutcome
 
+	// The judge reads every discovery answer for which brands it mentions and recommends. Without its
+	// reading the run is undecided: the capture only matches names, so it can't tell a recommendation.
 	discoveryUndecided := ""
-	if r.Kind == types.Discovery && hasEvents && DiscoveryUndecided(t, c, cfg.Brand) {
+	if r.Kind == types.Discovery && hasEvents {
 		if in.Judge == nil {
 			discoveryUndecided = "No judge agent"
 		} else if mentions, err := judgedMentions(ctx, in.Judge, t, c, cfg); err != nil {

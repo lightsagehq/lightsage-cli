@@ -12,7 +12,6 @@ import (
 )
 
 var (
-	recommend    = regexp.MustCompile(`(?i)\b(?:i(?:'d| would)? recommend|recommend(?:ed|ation)?|go with|best (?:choice|option|pick|bet|fit)|top (?:pick|choice)|my pick|i(?:'d| would) (?:pick|choose|use|go with)|winner|bottom line|verdict)\b`)
 	numberedItem = regexp.MustCompile(`^\s*(?:#{1,6}\s*)?(?:\*\*)?(\d{1,2})[.)]\s+(.*)$`)
 )
 
@@ -73,30 +72,22 @@ type hit struct {
 	index int
 }
 
-func firstHit(found []*entity, text string, last bool) *entity {
+func firstHit(found []*entity, text string) *entity {
 	hits := []hit{}
 	for _, e := range found {
-		i := e.matcher.First(text)
-		if last {
-			i = e.matcher.Last(text)
-		}
-		if i >= 0 {
+		if i := e.matcher.First(text); i >= 0 {
 			hits = append(hits, hit{e, i})
 		}
 	}
 	if len(hits) == 0 {
 		return nil
 	}
-	sort.SliceStable(hits, func(a, b int) bool {
-		if last {
-			return hits[a].index > hits[b].index
-		}
-		return hits[a].index < hits[b].index
-	})
+	sort.SliceStable(hits, func(a, b int) bool { return hits[a].index < hits[b].index })
 	return hits[0].e
 }
 
-// BrandMentions lists the brands the text mentions, in order of first mention, with ranks and recommendations.
+// BrandMentions lists the brands the text names, in order of first mention, with their ranks in a numbered list.
+// Which one the answer recommends is the judge's call, so Recommended is left false.
 func BrandMentions(text string, seq int, brand types.Brand, competitors []types.Competitor) []types.BrandMention {
 	type located struct {
 		e     *entity
@@ -115,7 +106,6 @@ func BrandMentions(text string, seq int, brand types.Brand, competitors []types.
 	}
 
 	ranks := map[*entity]int{}
-	rankOrder := []*entity{}
 	for _, line := range strings.Split(text, "\n") {
 		m := numberedItem.FindStringSubmatch(line)
 		if m == nil {
@@ -125,40 +115,17 @@ func BrandMentions(text string, seq int, brand types.Brand, competitors []types.
 		if len(head) > 80 {
 			head = head[:80]
 		}
-		if e := firstHit(found, head, false); e != nil {
+		if e := firstHit(found, head); e != nil {
 			if _, ok := ranks[e]; !ok {
 				n, _ := strconv.Atoi(m[1])
 				ranks[e] = n
-				rankOrder = append(rankOrder, e)
-			}
-		}
-	}
-
-	recommended := map[*entity]bool{}
-	for _, sentence := range Sentences(text) {
-		loc := recommend.FindStringIndex(sentence)
-		if loc == nil {
-			continue
-		}
-		pick := firstHit(found, sentence[loc[0]:], false)
-		if pick == nil {
-			pick = firstHit(found, sentence[:loc[0]], true)
-		}
-		if pick != nil {
-			recommended[pick] = true
-		}
-	}
-	if len(recommended) == 0 {
-		for _, e := range rankOrder {
-			if ranks[e] == 1 {
-				recommended[e] = true
 			}
 		}
 	}
 
 	out := []types.BrandMention{}
 	for i, e := range found {
-		out = append(out, types.BrandMention{Brand: e.name, IsOwnBrand: e.isOwnBrand, Position: i + 1, Rank: ranks[e], Recommended: recommended[e], Seq: seq})
+		out = append(out, types.BrandMention{Brand: e.name, IsOwnBrand: e.isOwnBrand, Position: i + 1, Rank: ranks[e], Seq: seq})
 	}
 	return out
 }

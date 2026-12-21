@@ -16,6 +16,8 @@ type opts struct {
 	timedOut   bool
 	diff       string
 	preference *types.PreferenceOutcome
+	// mentions stand in for the judge's reading of a discovery answer.
+	mentions []types.BrandMention
 }
 
 func mkctx(kind types.RunKind, itemID string, events []types.Event, o ...opts) types.RuleContext {
@@ -26,9 +28,13 @@ func mkctx(kind types.RunKind, itemID string, events []types.Event, o ...opts) t
 	}
 	t.Meta.TimedOut = op.timedOut
 	cfg := testutil.Config()
+	c := capture.Capture(t, cfg.Brand, cfg.Competitors)
+	if op.mentions != nil {
+		c.Mentions = op.mentions
+	}
 	return types.RuleContext{
 		Config: cfg, Run: testutil.Run(kind, itemID, "", 0), Transcript: t,
-		Capture: capture.Capture(t, cfg.Brand, cfg.Competitors), Diff: op.diff, Preference: op.preference,
+		Capture: c, Diff: op.diff, Preference: op.preference,
 	}
 }
 
@@ -185,11 +191,12 @@ func TestRuleMessages(t *testing.T) {
 			`For "What is the best payments API?", answers cited Checkout.com pages, not yours (checkout.com).`,
 		}},
 		{name: "own cited", rule: "competitor-cited-instead", kind: types.Discovery, item: "best-payments-api", events: ev(answer("https://stripe.com/docs and https://adyen.com")), want: []string{}},
-		{name: "recommended", rule: "competitor-recommended", kind: types.Discovery, item: "best-payments-api", events: ev(answer("Stripe is popular. I recommend Adyen.")), want: []string{`For "What is the best payments API?", answers recommended Adyen.`}},
+		{name: "recommended", rule: "competitor-recommended", kind: types.Discovery, item: "best-payments-api", events: ev(answer("Stripe is popular. I recommend Adyen.")), o: opts{mentions: []types.BrandMention{{Brand: "Stripe", IsOwnBrand: true, Position: 1, Seq: 1}, {Brand: "Adyen", Position: 2, Recommended: true, Seq: 1}}}, want: []string{`For "What is the best payments API?", answers recommended Adyen.`}},
 		{name: "no search", rule: "no-web-search", kind: types.Discovery, item: "best-payments-api", events: ev(answer("Stripe.")), count: 1},
 		{name: "searched", rule: "no-web-search", kind: types.Discovery, item: "best-payments-api", events: ev(types.Event{Type: "web_search", Query: "payments api", Results: []types.SearchResult{}}, answer("Stripe.")), want: []string{}},
-		{name: "lost from capture", rule: "lost-to-competitor", kind: types.Preference, item: "stripe-vs-adyen", events: ev(answer("Stripe is fine, but go with Adyen.")), want: []string{`Agents chose Adyen over Stripe for "Stripe or Adyen?".`}},
-		{name: "won", rule: "lost-to-competitor", kind: types.Preference, item: "stripe-vs-adyen", events: ev(answer("Go with Stripe.")), want: []string{}},
+		{name: "lost", rule: "lost-to-competitor", kind: types.Preference, item: "stripe-vs-adyen", events: ev(answer("Stripe is fine, but go with Adyen.")), o: opts{preference: &types.PreferenceOutcome{Winner: "competitor", Reasons: []string{}, Seqs: []int{1}}}, want: []string{`Agents chose Adyen over Stripe for "Stripe or Adyen?".`}},
+		{name: "won", rule: "lost-to-competitor", kind: types.Preference, item: "stripe-vs-adyen", events: ev(answer("Go with Stripe.")), o: opts{preference: &types.PreferenceOutcome{Winner: "brand", Reasons: []string{}, Seqs: []int{1}}}, want: []string{}},
+		{name: "no verdict", rule: "lost-to-competitor", kind: types.Preference, item: "stripe-vs-adyen", events: ev(answer("Go with Adyen.")), want: []string{}},
 		{name: "wrong score", rule: "blocked-on-interactive-login", kind: types.Discovery, item: "best-payments-api", events: ev(cmd("stripe login", "Press Enter to open the browser", nil, true), answer("Stripe")), want: []string{}},
 	}
 	for _, tc := range cases {
@@ -233,6 +240,7 @@ func TestRuleChecks(t *testing.T) {
 	skill := ev(types.Event{Type: "tool_call", Name: "Skill", Input: map[string]any{"skill": "stripe-payments"}})
 	newFile := "diff --git a/src/pay.ts b/src/pay.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/pay.ts\n@@ -0,0 +1 @@\n+x\n"
 	deleted := "diff --git a/old.ts b/old.ts\ndeleted file mode 100644\n--- a/old.ts\n+++ /dev/null\n"
+	cut := newFile[:40] + "\n[Lightsage cut this diff at 40 bytes]\n" + CutDiffFiles + "\nsrc/pay.ts\nsrc/zz.ts\n"
 
 	cases := []struct {
 		name     string
@@ -267,6 +275,8 @@ func TestRuleChecks(t *testing.T) {
 		{name: "other file", check: types.RuleCheck{Type: "file_exists", Path: "src/other.ts"}, diff: newFile},
 		{name: "no diff", check: types.RuleCheck{Type: "file_exists", Path: "src/pay.ts"}, contains: "No diff was saved"},
 		{name: "deleted file", check: types.RuleCheck{Type: "file_exists", Path: "old.ts"}, diff: deleted},
+		{name: "file past the cut", check: types.RuleCheck{Type: "file_exists", Path: "src/zz.ts"}, diff: cut, pass: true},
+		{name: "file not in a cut diff", check: types.RuleCheck{Type: "file_exists", Path: "src/other.ts"}, diff: cut},
 		{name: "output", check: types.RuleCheck{Type: "output_matches", Pattern: `/pi_\w+/i`}, events: ev(answer("Created PI_123")), pass: true, seqs: []int{1}},
 		{name: "output miss", check: types.RuleCheck{Type: "output_matches", Pattern: "refund"}, events: ev(answer("Created pi_123"))},
 	}
@@ -315,16 +325,6 @@ func TestHelpers(t *testing.T) {
 	}
 	if !PathMatches("/v1/charges/", "/v1/charges") || PathMatches("/v1/charges", "/v1/charges/ch_1") {
 		t.Fatal("paths")
-	}
-	cfg := testutil.Config()
-	win := testutil.Transcript(ev(answer("I recommend Stripe over Adyen.")))
-	got := PreferenceFromCapture(capture.Capture(win, cfg.Brand, cfg.Competitors), "Adyen")
-	if !reflect.DeepEqual(got, &types.PreferenceOutcome{Winner: "brand", Reasons: []string{}, Seqs: []int{1}}) {
-		t.Fatalf("%#v", got)
-	}
-	both := testutil.Transcript(ev(answer("Stripe and Adyen are both good.")))
-	if PreferenceFromCapture(capture.Capture(both, cfg.Brand, cfg.Competitors), "Adyen") != nil {
-		t.Fatal("tie decided")
 	}
 }
 

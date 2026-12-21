@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"runtime"
 	"sort"
+	"strings"
 	"testing"
 	"time"
 
@@ -167,7 +168,7 @@ func TestComparePair(t *testing.T) {
 	}
 	first := f.session([]types.ItemScore{item("a", 2)}, "eval run")
 	second := f.session([]types.ItemScore{item("a", 1)}, "eval run")
-	f.session([]types.ItemScore{{Kind: types.Discovery, ItemID: "p", Misses: 1, Total: 1}}, "check")
+	discoveryOnly := f.session([]types.ItemScore{{Kind: types.Discovery, ItemID: "p", Misses: 1, Total: 1}}, "check")
 	third := f.session([]types.ItemScore{item("a", 0)}, "eval run")
 
 	before, after, err := f.store.ComparePair("", "")
@@ -181,6 +182,19 @@ func TestComparePair(t *testing.T) {
 	before, after, _ = f.store.ComparePair("", second.ID())
 	if before.Session.ID != first.ID() || after.Session.ID != second.ID() {
 		t.Fatal(before.Session.ID, after.Session.ID)
+	}
+	before, after, err = f.store.ComparePair(first.ID(), "")
+	if err != nil || before.Session.ID != first.ID() || after.Session.ID != third.ID() {
+		t.Fatal(err, before.Session.ID, after.Session.ID)
+	}
+	if _, _, err := f.store.ComparePair(third.ID(), ""); !errors.As(err, &se) {
+		t.Fatal(err)
+	}
+	if _, _, err := f.store.ComparePair(discoveryOnly.ID(), ""); !errors.As(err, &se) || !strings.Contains(err.Error(), "no Agent Experience evals") {
+		t.Fatal(err)
+	}
+	if _, _, err := f.store.ComparePair("nope", ""); err == nil {
+		t.Fatal("unknown before id")
 	}
 }
 

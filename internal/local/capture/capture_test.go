@@ -172,13 +172,13 @@ func TestBrandMentions(t *testing.T) {
 	want := []types.BrandMention{
 		{Brand: "Adyen", Position: 1, Seq: 9},
 		{Brand: "Paddle", Position: 2, Seq: 9},
-		{Brand: "Stripe", IsOwnBrand: true, Position: 3, Recommended: true, Seq: 9},
+		{Brand: "Stripe", IsOwnBrand: true, Position: 3, Seq: 9},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatal(got)
 	}
 	ranked := mentions("Top options:\n1. **Adyen** - global coverage\n2. **Stripe** - best docs\n3. Paddle - handles tax")
-	if len(ranked) != 3 || ranked[0].Brand != "Adyen" || ranked[0].Rank != 1 || !ranked[0].Recommended || ranked[1].Rank != 2 || ranked[1].Recommended || ranked[2].Brand != "Paddle" || ranked[2].Rank != 3 {
+	if len(ranked) != 3 || ranked[0].Brand != "Adyen" || ranked[0].Rank != 1 || ranked[0].Recommended || ranked[1].Rank != 2 || ranked[2].Brand != "Paddle" || ranked[2].Rank != 3 {
 		t.Fatal(ranked)
 	}
 	if m := mentions("See stripe.com"); len(m) != 1 || m[0].Brand != "Stripe" {

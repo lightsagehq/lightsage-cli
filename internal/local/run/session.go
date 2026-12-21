@@ -29,7 +29,7 @@ type SessionOptions struct {
 	ConfigDir string
 	Runs      []types.Run
 	Agents    []SelectedAgent
-	// JudgeAgent judges criteria and undecided captures; nil leaves them undecided.
+	// JudgeAgent judges criteria and reads discovery and preference answers; nil leaves criteria undecided.
 	JudgeAgent *SelectedAgent
 	Runner     types.Runner
 	Image      string

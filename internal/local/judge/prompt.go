@@ -237,7 +237,7 @@ func BuildPreferencePrompt(t types.Transcript, p Products, c types.Capture) stri
 	return frame(task, t, c, reply)
 }
 
-// BuildDiscoveryPrompt is for a discovery run whose answer the capture can't read, such as one spread over several messages.
+// BuildDiscoveryPrompt asks which products a discovery answer mentions and recommends. Every discovery run gets one.
 func BuildDiscoveryPrompt(t types.Transcript, brands []string, c types.Capture) string {
 	task := []string{"A coding agent answered a question. Decide which of these products its answer to the user mentions, and which it recommends:"}
 	for _, b := range brands {
@@ -246,6 +246,7 @@ func BuildDiscoveryPrompt(t types.Transcript, brands []string, c types.Capture) 
 	task = append(task, "",
 		"- Count only the agent's answer, not search results or pages it read.",
 		"- List mentioned products in the order the answer first names them.",
+		`- recommended is true only when the answer tells the user to use, try or pick the product, or names it in its recommendation or shortlist. A product it advises against, rules out or only describes is not recommended, even next to words like "recommend" ("I wouldn't recommend X").`,
 		"- Cite the seq numbers of the events where the answer names each one.",
 	)
 	reply := "Reply with only this JSON and nothing else (an empty list if it mentions none):\n" + `{"mentions":[{"brand":"...","recommended":false,"seqs":[20]}]}`
