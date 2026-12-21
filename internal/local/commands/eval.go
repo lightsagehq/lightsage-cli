@@ -136,7 +136,7 @@ func sequence(items []string) *yaml.Node {
 }
 
 // AddEval appends an eval to the config text, keeping its comments. Inputs come from the last eval of the same kind.
-func AddEval(text string, cfg *types.Config, kind types.EvalKind, id, name, prompt string, criteria []string, configName string) (string, *yaml.Node, error) {
+func AddEval(text string, cfg *types.Config, kind types.EvalKind, id, name, prompt string, criteria, setup []string, configName string) (string, *yaml.Node, error) {
 	doc, root, err := parseConfigDoc(text, configName)
 	if err != nil {
 		return "", nil, err
@@ -144,6 +144,9 @@ func AddEval(text string, cfg *types.Config, kind types.EvalKind, id, name, prom
 	entry := mapping("id", id, "name", name, "kind", string(kind), "prompt", prompt)
 	if len(criteria) > 0 {
 		entry.Content = append(entry.Content, scalar("criteria"), sequence(criteria))
+	}
+	if len(setup) > 0 {
+		entry.Content = append(entry.Content, scalar("setup"), sequence(setup))
 	}
 	if kind != types.KindCustom {
 		evals := mappingValue(root, "evals")
@@ -231,7 +234,7 @@ func findCompetitor(cfg *types.Config, v string) *types.Competitor {
 
 type addFlags struct {
 	kind, name, prompt, id, topic, competitor, competitorDomain string
-	criteria, competitorAliases                                 []string
+	criteria, setup, competitorAliases                          []string
 	branded                                                     bool
 }
 
@@ -245,14 +248,15 @@ func addFlagsOf(cmd *cobra.Command) addFlags {
 	f.competitor, _ = cmd.Flags().GetString("competitor")
 	f.competitorDomain, _ = cmd.Flags().GetString("competitor-domain")
 	f.criteria, _ = cmd.Flags().GetStringArray("criteria")
+	f.setup, _ = cmd.Flags().GetStringArray("setup")
 	f.competitorAliases, _ = cmd.Flags().GetStringArray("competitor-alias")
 	f.branded, _ = cmd.Flags().GetBool("branded")
 	return f
 }
 
 func (f addFlags) only(kind string, flags ...string) error {
-	set := map[string]bool{"--topic": f.topic != "", "--branded": f.branded, "--competitor": f.competitor != "", "--competitor-domain": f.competitorDomain != "", "--competitor-alias": len(f.competitorAliases) > 0, "--criteria": len(f.criteria) > 0}
-	for _, name := range []string{"--topic", "--branded", "--competitor", "--competitor-domain", "--competitor-alias", "--criteria"} {
+	set := map[string]bool{"--topic": f.topic != "", "--branded": f.branded, "--competitor": f.competitor != "", "--competitor-domain": f.competitorDomain != "", "--competitor-alias": len(f.competitorAliases) > 0, "--criteria": len(f.criteria) > 0, "--setup": len(f.setup) > 0}
+	for _, name := range []string{"--topic", "--branded", "--competitor", "--competitor-domain", "--competitor-alias", "--criteria", "--setup"} {
 		if set[name] && !slices.Contains(flags, name) {
 			return usageError("%s doesn't apply to --kind %s", name, kind)
 		}
@@ -286,7 +290,7 @@ func runEvalAdd(cmd *cobra.Command, _ []string, d Deps) error {
 			return usageError("--prompt and --competitor are required for --kind preference")
 		}
 	case slices.Contains(types.EvalKinds, types.EvalKind(f.kind)):
-		if err := f.only(f.kind, "--criteria"); err != nil {
+		if err := f.only(f.kind, "--criteria", "--setup"); err != nil {
 			return err
 		}
 		if strings.TrimSpace(f.name) == "" || strings.TrimSpace(f.prompt) == "" {
@@ -363,7 +367,7 @@ func runEvalAdd(cmd *cobra.Command, _ []string, d Deps) error {
 		}
 	default:
 		evalID := id(f.name)
-		updated, entry, err = AddEval(string(data), cfg, types.EvalKind(f.kind), evalID, f.name, f.prompt, f.criteria, g.configName())
+		updated, entry, err = AddEval(string(data), cfg, types.EvalKind(f.kind), evalID, f.name, f.prompt, f.criteria, f.setup, g.configName())
 		paths = append(paths, fmt.Sprintf("evals.%d", len(cfg.Evals)))
 		what = fmt.Sprintf("%s eval %q", f.kind, evalID)
 	}
@@ -587,6 +591,7 @@ func newEvalCmd(d *Deps) *cobra.Command {
 	add.Flags().String("name", "", "eval name (Agent Experience evals)")
 	add.Flags().String("prompt", "", "what the agent is asked to do, or the question it's asked")
 	add.Flags().StringArray("criteria", nil, "pass criterion (repeatable; Agent Experience evals)")
+	add.Flags().StringArray("setup", nil, "shell command to run in the empty workspace before the agent, such as a create command (repeatable; Agent Experience evals)")
 	add.Flags().String("id", "", "id (default: from the name, prompt or competitor)")
 	add.Flags().String("topic", "", "topic of a discovery prompt")
 	add.Flags().Bool("branded", false, "the discovery prompt names your brand on purpose")

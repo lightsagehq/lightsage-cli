@@ -369,6 +369,15 @@
                   ]
                 }
               },
+              "setup": {
+                "default": [],
+                "type": "array",
+                "description": "Shell commands that run in the empty /workspace before the agent, in order, such as a framework's create command. Each may take 10 minutes; a failed one is the run's error.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
               "kind": {
                 "type": "string",
                 "const": "cli"
@@ -603,6 +612,15 @@
                       "additionalProperties": false
                     }
                   ]
+                }
+              },
+              "setup": {
+                "default": [],
+                "type": "array",
+                "description": "Shell commands that run in the empty /workspace before the agent, in order, such as a framework's create command. Each may take 10 minutes; a failed one is the run's error.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "kind": {
@@ -841,6 +859,15 @@
                   ]
                 }
               },
+              "setup": {
+                "default": [],
+                "type": "array",
+                "description": "Shell commands that run in the empty /workspace before the agent, in order, such as a framework's create command. Each may take 10 minutes; a failed one is the run's error.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
               "kind": {
                 "type": "string",
                 "const": "sdk"
@@ -1077,6 +1104,15 @@
                       "additionalProperties": false
                     }
                   ]
+                }
+              },
+              "setup": {
+                "default": [],
+                "type": "array",
+                "description": "Shell commands that run in the empty /workspace before the agent, in order, such as a framework's create command. Each may take 10 minutes; a failed one is the run's error.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "kind": {
@@ -1326,6 +1362,15 @@
                   ]
                 }
               },
+              "setup": {
+                "default": [],
+                "type": "array",
+                "description": "Shell commands that run in the empty /workspace before the agent, in order, such as a framework's create command. Each may take 10 minutes; a failed one is the run's error.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
               "kind": {
                 "type": "string",
                 "const": "skill"
@@ -1551,6 +1596,15 @@
                       "additionalProperties": false
                     }
                   ]
+                }
+              },
+              "setup": {
+                "default": [],
+                "type": "array",
+                "description": "Shell commands that run in the empty /workspace before the agent, in order, such as a framework's create command. Each may take 10 minutes; a failed one is the run's error.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "kind": {
@@ -1783,6 +1837,15 @@
                       "additionalProperties": false
                     }
                   ]
+                }
+              },
+              "setup": {
+                "default": [],
+                "type": "array",
+                "description": "Shell commands that run in the empty /workspace before the agent, in order, such as a framework's create command. Each may take 10 minutes; a failed one is the run's error.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "kind": {

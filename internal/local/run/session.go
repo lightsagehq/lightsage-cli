@@ -175,6 +175,9 @@ func RunSession(parent context.Context, o SessionOptions) (SessionOutcome, error
 		if err == nil && out != nil && out.Diff != nil {
 			err = writer.WriteDiff(r.ID, *out.Diff)
 		}
+		if err == nil && out != nil && out.SetupDiff != nil {
+			err = writer.WriteSetupDiff(r.ID, *out.SetupDiff)
+		}
 		writes.Unlock()
 		if err != nil {
 			return nil, err

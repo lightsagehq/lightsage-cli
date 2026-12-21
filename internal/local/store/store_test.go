@@ -80,6 +80,7 @@ func TestWritesAndReadsBack(t *testing.T) {
 	}
 	_ = w.WriteCapture(run, emptyCapture())
 	_ = w.WriteDiff(run, "diff --git a/x b/x\n")
+	_ = w.WriteSetupDiff(run, "diff --git a/package.json b/package.json\n")
 	result := types.RunResult{
 		Run:    types.Run{ID: run, Kind: types.Experience, ItemID: "create-payment-intent", EvalKind: types.KindCLI, Agent: "codex:gpt-6-1-terra", Prompt: "p"},
 		Status: types.StatusCompleted, TranscriptPath: path, Capture: emptyCapture(),
@@ -106,6 +107,10 @@ func TestWritesAndReadsBack(t *testing.T) {
 	}
 	if diff, _ := f.store.ReadDiff(w.ID(), run); diff != "diff --git a/x b/x\n" {
 		t.Fatal(diff)
+	}
+	dir, _ := f.store.SessionDir(w.ID())
+	if data, _ := os.ReadFile(filepath.Join(dir, "results", run, "setup.patch")); string(data) != "diff --git a/package.json b/package.json\n" {
+		t.Fatal(string(data))
 	}
 	if data, _ := os.ReadFile(filepath.Join(f.cwd, ".lightsage/.gitignore")); string(data) != "*\n" {
 		t.Fatal(string(data))

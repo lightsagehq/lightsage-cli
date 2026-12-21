@@ -216,7 +216,7 @@ func (s *schema) rule(path string, v any) types.RuleCheck {
 	return r
 }
 
-var evalBaseKeys = []string{"id", "name", "kind", "prompt", "criteria", "rules"}
+var evalBaseKeys = []string{"id", "name", "kind", "prompt", "criteria", "rules", "setup"}
 
 func (s *schema) eval(path string, v any) (types.CustomEval, bool) {
 	m, ok := v.(map[string]any)
@@ -240,6 +240,9 @@ func (s *schema) eval(path string, v any) (types.CustomEval, bool) {
 	s.object(path, v, allowed...)
 	e := types.CustomEval{Kind: types.EvalKind(kind), ID: s.id(path, m), Name: s.reqText(path, m, "name"), Prompt: s.reqText(path, m, "prompt")}
 	e.Criteria = s.texts(join(path, "criteria"), m["criteria"])
+	if setup := s.texts(join(path, "setup"), m["setup"]); len(setup) > 0 {
+		e.Setup = setup
+	}
 	e.Rules = []types.RuleCheck{}
 	for i, r := range s.list(join(path, "rules"), m["rules"]) {
 		e.Rules = append(e.Rules, s.rule(join(join(path, "rules"), i), r))

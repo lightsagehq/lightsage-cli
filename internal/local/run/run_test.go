@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -287,6 +288,18 @@ func TestSetup(t *testing.T) {
 	}
 }
 
+func TestSetupRunsTheEvalsOwnCommandsFirst(t *testing.T) {
+	c := setupCtx(testdata)
+	i := slices.IndexFunc(c.Config.Evals, func(e types.CustomEval) bool { return e.ID == "create-payment-intent" })
+	c.Config.Evals[i].Setup = []string{"npx create-next-app@latest . --yes", "npm install zod"}
+	s, err := Setup(runFor("create-payment-intent"), c)
+	first := []SetupStep{{"Setup", "npx create-next-app@latest . --yes"}, {"Setup", "npm install zod"}}
+	then := []SetupStep{{"CLI install", "lightsage-install-bin /opt/lightsage/inputs/bin"}}
+	if err != nil || !reflect.DeepEqual(s.First, first) || !reflect.DeepEqual(s.Steps, then) {
+		t.Errorf("first = %+v, steps = %+v, %v", s.First, s.Steps, err)
+	}
+}
+
 func TestSetupRefusesOutsidePaths(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.Symlink(filepath.Join(testdata, "skills"), filepath.Join(dir, "skills")); err != nil {
@@ -356,6 +369,78 @@ func TestRunAgentInBox(t *testing.T) {
 	}
 	if box.Closed != 1 {
 		t.Errorf("closed %d times", box.Closed)
+	}
+}
+
+func TestPatchesIncludeNestedCloneFiles(t *testing.T) {
+	workspace, starter, replay := t.TempDir(), t.TempDir(), t.TempDir()
+	shell := func(dir, script string, input string) string {
+		t.Helper()
+		cmd := exec.Command("sh", "-c", script)
+		cmd.Dir = dir
+		cmd.Stdin = strings.NewReader(input)
+		cmd.Env = append(os.Environ(), "STARTER="+starter)
+		var stdout, stderr strings.Builder
+		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+		if err := cmd.Run(); err != nil {
+			t.Fatalf("%s: %v: %s", script, err, stderr.String())
+		}
+		return stdout.String()
+	}
+	shell(starter, `git init -q && echo original > file && echo removed > old && git add file old && git -c user.name=test -c user.email=test@localhost commit -qm starter`, "")
+	shell(workspace, `git clone -q "$STARTER" "nested app"`, "")
+	shell(workspace, baseline, "")
+	setup := shell(workspace, setupDiffCommand, "")
+	shell(workspace, `cd "nested app" && test "$(git rev-parse --show-prefix)" = "" && echo edited > file && echo added > new && rm old`, "")
+	diff := shell(workspace, diffCommand, "")
+	shell(replay, "git apply -", setup)
+	if got := shell(replay, `cat "nested app/file"`, ""); got != "original\n" {
+		t.Fatalf("setup file = %q", got)
+	}
+	shell(replay, "git apply -", diff)
+	if got := shell(replay, `test ! -e "nested app/old" && cat "nested app/file" "nested app/new"`, ""); got != "edited\nadded\n" {
+		t.Fatalf("final files = %q", got)
+	}
+}
+
+func TestRunAgentInBoxSavesTheSetupWorkspace(t *testing.T) {
+	scaffold := "diff --git a/package.json b/package.json\nnew file mode 100644\n"
+	putsBeforeSetup := -1
+	r := &testutil.FakeRunner{Handler: func(cmd string, b *testutil.FakeBox) (types.RunOutput, bool) {
+		switch {
+		case cmd == "npx create-next-app@latest . --yes":
+			putsBeforeSetup = len(b.Puts)
+			return types.RunOutput{}, true
+		case cmd == setupDiffCommand:
+			return types.RunOutput{Text: scaffold}, true
+		case cmd == diffCommand:
+			return types.RunOutput{Text: "diff --git a/app/page.tsx b/app/page.tsx\n"}, true
+		}
+		return types.RunOutput{}, false
+	}}
+	in := baseInput(r)
+	in.Diff = true
+	in.Setup = &RunSetup{Env: map[string]string{}, First: []SetupStep{{"Setup", "npx create-next-app@latest . --yes"}},
+		Files: []types.BoxFile{{Path: "/workspace/.mcp.json", Data: []byte("{}")}}}
+	out, err := RunAgentInBox(context.Background(), in)
+	if err != nil || out.SetupDiff == nil || *out.SetupDiff != scaffold || out.Diff == nil || !strings.Contains(*out.Diff, "page.tsx") {
+		t.Fatalf("out = %+v, %v", out, err)
+	}
+	if putsBeforeSetup != 0 || len(r.Boxes[0].Puts) == 0 {
+		t.Errorf("the eval's setup ran after %d files were put in; it must find an empty workspace", putsBeforeSetup)
+	}
+	cmds := r.Boxes[0].Commands
+	setupAt, baseAt := slices.Index(cmds, "npx create-next-app@latest . --yes"), slices.IndexFunc(cmds, func(c string) bool { return strings.Contains(c, "git init") })
+	if setupAt < 0 || baseAt < setupAt || cmds[baseAt+1] != setupDiffCommand {
+		t.Errorf("commands = %q", cmds)
+	}
+
+	// An empty workspace leaves no setup patch.
+	empty := &testutil.FakeRunner{}
+	in = baseInput(empty)
+	in.Diff = true
+	if out, _ := RunAgentInBox(context.Background(), in); out.SetupDiff != nil {
+		t.Errorf("setup diff = %q", *out.SetupDiff)
 	}
 }
 

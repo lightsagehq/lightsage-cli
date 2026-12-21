@@ -138,6 +138,9 @@ type AgentRunOutput struct {
 	EndedAt   string
 	// Diff is nil when no diff was taken.
 	Diff *string
+	// SetupDiff is the workspace the agent started from, as a patch from an empty folder; nil when it was empty
+	// or no diff was taken. Applying it and then Diff to an empty folder gives the workspace at the end.
+	SetupDiff *string
 	// Files lists the workspace's files at the end of the run; nil when they weren't listed.
 	Files []string
 	// Error is set when setup failed, or the agent exited non-zero.
@@ -152,15 +155,31 @@ const (
 	baseTag        = "lightsage-base"
 )
 
+// Git stages a nested clone as a gitlink. Stage from a temporary work tree
+// without repository metadata so both patches contain the actual files.
+const stageWorkspace = `(
+    nested=$(find . \( -path ./.git -o -name node_modules -o -name .venv -o -name __pycache__ \) -prune -o -name .git -print -quit) || exit 1
+    if [ -z "$nested" ]; then
+        exec git add -A
+    fi
+    tree=$(mktemp -d) || exit 1
+    trap 'rm -rf "$tree"' EXIT
+    bash -o pipefail -c 'tar --exclude=.git --exclude=node_modules --exclude=.venv --exclude=__pycache__ -cf - . | tar -xf - -C "$1"' _ "$tree" &&
+        git --git-dir=.git --work-tree="$tree" add -A
+)`
+
 var baseline = strings.Join([]string{
 	"git init -q",
 	`printf 'node_modules/\n.venv/\n__pycache__/\n' >> .git/info/exclude`,
-	"git add -A",
+	stageWorkspace,
 	"git -c user.name=lightsage -c user.email=lightsage@localhost commit -q --allow-empty --no-verify -m baseline",
 	"git tag " + baseTag,
 }, " && ")
 
-var diffCommand = "git add -A >/dev/null 2>&1; git diff --cached --no-color --binary " + baseTag
+var diffCommand = stageWorkspace + " && git diff --cached --no-color --binary " + baseTag
+
+// setupDiffCommand is the baseline against an empty tree: what setup steps and input files put in the workspace.
+var setupDiffCommand = `git diff --no-color --binary "$(git hash-object -t tree /dev/null)" ` + baseTag
 
 func tail(text string, n int) string {
 	lines := strings.Split(strings.TrimSpace(text), "\n")
@@ -194,9 +213,9 @@ func RunSecrets(c *types.AgentCredentials, setup *RunSetup, extra []string) []st
 func BoxLifetime(timeout float64, setup *RunSetup) float64 {
 	steps := 0
 	if setup != nil {
-		steps = len(setup.Steps)
+		steps = len(setup.First) + len(setup.Steps)
 	}
-	return math.Ceil(timeout + float64(steps*SetupTimeout+3*GitTimeout+lifetimeMargin))
+	return math.Ceil(timeout + float64(steps*SetupTimeout+4*GitTimeout+lifetimeMargin))
 }
 
 // RunAgentInBox does one headless agent run in a fresh box: inputs and credentials in, setup steps,
@@ -235,6 +254,10 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 		if o.Diff != nil {
 			v := clean(*o.Diff)
 			o.Diff = &v
+		}
+		if o.SetupDiff != nil {
+			v := clean(*o.SetupDiff)
+			o.SetupDiff = &v
 		}
 		for i, f := range o.Files {
 			o.Files[i] = clean(f)
@@ -289,6 +312,32 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 	}()
 
 	inv := d.Invocation(types.InvocationInput{Prompt: in.Prompt, Model: in.Model, Workdir: docker.BoxWorkdir, WebSearch: in.WebSearch, NoTools: in.NoTools})
+	runSteps := func(steps []SetupStep) (bool, error) {
+		for _, step := range steps {
+			res, err := box.Run(ctx, step.Command, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: SetupTimeout})
+			if in.Tracker.Interrupted() {
+				return false, ErrInterrupted
+			}
+			if err != nil {
+				return false, errors.New(clean(err.Error()))
+			}
+			if res.ExitCode != 0 || res.TimedOut {
+				why := fmt.Sprintf(" (exit %d)", res.ExitCode)
+				if res.TimedOut {
+					why = " (timed out)"
+				}
+				out.ExitCode = types.IntPtr(res.ExitCode)
+				out.Error = fmt.Sprintf("%s failed%s: %s", step.Label, why, tail(res.Text, 5))
+				return false, nil
+			}
+		}
+		return true, nil
+	}
+	if ok, err := runSteps(setup.First); err != nil {
+		return out, err
+	} else if !ok {
+		return finish(out), nil
+	}
 	files := []types.BoxFile{}
 	for _, f := range creds.Files {
 		if login != nil && f.Path == creds.Login.BoxPath {
@@ -302,23 +351,10 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 			return out, errors.New(clean(err.Error()))
 		}
 	}
-	for _, step := range setup.Steps {
-		res, err := box.Run(ctx, step.Command, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: SetupTimeout})
-		if in.Tracker.Interrupted() {
-			return out, ErrInterrupted
-		}
-		if err != nil {
-			return out, errors.New(clean(err.Error()))
-		}
-		if res.ExitCode != 0 || res.TimedOut {
-			why := fmt.Sprintf(" (exit %d)", res.ExitCode)
-			if res.TimedOut {
-				why = " (timed out)"
-			}
-			out.ExitCode = types.IntPtr(res.ExitCode)
-			out.Error = fmt.Sprintf("%s failed%s: %s", step.Label, why, tail(res.Text, 5))
-			return finish(out), nil
-		}
+	if ok, err := runSteps(setup.Steps); err != nil {
+		return out, err
+	} else if !ok {
+		return finish(out), nil
 	}
 	if in.Diff {
 		res, err := box.Run(ctx, baseline, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: GitTimeout})
@@ -329,6 +365,10 @@ func RunAgentInBox(ctx context.Context, in AgentRunInput) (AgentRunOutput, error
 			out.ExitCode = types.IntPtr(res.ExitCode)
 			out.Error = "Couldn't snapshot the workspace: " + tail(res.Text, 5)
 			return finish(out), nil
+		}
+		if setupOut, err := box.Run(ctx, setupDiffCommand, types.RunOptions{Cwd: docker.BoxWorkdir, Timeout: GitTimeout}); err == nil &&
+			setupOut.ExitCode == 0 && strings.TrimSpace(setupOut.Text) != "" {
+			out.SetupDiff = &setupOut.Text
 		}
 	}
 

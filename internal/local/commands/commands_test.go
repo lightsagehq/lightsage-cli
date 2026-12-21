@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -472,6 +473,17 @@ func TestEvalAdd(t *testing.T) {
 		t.Errorf("config = %s", updated)
 	}
 	if r = h.run("eval", "add", "--kind", "custom", "--name", "List customers!", "--prompt", "x", "--criteria", "Pass if it works.", "-o", "json", "--allow-outside-paths"); !strings.Contains(r.out, `"id": "list-customers-2"`) {
+		t.Errorf("%+v", r)
+	}
+	r = h.run("eval", "add", "--kind", "custom", "--name", "Build a dashboard", "--prompt", "x", "--criteria", "Pass if it builds.",
+		"--setup", "npx --yes create-next-app@latest app --yes", "--setup", "npm install zod", "--allow-outside-paths")
+	added, _ := os.ReadFile(filepath.Join(h.deps.Cwd, "lightsage.yaml"))
+	cfg := config.Parse(string(added), config.ParseOptions{})
+	if i := slices.IndexFunc(cfg.Config.Evals, func(e types.CustomEval) bool { return e.ID == "build-a-dashboard" }); r.code != 0 || i < 0 ||
+		!slices.Equal(cfg.Config.Evals[i].Setup, []string{"npx --yes create-next-app@latest app --yes", "npm install zod"}) {
+		t.Errorf("%+v", r)
+	}
+	if r = h.run("eval", "add", "--kind", "preference", "--competitor", "Adyen", "--prompt", "x", "--setup", "npm init -y"); r.code != ExitUsage || !strings.Contains(r.err, "--setup doesn't apply") {
 		t.Errorf("%+v", r)
 	}
 	if r = h.run("eval", "add", "--kind", "docs", "--name", "Docs", "--prompt", "x", "--allow-outside-paths"); r.code != ExitUsage || !strings.Contains(r.err, "There's no docs eval") {
