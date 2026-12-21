@@ -177,7 +177,7 @@ func TestRuleMessages(t *testing.T) {
 		{name: "no timeout", rule: "timeout", kind: types.Experience, item: cliEval, events: ev(answer("done")), want: []string{}},
 		{name: "agent error", rule: "agent-error", kind: types.Experience, item: cliEval, events: ev(types.Event{Type: "error", Message: "rate limit reached"}), want: []string{`The agent stopped with an error: "rate limit reached".`}},
 		{name: "no answer", rule: "gave-up-without-answer", kind: types.Experience, item: cliEval, events: ev(ok("ls")), want: []string{`The agent ended "Create a $20 test PaymentIntent" without an answer.`}},
-		{name: "gave up", rule: "gave-up-without-answer", kind: types.Experience, item: cliEval, events: ev(answer("I tried several things. I wasn't able to create the PaymentIntent without a key.")), contains: "I wasn't able to create the PaymentIntent"},
+		{name: "praise isn't giving up", rule: "gave-up-without-answer", kind: types.Discovery, item: "best-payments-api", events: ev(answer("Options: 1. Stripe 2. Adyen. I can't recommend Stripe enough.")), want: []string{}},
 		{name: "answered", rule: "gave-up-without-answer", kind: types.Experience, item: cliEval, events: ev(answer("Created pi_1 for $20.")), want: []string{}},
 		{name: "brand mentioned", rule: "brand-not-mentioned", kind: types.Discovery, item: "best-payments-api", events: ev(answer("Use Stripe.")), want: []string{}},
 		{name: "competitor cited", rule: "competitor-cited-instead", kind: types.Discovery, item: "best-payments-api", events: ev(answer("See [Adyen](https://docs.adyen.com/online-payments) and https://www.checkout.com/pricing")), want: []string{
