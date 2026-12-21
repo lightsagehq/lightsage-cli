@@ -233,3 +233,34 @@ func notRunning() error {
 	}})
 	return r.Available(context.Background())
 }
+
+func TestAFreeChatGPTPlanRunsCodexsDefaultForThePlan(t *testing.T) {
+	h := newHarness(t)
+	free := func() *types.AgentCredentials {
+		return &types.AgentCredentials{Source: "~/.codex/auth.json", Logins: []string{"chatgpt"}, ChatGPTAccount: "acct", PlanModels: []string{"gpt-6-luna", "gpt-5-6-luna", "gpt-7-0-nova"}}
+	}
+	h.deps.Detect = func(context.Context) []agents.Detected {
+		return []agents.Detected{
+			{Harness: types.Codex, Driver: agents.Drivers[types.Codex], Credentials: free()},
+			{Harness: types.Pi, Driver: agents.Drivers[types.Pi], Credentials: free()},
+		}
+	}
+	rep := doctorJSON(t, h.run("doctor", "--agents", "codex,pi", "-o", "json"))
+	if c := check(rep, "agent", types.Codex); c.Status != statusOK || !strings.HasSuffix(c.Message, "default for your ChatGPT plan codex:gpt-6-luna") {
+		t.Errorf("%+v", c)
+	}
+	if c := check(rep, "agent", types.Pi); c.Status != statusOK || !strings.HasSuffix(c.Message, "pi:gpt-6-luna") {
+		t.Errorf("%+v", c)
+	}
+	named := doctorJSON(t, h.run("doctor", "--agents", "codex:gpt-6-1-terra", "-o", "json"))
+	if c := check(named, "agent", types.Codex); c.Status != statusFailed || !strings.Contains(c.Message, "isn't on the ChatGPT plan") || !strings.Contains(c.Fix, "lightsage agents") {
+		t.Errorf("%+v", c)
+	}
+
+	text := h.run("agents").out
+	for _, want := range []string{"default codex:gpt-6-luna", "✓ codex:gpt-6-luna (default)", "✓ codex:gpt-7-0-nova", "  codex:gpt-6-1-terra: gpt-6-1-terra isn't on the ChatGPT plan"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("no %q in %s", want, text)
+		}
+	}
+}

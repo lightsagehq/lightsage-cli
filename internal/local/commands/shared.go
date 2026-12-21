@@ -16,6 +16,7 @@ import (
 	"github.com/lightsagehq/lightsage-cli/internal/local/agents"
 	"github.com/lightsagehq/lightsage-cli/internal/local/config"
 	"github.com/lightsagehq/lightsage-cli/internal/local/readers"
+	"github.com/lightsagehq/lightsage-cli/internal/local/run"
 	"github.com/lightsagehq/lightsage-cli/internal/local/runner/docker"
 	"github.com/lightsagehq/lightsage-cli/internal/local/types"
 	"github.com/lightsagehq/lightsage-cli/internal/output"
@@ -97,13 +98,16 @@ func hostEnv() map[string]string {
 func DefaultDeps(version string) Deps {
 	env := hostEnv()
 	home, _ := os.UserHomeDir()
+	image := docker.RuntimeImage(nil)
 	return Deps{
 		Runner: func() types.Runner { return docker.New(docker.Options{}) },
 		Detect: func(ctx context.Context) []agents.Detected {
-			return agents.Detect(ctx, agents.HostFromProcess(), nil)
+			found := agents.Detect(ctx, agents.HostFromProcess(), nil)
+			run.AddPlanModels(ctx, docker.New(docker.Options{}), image, found, run.DefaultPlanCache())
+			return found
 		},
 		Env:           env,
-		Image:         docker.RuntimeImage(nil),
+		Image:         image,
 		Stdin:         os.Stdin,
 		StdinTTY:      term.IsTerminal(int(os.Stdin.Fd())),
 		HandleSignals: true,

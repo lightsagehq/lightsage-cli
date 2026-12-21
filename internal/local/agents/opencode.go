@@ -100,6 +100,9 @@ func authFileCredentials(host types.HostEnv, authFile, boxPath string, keyEnvs [
 		if _, ok := usable[p]; ok {
 			hasOpenAI = true
 		}
+		if entry, _ := usable[p].(map[string]any); own.PlanAuth == "" {
+			own.ChatGPTAccount, own.PlanAuth = PlanLookup(entry)
+		}
 	}
 	var chat *types.AgentCredentials
 	if !hasOpenAI {
@@ -113,12 +116,13 @@ func authFileCredentials(host types.HostEnv, authFile, boxPath string, keyEnvs [
 			}
 			login := chatgptLogin(codexFile, boxPath, chatgptProvider, static)
 			chat = &types.AgentCredentials{
-				Source:    strings.Join(append(sources, DisplayPath(host, codexFile)+" (ChatGPT)"), ", "),
-				Env:       env,
-				Files:     []types.BoxFile{{Path: boxPath, Data: []byte(login.ToBox(codexAuth)), Secret: true}},
-				ExpiresAt: CodexExpiry(codexAuth),
-				Login:     login,
-				Logins:    append(append([]string{}, own.Logins...), "chatgpt"),
+				Source:         strings.Join(append(sources, DisplayPath(host, codexFile)+" (ChatGPT)"), ", "),
+				Env:            env,
+				Files:          []types.BoxFile{{Path: boxPath, Data: []byte(login.ToBox(codexAuth)), Secret: true}},
+				ExpiresAt:      CodexExpiry(codexAuth),
+				Login:          login,
+				Logins:         append(append([]string{}, own.Logins...), "chatgpt"),
+				ChatGPTAccount: ChatGPTAccount(codexAuth),
 			}
 			chat.ForModel = func(model string) *types.AgentCredentials {
 				if ModelVendor(model) == "openai" || strings.HasPrefix(model, chatgptProvider+"/") {
@@ -210,6 +214,7 @@ func thirdPartySupports(label string) func(model string, creds *types.AgentCrede
 			if !hasLogin(creds, "chatgpt", "openai-key", "openrouter-key") {
 				return fmt.Errorf("%s needs a ChatGPT login or OPENAI_API_KEY for %s", label, model)
 			}
+			return planAllows(model, creds)
 		}
 		return nil
 	}
