@@ -27,7 +27,6 @@ var (
 	missingCredentials = regexp.MustCompile(`(?i)(?:api[_ ]?key|token|secret|credentials?)[^\n]{0,40}(?:not set|is missing|missing|not provided|not found|is required|required)|no (?:api key|credentials|token) (?:found|provided|set)`)
 	installFailed      = regexp.MustCompile(`(?i)npm (?:ERR!|error) (?:code E404|404)|ERR_PNPM_FETCH_404|No matching distribution found|Could not find a version that satisfies|ModuleNotFoundError: No module named '[^']+'|Cannot find module '[^']+'|Cannot find package '[^']+'`)
 	deprecated         = regexp.MustCompile(`(?i)\bdeprecat(?:ed|ion)\b`)
-	gaveUp             = regexp.MustCompile(`(?i)\b(?:i (?:can(?:no|')t|could(?:n't| not)|was(?:n't| not) able to|am unable to|wasn't able to)|unable to (?:complete|finish|create|find|access|run)|i (?:have to|must) stop|giving up)\b`)
 	versionPrefix      = regexp.MustCompile(`(?i)^/(v\d+(?:beta\d*|alpha\d*)?)(?:/|$)`)
 	loginWords         = regexp.MustCompile(`(?i)\blog-?in\b|\bsign-?in\b|\bauth\b`)
 	nonAlnumLower      = regexp.MustCompile(`[^a-z0-9]`)
@@ -484,22 +483,15 @@ var BuiltinRules = []types.Rule{
 		},
 	},
 	{
-		ID: "gave-up-without-answer", Description: "The agent ended without an answer, or said it couldn't do the task.", AppliesTo: everyKind,
+		// It doesn't read the answer for a give-up: wording like "I can't" is as often praise ("I can't recommend
+		// Stripe enough"). An answer that fails the task fails its criteria or scores as a miss instead.
+		ID: "gave-up-without-answer", Description: "The agent ended without an answer.", AppliesTo: everyKind,
 		Check: func(ctx types.RuleContext) []types.RuleIssue {
 			if ctx.Transcript.Meta.TimedOut {
 				return nil
 			}
-			text, seq, ok := capture.FinalAnswer(ctx.Transcript)
-			if !ok {
+			if _, _, ok := capture.FinalAnswer(ctx.Transcript); !ok {
 				return []types.RuleIssue{issue(fmt.Sprintf("The agent ended %s without an answer.", quote(ItemLabel(ctx))), "error", nil, "no-answer")}
-			}
-			if len(text) > 2000 {
-				return nil
-			}
-			for _, s := range capture.Sentences(text) {
-				if gaveUp.MatchString(s) {
-					return []types.RuleIssue{issue(fmt.Sprintf("The agent gave up on %s: \"%s\"", quote(ItemLabel(ctx)), firstLine(s, 0)), "error", []int{seq}, "gave-up")}
-				}
 			}
 			return nil
 		},
