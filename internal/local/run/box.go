@@ -155,15 +155,28 @@ const (
 	baseTag        = "lightsage-base"
 )
 
+// Git stages a nested clone as a gitlink. Stage from a temporary work tree
+// without repository metadata so both patches contain the actual files.
+const stageWorkspace = `(
+    nested=$(find . \( -path ./.git -o -name node_modules -o -name .venv -o -name __pycache__ \) -prune -o -name .git -print -quit) || exit 1
+    if [ -z "$nested" ]; then
+        exec git add -A
+    fi
+    tree=$(mktemp -d) || exit 1
+    trap 'rm -rf "$tree"' EXIT
+    bash -o pipefail -c 'tar --exclude=.git --exclude=node_modules --exclude=.venv --exclude=__pycache__ -cf - . | tar -xf - -C "$1"' _ "$tree" &&
+        git --git-dir=.git --work-tree="$tree" add -A
+)`
+
 var baseline = strings.Join([]string{
 	"git init -q",
 	`printf 'node_modules/\n.venv/\n__pycache__/\n' >> .git/info/exclude`,
-	"git add -A",
+	stageWorkspace,
 	"git -c user.name=lightsage -c user.email=lightsage@localhost commit -q --allow-empty --no-verify -m baseline",
 	"git tag " + baseTag,
 }, " && ")
 
-var diffCommand = "git add -A >/dev/null 2>&1; git diff --cached --no-color --binary " + baseTag
+var diffCommand = stageWorkspace + " && git diff --cached --no-color --binary " + baseTag
 
 // setupDiffCommand is the baseline against an empty tree: what setup steps and input files put in the workspace.
 var setupDiffCommand = `git diff --no-color --binary "$(git hash-object -t tree /dev/null)" ` + baseTag

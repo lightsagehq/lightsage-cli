@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -368,6 +369,37 @@ func TestRunAgentInBox(t *testing.T) {
 	}
 	if box.Closed != 1 {
 		t.Errorf("closed %d times", box.Closed)
+	}
+}
+
+func TestPatchesIncludeNestedCloneFiles(t *testing.T) {
+	workspace, starter, replay := t.TempDir(), t.TempDir(), t.TempDir()
+	shell := func(dir, script string, input string) string {
+		t.Helper()
+		cmd := exec.Command("sh", "-c", script)
+		cmd.Dir = dir
+		cmd.Stdin = strings.NewReader(input)
+		cmd.Env = append(os.Environ(), "STARTER="+starter)
+		var stdout, stderr strings.Builder
+		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+		if err := cmd.Run(); err != nil {
+			t.Fatalf("%s: %v: %s", script, err, stderr.String())
+		}
+		return stdout.String()
+	}
+	shell(starter, `git init -q && echo original > file && echo removed > old && git add file old && git -c user.name=test -c user.email=test@localhost commit -qm starter`, "")
+	shell(workspace, `git clone -q "$STARTER" "nested app"`, "")
+	shell(workspace, baseline, "")
+	setup := shell(workspace, setupDiffCommand, "")
+	shell(workspace, `cd "nested app" && test "$(git rev-parse --show-prefix)" = "" && echo edited > file && echo added > new && rm old`, "")
+	diff := shell(workspace, diffCommand, "")
+	shell(replay, "git apply -", setup)
+	if got := shell(replay, `cat "nested app/file"`, ""); got != "original\n" {
+		t.Fatalf("setup file = %q", got)
+	}
+	shell(replay, "git apply -", diff)
+	if got := shell(replay, `test ! -e "nested app/old" && cat "nested app/file" "nested app/new"`, ""); got != "edited\nadded\n" {
+		t.Fatalf("final files = %q", got)
 	}
 }
 
