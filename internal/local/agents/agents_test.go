@@ -264,7 +264,7 @@ func TestPiDriver(t *testing.T) {
 		t.Fatal(creds)
 	}
 	gpt := piDriver.Invocation(types.InvocationInput{Prompt: "Hi", Model: "gpt-6-1-terra", Workdir: "/workspace", WebSearch: true})
-	if !strings.Contains(gpt.Command, "provider=openai-codex") || !strings.Contains(gpt.Command, `pi --mode json --no-session --model "$provider"/'gpt-6.1-terra' < /home/node/.lightsage/prompt.md`) || strings.Contains(gpt.Command, "$(cat") {
+	if !strings.Contains(gpt.Command, "provider=openai-codex") || !strings.Contains(gpt.Command, `pi --mode json --no-session --model "$provider"/'gpt-6.1-terra' --approve < /home/node/.lightsage/prompt.md`) || strings.Contains(gpt.Command, "$(cat") {
 		t.Fatal(gpt.Command)
 	}
 	claude := piDriver.Invocation(types.InvocationInput{Prompt: "Hi", Model: "claude-sonnet-5-5", Workdir: "/workspace"})
