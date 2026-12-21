@@ -14,7 +14,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
 )
 
 var (
