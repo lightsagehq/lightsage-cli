@@ -6,12 +6,14 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/lightsagehq/lightsage-cli/internal/local/capture"
 	"github.com/lightsagehq/lightsage-cli/internal/local/types"
 )
 
 const (
 	fieldLimit      = 1500
 	shortFieldLimit = 300
+	answerLimit     = 30_000
 	transcriptLimit = 150_000
 	diffLimit       = 60_000
 	fileLimit       = 200
@@ -91,10 +93,16 @@ func eventLine(e types.Event, limit int) string {
 }
 
 // RenderTranscript writes one event per line, `seq<TAB>json`, with `<` escaped so the data can't close its own tag.
+// Long fields are clipped, except the final answer: criteria are often about it, and a clipped one can't be judged.
 func RenderTranscript(t types.Transcript) string {
+	_, answerSeq, answered := capture.FinalAnswer(t)
 	lines := func(limit int) string {
 		out := make([]string, len(t.Events))
 		for i, e := range t.Events {
+			if answered && e.Seq == answerSeq {
+				out[i] = eventLine(e, answerLimit)
+				continue
+			}
 			out[i] = eventLine(e, limit)
 		}
 		return strings.Join(out, "\n")

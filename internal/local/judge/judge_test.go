@@ -55,6 +55,32 @@ func TestPrompts(t *testing.T) {
 	}
 }
 
+func TestTheFinalAnswerIsNotClipped(t *testing.T) {
+	answer := strings.Repeat("a", 5000) + " https://docs.example.com/end"
+	events := []types.Event{
+		{Type: "message", Role: "assistant", Text: strings.Repeat("b", 5000) + "earlier message end"},
+		{Type: "tool_result", Output: strings.Repeat("x", 5000) + "tool output end"},
+		{Type: "message", Role: "assistant", Text: answer},
+	}
+	rendered := RenderTranscript(testutil.Transcript(events))
+	if !strings.Contains(rendered, answer) {
+		t.Fatal("the final answer was clipped")
+	}
+	if strings.Contains(rendered, "earlier message end") || strings.Contains(rendered, "tool output end") {
+		t.Fatal("other events must still be clipped")
+	}
+
+	// Past transcriptLimit every other field is clipped harder; the answer stays whole.
+	big := []types.Event{}
+	for range 150 {
+		big = append(big, events[1])
+	}
+	rendered = RenderTranscript(testutil.Transcript(append(big, events[2])))
+	if !strings.Contains(rendered, answer) || len(rendered) > transcriptLimit {
+		t.Fatalf("a long run lost the answer or wasn't clipped: %d", len(rendered))
+	}
+}
+
 func TestPromptShowsTheWorkspace(t *testing.T) {
 	empty := ""
 	p := BuildPrompt(run, criteria, captured, Workspace{Diff: &empty, Files: []string{}})
