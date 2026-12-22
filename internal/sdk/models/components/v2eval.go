@@ -6,8 +6,8 @@ package components
 import (
 	"encoding/json"
 	"errors"
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type CliType string
@@ -293,9 +293,11 @@ type V2Eval struct {
 	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
 	Surface optionalnullable.OptionalNullable[V2EvalSurface] `json:"surface,omitzero"`
 	// Tool, command, endpoint or method names, or docs page paths, the eval covers.
-	Covers    []string                                  `json:"covers,omitzero"`
-	CreatedAt optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
+	Covers []string `json:"covers,omitzero"`
+	// Null when the eval was never scheduled.
+	Schedule  optionalnullable.OptionalNullable[V2EvalSchedule] `json:"schedule,omitzero"`
+	CreatedAt optionalnullable.OptionalNullable[string]         `json:"created_at,omitzero"`
+	UpdatedAt optionalnullable.OptionalNullable[string]         `json:"updated_at,omitzero"`
 }
 
 func (v V2Eval) MarshalJSON() ([]byte, error) {
@@ -433,6 +435,13 @@ func (v *V2Eval) GetCovers() []string {
 		return nil
 	}
 	return v.Covers
+}
+
+func (v *V2Eval) GetSchedule() optionalnullable.OptionalNullable[V2EvalSchedule] {
+	if v == nil {
+		return nil
+	}
+	return v.Schedule
 }
 
 func (v *V2Eval) GetCreatedAt() optionalnullable.OptionalNullable[string] {

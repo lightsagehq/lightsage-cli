@@ -7,7 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type CreateV2EvalRequestMcpType string
@@ -106,7 +107,7 @@ func (u CreateV2EvalRequestMcp) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("could not marshal union type CreateV2EvalRequestMcp: all fields are null")
 }
 
-// CreateV2EvalRequestSurface - The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).
+// CreateV2EvalRequestSurface - The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`). Use `docs` when agents should complete the task by following your docs. Use `mcp` or `cli` to test your own connected MCP server or CLI. An `mcp` eval connects the enabled servers of the MCP server it covers unless `mcps` names others; add your CLI to `clis` so runs install it. Use `custom` only when the task is not about one of these surfaces; adding tools with `mcps` or `clis` does not change the surface.
 type CreateV2EvalRequestSurface string
 
 const (
@@ -160,9 +161,9 @@ type CreateV2EvalRequest struct {
 	IncludeEnvVars *bool `default:"true" json:"include_env_vars"`
 	// Optional perspective applied to the whole eval. It is stored as metadata and does not change prompts or multiply attempts.
 	Persona *string `json:"persona,omitzero"`
-	// Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. CLI clients expose repeatable `--cli`.
+	// Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. These are the CLIs every run installs, including your own CLI in a `cli` eval. They do not set the eval's type: to test your own CLI's commands, also set `surface` to `cli` and name them in `covers`. CLI clients expose repeatable `--cli`.
 	Clis []string `json:"clis,omitzero"`
-	// Saved MCP references or inline portable MCP definitions.
+	// Saved MCP servers as `{"id": "<id>"}` (IDs from `GET /v2/mcp-servers`) or inline portable MCP definitions: the servers every run connects, including your own server in an `mcp` eval. They do not set the eval's type: to test your own MCP server's tools, also set `surface` to `mcp` and name them in `covers`. Leave `mcps` out of an `mcp` eval to connect the enabled servers of the MCP server it covers; an empty array connects no servers, which an `mcp` eval does not accept.
 	Mcps []CreateV2EvalRequestMcp `json:"mcps,omitzero"`
 	// Shell commands run one after another before the agent starts. They run in the folder the agent starts in, so `./` is the agent's project folder. New files and folders a command creates directly in `~` also appear in the agent's home folder; files added inside a folder `~` already has, such as `~/.config`, do not. CLI clients expose repeatable `--setup-command`.
 	SetupCommands []string `json:"setup_commands,omitzero"`
@@ -178,10 +179,12 @@ type CreateV2EvalRequest struct {
 	Runs *int64 `default:"1" json:"runs"`
 	// Optional labels for organizing the eval. CLI clients may expose this string array as a repeatable `--tag` flag.
 	Tags []string `json:"tags,omitzero"`
-	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).
+	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`). Use `docs` when agents should complete the task by following your docs. Use `mcp` or `cli` to test your own connected MCP server or CLI. An `mcp` eval connects the enabled servers of the MCP server it covers unless `mcps` names others; add your CLI to `clis` so runs install it. Use `custom` only when the task is not about one of these surfaces; adding tools with `mcps` or `clis` does not change the surface.
 	Surface *CreateV2EvalRequestSurface `default:"custom" json:"surface"`
 	// What the eval covers: tool, command, endpoint or method names (or ids from `GET /v2/surfaces/{surface_id}/entries`) for `mcp`, `cli`, `api` and `sdk` evals, or docs page paths for `docs` evals. Required for `mcp`, `cli`, `api` and `sdk`.
 	Covers []string `json:"covers,omitzero"`
+	// Recurring runs of this eval, the same schedule the app shows. Scheduled runs use the eval's saved `agent` list, start at 09:00 UTC (`weekly` on Mondays) and use usage-based credits. An enabled schedule needs at least one agent.
+	Schedule optionalnullable.OptionalNullable[V2EvalScheduleInput] `json:"schedule,omitzero"`
 }
 
 func (c CreateV2EvalRequest) MarshalJSON() ([]byte, error) {
@@ -312,6 +315,13 @@ func (c *CreateV2EvalRequest) GetCovers() []string {
 		return nil
 	}
 	return c.Covers
+}
+
+func (c *CreateV2EvalRequest) GetSchedule() optionalnullable.OptionalNullable[V2EvalScheduleInput] {
+	if c == nil {
+		return nil
+	}
+	return c.Schedule
 }
 
 // #region class-body-createv2evalrequest

@@ -4,9 +4,9 @@
 package library
 
 import (
-	"github.com/lightsagehq/cli/internal/cli/library/pages"
-	"github.com/lightsagehq/cli/internal/cli/library/redirects"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/library/librarypages"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/library/redirects"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -28,11 +28,15 @@ func InitLibraryRoot(parent *cobra.Command) error {
 	if err := redirects.InitRedirectsRoot(LibraryCmd); err != nil {
 		return err
 	}
-	if err := pages.InitPagesRoot(LibraryCmd); err != nil {
+	if err := librarypages.InitLibraryPagesRoot(LibraryCmd); err != nil {
 		return err
 	}
 
 	if err := initListCmd(LibraryCmd); err != nil {
+		return err
+	}
+
+	if err := initOutcomesCmd(LibraryCmd); err != nil {
 		return err
 	}
 

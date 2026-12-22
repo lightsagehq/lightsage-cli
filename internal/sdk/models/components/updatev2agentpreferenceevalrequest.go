@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type UpdateV2AgentPreferenceEvalRequest struct {
@@ -23,6 +23,8 @@ type UpdateV2AgentPreferenceEvalRequest struct {
 	Country *string                                     `json:"country,omitzero"`
 	Runs    *int64                                      `json:"runs,omitzero"`
 	Tags    optionalnullable.OptionalNullable[[]string] `json:"tags,omitzero"`
+	// Recurring runs of this eval, the same schedule the app shows. Scheduled runs use the eval's saved `agent` list, start at 09:00 UTC (`weekly` on Mondays) and use usage-based credits. An enabled schedule needs at least one agent. Omit it to keep the saved schedule.
+	Schedule optionalnullable.OptionalNullable[V2EvalScheduleInput] `json:"schedule,omitzero"`
 }
 
 func (u UpdateV2AgentPreferenceEvalRequest) MarshalJSON() ([]byte, error) {
@@ -97,6 +99,13 @@ func (u *UpdateV2AgentPreferenceEvalRequest) GetTags() optionalnullable.Optional
 		return nil
 	}
 	return u.Tags
+}
+
+func (u *UpdateV2AgentPreferenceEvalRequest) GetSchedule() optionalnullable.OptionalNullable[V2EvalScheduleInput] {
+	if u == nil {
+		return nil
+	}
+	return u.Schedule
 }
 
 // #region class-body-updatev2agentpreferenceevalrequest

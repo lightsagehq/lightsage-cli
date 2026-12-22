@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"github.com/charmbracelet/huh"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/config"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/interactive"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 	"os"
@@ -74,7 +74,7 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 		var groups []*huh.Group
 		securityFields := []huh.Field{
 			huh.NewInput().
-				Title("API Key").
+				Title("A Lightsage API key sent in the `X-Lightsage-Api-Key` header. Each key holds named scopes; an operation's security requirements list the scopes that grant it, and a key needs any one of them.\n\n- `read`: Read prompts, evals, runs, results and analytics.\n- `write`: Create and change prompts, evals, schedules and settings.\n- `jobs:read`: Read the progress of eval runs, prompt runs and other background work.\n- `jobs:run`: Start eval and prompt runs, which use credits.\n- `jobs:cancel`: Cancel running eval runs, prompt runs and content and task generation.").
 				Description("--lightsage-api-key-auth").
 				EchoMode(huh.EchoModePassword).
 				Placeholder(maskSecret(config.GetStoredSecret("lightsage-api-key-auth", cfg.Security.LightsageApiKeyAuth))).

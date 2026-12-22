@@ -8,11 +8,11 @@ package sdk
 import (
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/retry"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/retry"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"time"
 )
@@ -57,7 +57,8 @@ func Pointer[T any](v T) *T { return &v }
 type Lightsage struct {
 	SDKVersion string
 	// Check API availability and validate the calling API key.
-	Status *Status
+	Status  *Status
+	Connect *Connect
 	// Measure visibility, citations, competitors, and prompt performance across answer platforms.
 	Visibility *Visibility
 	// Manage tracked prompts and topics, and inspect their stored runs.
@@ -68,6 +69,7 @@ type Lightsage struct {
 	Tasks         *Tasks
 	EvalAnalytics *EvalAnalytics
 	Library       *Library
+	Gateway       *Gateway
 	// Review website audit results and page-level findings.
 	SiteAudits *SiteAudits
 	// See which coding agents, AI bots, and people visit your tracked sites, which pages they read, which pages return errors, and where the visits come from.
@@ -79,11 +81,12 @@ type Lightsage struct {
 	// Start eval runs and inspect their lifecycle state.
 	EvalRuns        *EvalRuns
 	EvalResults     *EvalResults
+	LocalRuns       *LocalRuns
 	AgentPreference *AgentPreference
 	PluginEvals     *PluginEvals
 	// List runnable coding-agent harness and model combinations.
 	Agents *Agents
-	// Manage reusable Git repository workspaces.
+	// Manage reusable Git repository workspaces, and re-read the GitHub repositories the Lightsage GitHub App can reach.
 	Repositories *Repositories
 	// List reusable runtime environments without exposing secret values.
 	Environments *Environments
@@ -92,8 +95,24 @@ type Lightsage struct {
 	// List reusable command-line interfaces without exposing setup commands.
 	CLIs *CLIs
 	// List reusable skills available to workflows and evals.
-	Skills   *Skills
-	Surfaces *Surfaces
+	Skills          *Skills
+	Surfaces        *Surfaces
+	Workflows       *Workflows
+	Feedback        *Feedback
+	Competitors     *Competitors
+	Memory          *Memory
+	Settings        *Settings
+	Analytics       *Analytics
+	Findings        *Findings
+	Reddit          *Reddit
+	Sentiment       *Sentiment
+	Content         *Content
+	Operations      *Operations
+	EvalSuggestions *EvalSuggestions
+	PullRequests    *PullRequests
+	Optimizations   *Optimizations
+	RedirectTests   *RedirectTests
+	McpAnalytics    *McpAnalytics
 
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
@@ -169,10 +188,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.12.0",
+		SDKVersion: "0.14.1",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.12.0 2.943.0 1.0.0 github.com/lightsagehq/cli/internal/sdk",
-			SDKVersion:        "0.12.0",
+			UserAgent:         "speakeasy-sdk/go 0.14.1 2.943.0 1.0.0 github.com/lightsagehq/lightsage-cli/internal/sdk",
+			SDKVersion:        "0.14.1",
 			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
@@ -191,18 +210,21 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.sdkConfiguration = sdk.hooks.SDKInit(sdk.sdkConfiguration)
 
 	sdk.Status = newStatus(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Connect = newConnect(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Visibility = newVisibility(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Prompts = newPrompts(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Opportunities = newOpportunities(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Tasks = newTasks(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalAnalytics = newEvalAnalytics(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Library = newLibrary(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Gateway = newGateway(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.SiteAudits = newSiteAudits(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AgentAnalytics = newAgentAnalytics(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Evals = newEvals(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalTemplates = newEvalTemplates(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalRuns = newEvalRuns(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.EvalResults = newEvalResults(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.LocalRuns = newLocalRuns(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AgentPreference = newAgentPreference(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.PluginEvals = newPluginEvals(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Agents = newAgents(sdk, sdk.sdkConfiguration, sdk.hooks)
@@ -212,6 +234,22 @@ func New(opts ...SDKOption) *Lightsage {
 	sdk.CLIs = newCLIs(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Skills = newSkills(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Surfaces = newSurfaces(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Workflows = newWorkflows(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Feedback = newFeedback(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Competitors = newCompetitors(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Memory = newMemory(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Settings = newSettings(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Analytics = newAnalytics(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Findings = newFindings(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Reddit = newReddit(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Sentiment = newSentiment(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Content = newContent(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Operations = newOperations(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.EvalSuggestions = newEvalSuggestions(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.PullRequests = newPullRequests(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Optimizations = newOptimizations(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.RedirectTests = newRedirectTests(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.McpAnalytics = newMcpAnalytics(sdk, sdk.sdkConfiguration, sdk.hooks)
 
 	return sdk
 }

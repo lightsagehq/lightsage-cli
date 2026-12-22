@@ -6,8 +6,8 @@ package components
 import (
 	"encoding/json"
 	"errors"
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2PromptRunJobResponseStatusEnum string
@@ -37,58 +37,58 @@ func (e *V2PromptRunJobResponseStatusEnum) IsExact() bool {
 	return false
 }
 
-type StatusType string
+type V2PromptRunJobResponseStatusUnionType string
 
 const (
-	StatusTypeV2PromptRunJobResponseStatusEnum StatusType = "V2PromptRunJobResponse_Status_enum"
-	StatusTypeStr                              StatusType = "str"
-	StatusTypeUnknown                          StatusType = "Unknown"
+	V2PromptRunJobResponseStatusUnionTypeV2PromptRunJobResponseStatusEnum V2PromptRunJobResponseStatusUnionType = "V2PromptRunJobResponse_Status_enum"
+	V2PromptRunJobResponseStatusUnionTypeStr                              V2PromptRunJobResponseStatusUnionType = "str"
+	V2PromptRunJobResponseStatusUnionTypeUnknown                          V2PromptRunJobResponseStatusUnionType = "Unknown"
 )
 
-// Status - Terminal values: `completed`, `failed`, and `cancelled`. Recoverable interruptions are reported as `running` with stage `retrying`.
-type Status struct {
+// V2PromptRunJobResponseStatusUnion - Terminal values: `completed`, `failed`, and `cancelled`. Recoverable interruptions are reported as `running` with stage `retrying`.
+type V2PromptRunJobResponseStatusUnion struct {
 	V2PromptRunJobResponseStatusEnum *V2PromptRunJobResponseStatusEnum `queryParam:"inline" union:"member"`
 	Str                              *string                           `queryParam:"inline" union:"member"`
 	UnknownRaw                       json.RawMessage                   `json:"-" union:"unknown"`
 
-	Type StatusType
+	Type V2PromptRunJobResponseStatusUnionType
 }
 
-func CreateStatusV2PromptRunJobResponseStatusEnum(v2PromptRunJobResponseStatusEnum V2PromptRunJobResponseStatusEnum) Status {
-	typ := StatusTypeV2PromptRunJobResponseStatusEnum
+func CreateV2PromptRunJobResponseStatusUnionV2PromptRunJobResponseStatusEnum(v2PromptRunJobResponseStatusEnum V2PromptRunJobResponseStatusEnum) V2PromptRunJobResponseStatusUnion {
+	typ := V2PromptRunJobResponseStatusUnionTypeV2PromptRunJobResponseStatusEnum
 
-	return Status{
+	return V2PromptRunJobResponseStatusUnion{
 		V2PromptRunJobResponseStatusEnum: &v2PromptRunJobResponseStatusEnum,
 		Type:                             typ,
 	}
 }
 
-func CreateStatusStr(str string) Status {
-	typ := StatusTypeStr
+func CreateV2PromptRunJobResponseStatusUnionStr(str string) V2PromptRunJobResponseStatusUnion {
+	typ := V2PromptRunJobResponseStatusUnionTypeStr
 
-	return Status{
+	return V2PromptRunJobResponseStatusUnion{
 		Str:  &str,
 		Type: typ,
 	}
 }
 
-func CreateStatusUnknown(raw json.RawMessage) Status {
-	return Status{
+func CreateV2PromptRunJobResponseStatusUnionUnknown(raw json.RawMessage) V2PromptRunJobResponseStatusUnion {
+	return V2PromptRunJobResponseStatusUnion{
 		UnknownRaw: raw,
-		Type:       StatusTypeUnknown,
+		Type:       V2PromptRunJobResponseStatusUnionTypeUnknown,
 	}
 }
 
-func (u Status) GetUnknownRaw() json.RawMessage {
+func (u V2PromptRunJobResponseStatusUnion) GetUnknownRaw() json.RawMessage {
 	return u.UnknownRaw
 }
 
-func (u Status) IsUnknown() bool {
-	return u.Type == StatusTypeUnknown
+func (u V2PromptRunJobResponseStatusUnion) IsUnknown() bool {
+	return u.Type == V2PromptRunJobResponseStatusUnionTypeUnknown
 }
 
-func (u *Status) UnmarshalJSON(data []byte) error {
-	*u = Status{}
+func (u *V2PromptRunJobResponseStatusUnion) UnmarshalJSON(data []byte) error {
+	*u = V2PromptRunJobResponseStatusUnion{}
 
 	var candidates []utils.UnionCandidate
 
@@ -96,7 +96,7 @@ func (u *Status) UnmarshalJSON(data []byte) error {
 	var v2PromptRunJobResponseStatusEnum V2PromptRunJobResponseStatusEnum = V2PromptRunJobResponseStatusEnum("")
 	if err := utils.UnmarshalJSON(data, &v2PromptRunJobResponseStatusEnum, "", true, nil); err == nil {
 		candidates = append(candidates, utils.UnionCandidate{
-			Type:  StatusTypeV2PromptRunJobResponseStatusEnum,
+			Type:  V2PromptRunJobResponseStatusUnionTypeV2PromptRunJobResponseStatusEnum,
 			Value: &v2PromptRunJobResponseStatusEnum,
 		})
 	}
@@ -104,14 +104,14 @@ func (u *Status) UnmarshalJSON(data []byte) error {
 	var str string = ""
 	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
 		candidates = append(candidates, utils.UnionCandidate{
-			Type:  StatusTypeStr,
+			Type:  V2PromptRunJobResponseStatusUnionTypeStr,
 			Value: &str,
 		})
 	}
 
 	if len(candidates) == 0 {
 		u.UnknownRaw = json.RawMessage(data)
-		u.Type = StatusTypeUnknown
+		u.Type = V2PromptRunJobResponseStatusUnionTypeUnknown
 		return nil
 	}
 
@@ -119,27 +119,27 @@ func (u *Status) UnmarshalJSON(data []byte) error {
 	best := utils.PickBestUnionCandidate(candidates, data)
 	if best == nil {
 		u.UnknownRaw = json.RawMessage(data)
-		u.Type = StatusTypeUnknown
+		u.Type = V2PromptRunJobResponseStatusUnionTypeUnknown
 		return nil
 	}
 
 	// Set the union type and value based on the best candidate
-	u.Type = best.Type.(StatusType)
+	u.Type = best.Type.(V2PromptRunJobResponseStatusUnionType)
 	switch best.Type {
-	case StatusTypeV2PromptRunJobResponseStatusEnum:
+	case V2PromptRunJobResponseStatusUnionTypeV2PromptRunJobResponseStatusEnum:
 		u.V2PromptRunJobResponseStatusEnum = best.Value.(*V2PromptRunJobResponseStatusEnum)
 		return nil
-	case StatusTypeStr:
+	case V2PromptRunJobResponseStatusUnionTypeStr:
 		u.Str = best.Value.(*string)
 		return nil
 	}
 
 	u.UnknownRaw = json.RawMessage(data)
-	u.Type = StatusTypeUnknown
+	u.Type = V2PromptRunJobResponseStatusUnionTypeUnknown
 	return nil
 }
 
-func (u Status) MarshalJSON() ([]byte, error) {
+func (u V2PromptRunJobResponseStatusUnion) MarshalJSON() ([]byte, error) {
 	if u.V2PromptRunJobResponseStatusEnum != nil {
 		return utils.MarshalJSON(u.V2PromptRunJobResponseStatusEnum, "", true)
 	}
@@ -151,7 +151,7 @@ func (u Status) MarshalJSON() ([]byte, error) {
 	if u.UnknownRaw != nil {
 		return json.RawMessage(u.UnknownRaw), nil
 	}
-	return nil, errors.New("could not marshal union type Status: all fields are null")
+	return nil, errors.New("could not marshal union type V2PromptRunJobResponseStatusUnion: all fields are null")
 }
 
 type V2PromptRunJobResponse struct {
@@ -164,7 +164,7 @@ type V2PromptRunJobResponse struct {
 	//lint:ignore U1000 accessed via reflection for JSON marshaling
 	sourceType string `const:"prompts" json:"source_type"`
 	// Terminal values: `completed`, `failed`, and `cancelled`. Recoverable interruptions are reported as `running` with stage `retrying`.
-	Status Status `json:"status"`
+	Status V2PromptRunJobResponseStatusUnion `json:"status"`
 	// Current lifecycle stage, including `retrying` while interrupted child jobs wait to be reclaimed.
 	Stage      optionalnullable.OptionalNullable[string] `json:"stage,omitzero"`
 	DispatchID optionalnullable.OptionalNullable[string] `json:"dispatch_id,omitzero"`
@@ -213,9 +213,9 @@ func (v *V2PromptRunJobResponse) GetSourceType() string {
 	return "prompts"
 }
 
-func (v *V2PromptRunJobResponse) GetStatus() Status {
+func (v *V2PromptRunJobResponse) GetStatus() V2PromptRunJobResponseStatusUnion {
 	if v == nil {
-		return Status{}
+		return V2PromptRunJobResponseStatusUnion{}
 	}
 	return v.Status
 }

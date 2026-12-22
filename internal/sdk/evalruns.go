@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/sdk/models/sdkerrors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/sdkerrors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"net/url"
 )
@@ -34,6 +34,8 @@ func newEvalRuns(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *h
 
 // V2EvalRunsList - List Eval Runs
 // Returns custom eval runs, ordered newest first, with lifecycle state and progress. Includes scheduled, onboarding, and pull request runs and runs started in the Lightsage app, as well as runs started through `POST /v2/eval-runs`. This lists runs and their status only: to see how evals did across runs, use `GET /v2/eval-results/summary` and `GET /v2/eval-results` instead of retrieving runs one at a time. Pass `surface` to list only the runs that covered evals under one Agent Experience surface; each run lists its evals' `surfaces`.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *EvalRuns) V2EvalRunsList(ctx context.Context, request *operations.V2EvalRunsListRequest, opts ...operations.Option) (*operations.V2EvalRunsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -96,7 +98,7 @@ func (s *EvalRuns) V2EvalRunsList(ctx context.Context, request *operations.V2Eva
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 

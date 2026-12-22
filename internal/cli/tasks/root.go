@@ -4,7 +4,7 @@
 package tasks
 
 import (
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -31,11 +31,23 @@ func InitTasksRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initV2TasksGenerateCmd(TasksCmd); err != nil {
+		return err
+	}
+
+	if err := initV2TasksShippedListCmd(TasksCmd); err != nil {
+		return err
+	}
+
 	if err := initV2TasksRetrieveCmd(TasksCmd); err != nil {
 		return err
 	}
 
 	if err := initV2TasksUpdateCmd(TasksCmd); err != nil {
+		return err
+	}
+
+	if err := initV2TasksReviewCmd(TasksCmd); err != nil {
 		return err
 	}
 

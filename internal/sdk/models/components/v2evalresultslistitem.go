@@ -4,25 +4,25 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
-// Result - `passed`, `failed` (graded and did not pass) or `errored` (never graded; see `error`).
-type Result string
+// V2EvalResultsListItemResult - `passed`, `failed` (graded and did not pass) or `errored` (never graded; see `error`).
+type V2EvalResultsListItemResult string
 
 const (
-	ResultPassed  Result = "passed"
-	ResultFailed  Result = "failed"
-	ResultErrored Result = "errored"
+	V2EvalResultsListItemResultPassed  V2EvalResultsListItemResult = "passed"
+	V2EvalResultsListItemResultFailed  V2EvalResultsListItemResult = "failed"
+	V2EvalResultsListItemResultErrored V2EvalResultsListItemResult = "errored"
 )
 
-func (e Result) ToPointer() *Result {
+func (e V2EvalResultsListItemResult) ToPointer() *V2EvalResultsListItemResult {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Result) IsExact() bool {
+func (e *V2EvalResultsListItemResult) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "passed", "failed", "errored":
@@ -42,7 +42,7 @@ type V2EvalResultsListItem struct {
 	// Agent ID (`harness:model`).
 	Agent string `json:"agent"`
 	// `passed`, `failed` (graded and did not pass) or `errored` (never graded; see `error`).
-	Result Result `json:"result"`
+	Result V2EvalResultsListItemResult `json:"result"`
 	// Why an errored attempt was not graded: it could not start, or the agent stopped before the judge graded it.
 	Error optionalnullable.OptionalNullable[string] `json:"error,omitzero"`
 	// The judge's checks this attempt failed, with the reasons.
@@ -99,9 +99,9 @@ func (v *V2EvalResultsListItem) GetAgent() string {
 	return v.Agent
 }
 
-func (v *V2EvalResultsListItem) GetResult() Result {
+func (v *V2EvalResultsListItem) GetResult() V2EvalResultsListItemResult {
 	if v == nil {
-		return Result("")
+		return V2EvalResultsListItemResult("")
 	}
 	return v.Result
 }

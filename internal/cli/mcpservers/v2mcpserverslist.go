@@ -4,11 +4,11 @@
 package mcpservers
 
 import (
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -17,7 +17,7 @@ func initV2McpServersListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-mcp-servers-list",
 		Short:   "List MCP Servers",
-		Long:    "Returns reusable MCP servers without exposing credentials or secret values.",
+		Long:    "Returns reusable MCP servers without exposing credentials or secret values. Pass them in `mcps` as `{\"id\": \"<id>\"}` to connect them to an eval's runs. To test your own MCP server's tools, make an `mcp` eval (see `GET /v2/surfaces?surface=mcp`) and add your server here to `mcps` too.",
 		Example: "  lightsage MCP-servers v2-mcp-servers-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2McpServersListCmd,

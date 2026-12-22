@@ -5,10 +5,10 @@ package sdkerrors
 
 import (
 	"encoding/json"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
 )
 
-// V2EvalResultsListBadRequestError - `agent`, `eval_id` or `cursor` is not valid.
+// V2EvalResultsListBadRequestError - `agent`, `eval_id`, `fields`, `where` or `cursor` is not valid.
 type V2EvalResultsListBadRequestError struct {
 	Detail   string                  `json:"detail"`
 	HTTPMeta components.HTTPMetadata `json:"-"`

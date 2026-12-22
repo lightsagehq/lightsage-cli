@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // ContentStatus - Progress of the Markdown write-up in `content`.
@@ -27,6 +27,30 @@ func (e *ContentStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "none", "writing", "ready", "failed":
+			return true
+		}
+	}
+	return false
+}
+
+// ReviewStatus - `pending` while a generated suggestion waits for review (the Tasks board's Suggested column); `accepted` or `rejected` once decided. A task made by hand is `accepted`.
+type ReviewStatus string
+
+const (
+	ReviewStatusPending  ReviewStatus = "pending"
+	ReviewStatusAccepted ReviewStatus = "accepted"
+	ReviewStatusRejected ReviewStatus = "rejected"
+)
+
+func (e ReviewStatus) ToPointer() *ReviewStatus {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ReviewStatus) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "pending", "accepted", "rejected":
 			return true
 		}
 	}
@@ -65,7 +89,9 @@ type V2PublicTask struct {
 	Effort   string                                    `json:"effort"`
 	Priority optionalnullable.OptionalNullable[string] `json:"priority,omitzero"`
 	// The workflow status. New tasks start as `new`. A task is `in_review` while its content waits to go live, as an open pull request or a CMS draft; it is listed with `in_progress` tasks. `added_to_sheet` and `snoozed` tasks are listed only when `status=all`.
-	Status         string                                    `json:"status"`
+	Status string `json:"status"`
+	// `pending` while a generated suggestion waits for review (the Tasks board's Suggested column); `accepted` or `rejected` once decided. A task made by hand is `accepted`.
+	ReviewStatus   *ReviewStatus                             `default:"accepted" json:"review_status"`
 	AssigneeUserID optionalnullable.OptionalNullable[string] `json:"assignee_user_id,omitzero"`
 	FunctionArea   optionalnullable.OptionalNullable[string] `json:"function_area,omitzero"`
 	ActionType     optionalnullable.OptionalNullable[string] `json:"action_type,omitzero"`
@@ -75,10 +101,11 @@ type V2PublicTask struct {
 	// Source references needed to understand or execute the task.
 	SourceRefs map[string]any `json:"source_refs,omitzero"`
 	// Additional task metadata, including `source_key`, `impact_score`, `disposition`, `target_urls`, `edit_locations` (where on the target page each change goes: `url`, `anchor` heading, `placement` of `in`, `after`, or `before`, and `change`), `evidence_summary`, `source_start_date`, and `source_end_date`.
-	Metadata             map[string]any                            `json:"metadata,omitzero"`
-	CreatedAt            optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt            optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
-	AdditionalProperties map[string]any                            `additionalProperties:"true" json:"-"`
+	Metadata             map[string]any                                    `json:"metadata,omitzero"`
+	CreatedAt            optionalnullable.OptionalNullable[string]         `json:"created_at,omitzero"`
+	UpdatedAt            optionalnullable.OptionalNullable[string]         `json:"updated_at,omitzero"`
+	Redirect             optionalnullable.OptionalNullable[V2TaskRedirect] `json:"redirect,omitzero"`
+	AdditionalProperties map[string]any                                    `additionalProperties:"true" json:"-"`
 }
 
 func (v V2PublicTask) MarshalJSON() ([]byte, error) {
@@ -239,6 +266,13 @@ func (v *V2PublicTask) GetStatus() string {
 	return v.Status
 }
 
+func (v *V2PublicTask) GetReviewStatus() *ReviewStatus {
+	if v == nil {
+		return nil
+	}
+	return v.ReviewStatus
+}
+
 func (v *V2PublicTask) GetAssigneeUserID() optionalnullable.OptionalNullable[string] {
 	if v == nil {
 		return nil
@@ -300,6 +334,13 @@ func (v *V2PublicTask) GetUpdatedAt() optionalnullable.OptionalNullable[string] 
 		return nil
 	}
 	return v.UpdatedAt
+}
+
+func (v *V2PublicTask) GetRedirect() optionalnullable.OptionalNullable[V2TaskRedirect] {
+	if v == nil {
+		return nil
+	}
+	return v.Redirect
 }
 
 func (v *V2PublicTask) GetAdditionalProperties() map[string]any {

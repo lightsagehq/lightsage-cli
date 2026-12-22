@@ -5,18 +5,18 @@ package tasks
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
 var v2TasksListCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "action-date", Shorthand: "a", FieldPath: "ActionDate", Kind: flagutil.FlagKindDate, Optional: true, Description: "Optional queue date in 'YYYY-MM-DD' format."},
-	{FlagName: "status", Shorthand: "s", FieldPath: "Status", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "active", EnumValues: []string{"active", "todo", "new", "in_progress", "completed", "done", "dismissed", "all"}, Description: "options: active, todo, new, in_progress, completed, done, dismissed, all"},
+	{FlagName: "status", Shorthand: "s", FieldPath: "Status", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "active", EnumValues: []string{"active", "todo", "new", "in_progress", "completed", "done", "dismissed", "all", "pending_review"}, Description: "The queue slice to return. 'all' lists every task, including suggestions waiting for review (the Tasks board's Suggested column, 'review_status' 'pending'); 'pending_review' lists only those suggestions. Every other value lists only tasks already accepted or rejected. 'active' includes 'new', 'in_progress' and 'in_review'. (options: active, todo, new, in_progress, completed, done, dismissed, all, pending_review)"},
 }
 
 // initV2TasksListCmd initializes the v2-tasks-list command.
@@ -24,7 +24,7 @@ func initV2TasksListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-tasks-list",
 		Short:   "List Tasks",
-		Long:    "Returns persisted daily tasks with execution instructions. Includes per-status counts not narrowed by the `status` filter.",
+		Long:    "Returns persisted daily tasks with execution instructions. Includes per-status counts not narrowed by the `status` filter. Generated tasks wait for review (the Tasks board's Suggested column) with `review_status` `pending`, and carry the same write-up (`content`), reasoning, evidence and next action as accepted tasks. `status=pending_review` lists only them, newest first, up to 100; `status=all` lists them first, then every task already accepted or rejected. `pending_review_count` says how many there are. Accept or reject one with `POST /v2/tasks/{task_id}/review`.",
 		Example: "  lightsage tasks v2-tasks-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2TasksListCmd,
