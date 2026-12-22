@@ -33,6 +33,12 @@ jobs:
       - name: Validate shaped command tree
         run: go run ./cmd/lightsage-shaped --usage >/dev/null
 
+      - name: Check `go install` builds the shipped CLI
+        run: |
+          go run ./cmd/lightsage-shaped --usage > "$RUNNER_TEMP/shipped"
+          go run ./cmd/lightsage --usage > "$RUNNER_TEMP/go-install"
+          cmp "$RUNNER_TEMP/shipped" "$RUNNER_TEMP/go-install"
+
       - name: Check GoReleaser config
         uses: goreleaser/goreleaser-action@v6
         with:

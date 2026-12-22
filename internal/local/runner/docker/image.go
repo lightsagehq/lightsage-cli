@@ -2,6 +2,8 @@ package docker
 
 import (
 	"os"
+	"regexp"
+	"runtime/debug"
 	"strings"
 )
 
@@ -11,10 +13,29 @@ const (
 	BoxWorkdir       = "/workspace"
 )
 
-// ImageTag is the runtime image version this CLI runs; releases set it with -ldflags.
-var ImageTag = "0.0.0"
+const devTag = "0.0.0"
 
-func DefaultImage() string { return RuntimeImageRepo + ":" + ImageTag }
+// ImageTag is the runtime image version this CLI runs; releases set it with -ldflags.
+var ImageTag = devTag
+
+var releaseVersion = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
+
+func DefaultImage() string {
+	module := ""
+	if info, ok := debug.ReadBuildInfo(); ok {
+		module = info.Main.Version
+	}
+	return RuntimeImageRepo + ":" + imageTag(ImageTag, module)
+}
+
+// imageTag uses the module version when -ldflags set no tag, as with `go install ...@v1.2.3`.
+// Commits between releases have no image of their own, so they keep the development tag.
+func imageTag(stamped, module string) string {
+	if stamped == devTag && releaseVersion.MatchString(module) {
+		return strings.TrimPrefix(module, "v")
+	}
+	return stamped
+}
 
 // RuntimeImage is the image each run starts from; LIGHTSAGE_IMAGE overrides it.
 func RuntimeImage(getenv func(string) string) string {
