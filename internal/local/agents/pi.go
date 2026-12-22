@@ -74,8 +74,12 @@ var piDriver = &Driver{
 		parts := []string{"pi --mode json --no-session", `--model "$provider"/` + ShellQuote(id)}
 		if in.NoTools {
 			parts = append(parts, "--no-tools --no-extensions --no-mcp --no-skills --no-context-files")
-		} else if !in.WebSearch {
-			parts = append(parts, "--exclude-tools "+strings.Join(piWebTools, ","))
+		} else {
+			// Without it Pi ignores the skills in the workspace: nobody is there to trust the folder.
+			parts = append(parts, "--approve")
+			if !in.WebSearch {
+				parts = append(parts, "--exclude-tools "+strings.Join(piWebTools, ","))
+			}
 		}
 		parts = append(parts, "< "+PromptPath)
 		cmd := strings.Join([]string{"cd " + ShellQuote(in.Workdir), PiProviderScript(in.Model), strings.Join(parts, " ")}, "\n")
