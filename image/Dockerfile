@@ -42,7 +42,9 @@ RUN chmod 755 /usr/local/bin/lightsage-install-bin \
  && chown -R node:node /workspace /opt/lightsage
 
 USER node
+# Install scripts such as Stripe's read $SHELL under `set -u` to pick a profile.
 ENV HOME=/home/node \
+    SHELL=/bin/bash \
     GOPATH=/home/node/go \
     PIP_BREAK_SYSTEM_PACKAGES=1 \
     NPM_CONFIG_PREFIX=/home/node/.npm-global
