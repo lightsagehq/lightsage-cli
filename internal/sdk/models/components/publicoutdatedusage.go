@@ -4,7 +4,7 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // PublicOutdatedUsageKind - What is outdated: an API, an SDK method, a field or a model.

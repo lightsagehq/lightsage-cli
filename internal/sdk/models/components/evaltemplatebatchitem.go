@@ -6,7 +6,7 @@ package components
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // EvalTemplateBatchItemSurface - The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).

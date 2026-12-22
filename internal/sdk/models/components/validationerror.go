@@ -6,7 +6,7 @@ package components
 import (
 	"encoding/json"
 	"errors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type LocType string
