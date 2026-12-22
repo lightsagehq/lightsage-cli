@@ -3,6 +3,10 @@
 
 package components
 
+import (
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
+)
+
 type V2JourneyPath struct {
 	ID     string          `json:"id"`
 	Steps  []V2JourneyStep `json:"steps"`
@@ -12,6 +16,19 @@ type V2JourneyPath struct {
 	Failed        int64    `json:"failed"`
 	NotGraded     int64    `json:"not_graded"`
 	ExampleRunIds []string `json:"example_run_ids"`
+	// Each example run's page in the Lightsage app, in the order of `example_run_ids`.
+	ExampleAppUrls []*string `json:"example_app_urls,omitzero"`
+}
+
+func (v V2JourneyPath) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(v, "", false)
+}
+
+func (v *V2JourneyPath) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &v, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (v *V2JourneyPath) GetID() string {
@@ -61,6 +78,13 @@ func (v *V2JourneyPath) GetExampleRunIds() []string {
 		return []string{}
 	}
 	return v.ExampleRunIds
+}
+
+func (v *V2JourneyPath) GetExampleAppUrls() []*string {
+	if v == nil {
+		return nil
+	}
+	return v.ExampleAppUrls
 }
 
 // #region class-body-v2journeypath

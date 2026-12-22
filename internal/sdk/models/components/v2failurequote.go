@@ -3,12 +3,18 @@
 
 package components
 
+import (
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+)
+
 type V2FailureQuote struct {
 	// The judge's own words, cut to length and never reworded.
 	Text      string `json:"text"`
 	Truncated bool   `json:"truncated"`
 	// Pass it to `GET /v2/eval-runs/{run_id}/trace` for the agent's steps.
 	RunID string `json:"run_id"`
+	// This run's page in the Lightsage app, with its transcript and grading. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
 }
 
 func (v *V2FailureQuote) GetText() string {
@@ -30,6 +36,13 @@ func (v *V2FailureQuote) GetRunID() string {
 		return ""
 	}
 	return v.RunID
+}
+
+func (v *V2FailureQuote) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 // #region class-body-v2failurequote

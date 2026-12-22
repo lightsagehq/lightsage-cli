@@ -4,11 +4,11 @@
 package clis
 
 import (
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -17,7 +17,7 @@ func initV2ClisListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-clis-list",
 		Short:   "List CLIs",
-		Long:    "Returns reusable CLIs without exposing setup or installation commands.",
+		Long:    "Returns reusable CLIs without exposing setup or installation commands. Pass their IDs in `clis` to install them in an eval's runs. To test your own CLI's commands, make a `cli` eval (see `GET /v2/surfaces?surface=cli`) and add your CLI here to `clis` too.",
 		Example: "  lightsage clis v2-clis-list",
 		Args:    cobra.NoArgs,
 		RunE:    runV2ClisListCmd,

@@ -6,9 +6,9 @@ package operations
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
-	"github.com/lightsagehq/cli/internal/sdk/types"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/types"
 )
 
 // Sort - Traffic type to sort by, most visits first, or `last_seen` for the latest visit first.

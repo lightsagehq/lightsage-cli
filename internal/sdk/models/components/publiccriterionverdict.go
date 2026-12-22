@@ -4,10 +4,10 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
-// Verdict - `PASS` when the evidence shows the requirement was met, `FAIL` when it shows it was not, and `NOT_VERIFIED` when the evidence cannot confirm it. Any `FAIL` or `NOT_VERIFIED` fails the run, whatever the score. `NOT_APPLICABLE` when the requirement states its own condition ("If X is used, ...") and that condition did not occur; it neither passes nor fails the run.
+// Verdict - `PASS` when the evidence shows the requirement was met, `FAIL` when it shows it was not, and `NOT_VERIFIED` when the evidence cannot confirm it. Any `FAIL` or `NOT_VERIFIED` fails the run, whatever the score. `NOT_APPLICABLE` when the requirement states its own condition ("If X is used, ...") and that condition did not occur, or when only evidence the app the run used hides could settle it; it neither passes nor fails the run.
 type Verdict string
 
 const (
@@ -35,7 +35,7 @@ func (e *Verdict) IsExact() bool {
 type PublicCriterionVerdict struct {
 	// One mandatory requirement from the judge criteria.
 	Criterion string `json:"criterion"`
-	// `PASS` when the evidence shows the requirement was met, `FAIL` when it shows it was not, and `NOT_VERIFIED` when the evidence cannot confirm it. Any `FAIL` or `NOT_VERIFIED` fails the run, whatever the score. `NOT_APPLICABLE` when the requirement states its own condition ("If X is used, ...") and that condition did not occur; it neither passes nor fails the run.
+	// `PASS` when the evidence shows the requirement was met, `FAIL` when it shows it was not, and `NOT_VERIFIED` when the evidence cannot confirm it. Any `FAIL` or `NOT_VERIFIED` fails the run, whatever the score. `NOT_APPLICABLE` when the requirement states its own condition ("If X is used, ...") and that condition did not occur, or when only evidence the app the run used hides could settle it; it neither passes nor fails the run.
 	Verdict Verdict `json:"verdict"`
 	// Short evidence the judge gave for the verdict.
 	Evidence optionalnullable.OptionalNullable[string] `json:"evidence,omitzero"`

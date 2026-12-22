@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2AgentPreferenceResult struct {
@@ -14,6 +14,8 @@ type V2AgentPreferenceResult struct {
 	EvalID string `json:"eval_id"`
 	// Runnable agent combining the harness and model.
 	Agent optionalnullable.OptionalNullable[string] `json:"agent,omitzero"`
+	// This attempt's page in the Lightsage app, with its transcript and grading. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
 	// Null when the attempt did not produce a usable recommendation, such as an attempt that ended in an error.
 	PreferenceResult optionalnullable.OptionalNullable[V2PreferenceResult] `json:"preference_result,omitzero"`
 	LatencyMs        optionalnullable.OptionalNullable[int64]              `json:"latency_ms,omitzero"`
@@ -50,6 +52,13 @@ func (v *V2AgentPreferenceResult) GetAgent() optionalnullable.OptionalNullable[s
 		return nil
 	}
 	return v.Agent
+}
+
+func (v *V2AgentPreferenceResult) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2AgentPreferenceResult) GetPreferenceResult() optionalnullable.OptionalNullable[V2PreferenceResult] {

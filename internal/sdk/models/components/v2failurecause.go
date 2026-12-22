@@ -4,7 +4,7 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
 type V2FailureCauseSurface string
@@ -39,6 +39,8 @@ type V2FailureCause struct {
 	EvalID   string                                                   `json:"eval_id"`
 	EvalName string                                                   `json:"eval_name"`
 	Surface  optionalnullable.OptionalNullable[V2FailureCauseSurface] `json:"surface,omitzero"`
+	// The eval's page in the Lightsage app. Give it to the person you are helping whenever you mention the eval. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
 	// The check the judge failed.
 	Check string `json:"check"`
 	// Failed runs read that failed this check.
@@ -82,6 +84,13 @@ func (v *V2FailureCause) GetSurface() optionalnullable.OptionalNullable[V2Failur
 		return nil
 	}
 	return v.Surface
+}
+
+func (v *V2FailureCause) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2FailureCause) GetCheck() string {

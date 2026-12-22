@@ -4,7 +4,7 @@
 package opportunities
 
 import (
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -28,6 +28,14 @@ func InitOpportunitiesRoot(parent *cobra.Command) error {
 	}
 
 	if err := initV2OpportunitiesRetrieveCmd(OpportunitiesCmd); err != nil {
+		return err
+	}
+
+	if err := initV2OpportunitiesUpdateCmd(OpportunitiesCmd); err != nil {
+		return err
+	}
+
+	if err := initV2OpportunitiesCreateTaskCmd(OpportunitiesCmd); err != nil {
 		return err
 	}
 

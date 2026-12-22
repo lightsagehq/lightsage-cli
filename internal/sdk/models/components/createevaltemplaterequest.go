@@ -6,7 +6,7 @@ package components
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // CreateEvalTemplateRequestEvalType - Kind of eval the template creates. A template only applies to evals of the same type.

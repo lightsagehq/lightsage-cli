@@ -4,22 +4,22 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
-type Severity string
+type PublicSiteAuditIssueSeverity string
 
 const (
-	SeverityWarning Severity = "warning"
-	SeverityError   Severity = "error"
+	PublicSiteAuditIssueSeverityWarning PublicSiteAuditIssueSeverity = "warning"
+	PublicSiteAuditIssueSeverityError   PublicSiteAuditIssueSeverity = "error"
 )
 
-func (e Severity) ToPointer() *Severity {
+func (e PublicSiteAuditIssueSeverity) ToPointer() *PublicSiteAuditIssueSeverity {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Severity) IsExact() bool {
+func (e *PublicSiteAuditIssueSeverity) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "warning", "error":
@@ -34,7 +34,7 @@ type PublicSiteAuditIssue struct {
 	ID string `json:"id"`
 	// One of `access`, `delivery`, `discoverability`, `metadata`, or `quality`.
 	Category       string                                    `json:"category"`
-	Severity       Severity                                  `json:"severity"`
+	Severity       PublicSiteAuditIssueSeverity              `json:"severity"`
 	Message        string                                    `json:"message"`
 	Recommendation optionalnullable.OptionalNullable[string] `json:"recommendation,omitzero"`
 	Evidence       optionalnullable.OptionalNullable[string] `json:"evidence,omitzero"`
@@ -54,9 +54,9 @@ func (p *PublicSiteAuditIssue) GetCategory() string {
 	return p.Category
 }
 
-func (p *PublicSiteAuditIssue) GetSeverity() Severity {
+func (p *PublicSiteAuditIssue) GetSeverity() PublicSiteAuditIssueSeverity {
 	if p == nil {
-		return Severity("")
+		return PublicSiteAuditIssueSeverity("")
 	}
 	return p.Severity
 }

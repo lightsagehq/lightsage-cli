@@ -5,8 +5,8 @@ package sdkerrors
 
 import (
 	"encoding/json"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
 )
 
 // V2PromptRunsCreateServiceUnavailableError - The background queue is temporarily unavailable.

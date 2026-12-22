@@ -6,22 +6,24 @@ package operations
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
-	"github.com/lightsagehq/cli/internal/sdk/types"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/types"
 )
 
+// V2TasksListStatus - The queue slice to return. `all` lists every task, including suggestions waiting for review (the Tasks board's Suggested column, `review_status` `pending`); `pending_review` lists only those suggestions. Every other value lists only tasks already accepted or rejected. `active` includes `new`, `in_progress` and `in_review`.
 type V2TasksListStatus string
 
 const (
-	V2TasksListStatusActive     V2TasksListStatus = "active"
-	V2TasksListStatusTodo       V2TasksListStatus = "todo"
-	V2TasksListStatusNew        V2TasksListStatus = "new"
-	V2TasksListStatusInProgress V2TasksListStatus = "in_progress"
-	V2TasksListStatusCompleted  V2TasksListStatus = "completed"
-	V2TasksListStatusDone       V2TasksListStatus = "done"
-	V2TasksListStatusDismissed  V2TasksListStatus = "dismissed"
-	V2TasksListStatusAll        V2TasksListStatus = "all"
+	V2TasksListStatusActive        V2TasksListStatus = "active"
+	V2TasksListStatusTodo          V2TasksListStatus = "todo"
+	V2TasksListStatusNew           V2TasksListStatus = "new"
+	V2TasksListStatusInProgress    V2TasksListStatus = "in_progress"
+	V2TasksListStatusCompleted     V2TasksListStatus = "completed"
+	V2TasksListStatusDone          V2TasksListStatus = "done"
+	V2TasksListStatusDismissed     V2TasksListStatus = "dismissed"
+	V2TasksListStatusAll           V2TasksListStatus = "all"
+	V2TasksListStatusPendingReview V2TasksListStatus = "pending_review"
 )
 
 func (e V2TasksListStatus) ToPointer() *V2TasksListStatus {
@@ -48,6 +50,8 @@ func (e *V2TasksListStatus) UnmarshalJSON(data []byte) error {
 	case "dismissed":
 		fallthrough
 	case "all":
+		fallthrough
+	case "pending_review":
 		*e = V2TasksListStatus(v)
 		return nil
 	default:
@@ -57,8 +61,9 @@ func (e *V2TasksListStatus) UnmarshalJSON(data []byte) error {
 
 type V2TasksListRequest struct {
 	// Optional queue date in `YYYY-MM-DD` format.
-	ActionDate *types.Date        `queryParam:"style=form,explode=true,name=action_date"`
-	Status     *V2TasksListStatus `default:"active" queryParam:"style=form,explode=true,name=status"`
+	ActionDate *types.Date `queryParam:"style=form,explode=true,name=action_date"`
+	// The queue slice to return. `all` lists every task, including suggestions waiting for review (the Tasks board's Suggested column, `review_status` `pending`); `pending_review` lists only those suggestions. Every other value lists only tasks already accepted or rejected. `active` includes `new`, `in_progress` and `in_review`.
+	Status *V2TasksListStatus `default:"active" queryParam:"style=form,explode=true,name=status"`
 }
 
 func (v V2TasksListRequest) MarshalJSON() ([]byte, error) {

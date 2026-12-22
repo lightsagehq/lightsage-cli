@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2EvalResultsSummaryEvalSurface string
@@ -36,8 +36,10 @@ func (e *V2EvalResultsSummaryEvalSurface) IsExact() bool {
 }
 
 type V2EvalResultsSummaryEval struct {
-	EvalID   string `json:"eval_id"`
-	EvalName string `json:"eval_name"`
+	EvalID string `json:"eval_id"`
+	// The eval's page in the Lightsage app. Give it to the person you are helping whenever you mention the eval. Null when it has no page.
+	AppURL   optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
+	EvalName string                                    `json:"eval_name"`
 	// The eval's Agent Experience surface.
 	Surface  optionalnullable.OptionalNullable[V2EvalResultsSummaryEvalSurface] `json:"surface,omitzero"`
 	Results  V2EvalResultsSummaryFigures                                        `json:"results"`
@@ -64,6 +66,13 @@ func (v *V2EvalResultsSummaryEval) GetEvalID() string {
 		return ""
 	}
 	return v.EvalID
+}
+
+func (v *V2EvalResultsSummaryEval) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2EvalResultsSummaryEval) GetEvalName() string {

@@ -82,8 +82,9 @@ func (e *UpdateTaskRequestPriority) UnmarshalJSON(data []byte) error {
 type UpdateTaskRequestActionType string
 
 const (
-	UpdateTaskRequestActionTypeAgentDiscovery UpdateTaskRequestActionType = "agent_discovery"
-	UpdateTaskRequestActionTypeAgentUsability UpdateTaskRequestActionType = "agent_usability"
+	UpdateTaskRequestActionTypeAgentDiscovery  UpdateTaskRequestActionType = "agent_discovery"
+	UpdateTaskRequestActionTypeAgentPreference UpdateTaskRequestActionType = "agent_preference"
+	UpdateTaskRequestActionTypeAgentUsability  UpdateTaskRequestActionType = "agent_usability"
 )
 
 func (e UpdateTaskRequestActionType) ToPointer() *UpdateTaskRequestActionType {
@@ -96,6 +97,8 @@ func (e *UpdateTaskRequestActionType) UnmarshalJSON(data []byte) error {
 	}
 	switch v {
 	case "agent_discovery":
+		fallthrough
+	case "agent_preference":
 		fallthrough
 	case "agent_usability":
 		*e = UpdateTaskRequestActionType(v)

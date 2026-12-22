@@ -5,12 +5,12 @@ package evalresults
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -20,7 +20,9 @@ var listCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "surface", Shorthand: "s", FieldPath: "Surface", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"custom", "api", "sdk", "mcp", "cli", "skills", "docs"}, Description: "Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: 'docs' (your docs), 'mcp' (an MCP server's tools), 'cli' (a CLI's commands), 'api' (a REST API), 'sdk' (an SDK) and 'skills' (agent skills); 'custom' is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. (options: custom, api, sdk, mcp, cli, skills, docs)"},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindString, Optional: true, Description: "Only this agent ID ('harness:model'), as 'GET /v2/eval-results/summary' names it."},
 	{FlagName: "result", Shorthand: "r", FieldPath: "Result", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"passed", "failed", "errored"}, Description: "'passed', 'failed' (graded and did not pass) or 'errored' (never graded). (options: passed, failed, errored)"},
-	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 50, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 100, Description: "Results per page."},
+	{FlagName: "fields", Shorthand: "f", FieldPath: "Fields", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `queryParam:"style=form,explode=true,name=fields"`, Description: "JSON paths into each result's 'output' to return instead of the full result, comma-separated or repeated: 'output.score,output.checks[*].name'. Each item then holds only 'id' and 'fields'. Paths are 'output' followed by '.key', '[*]' (every element) or '[0]', at most 8 steps; up to 20 paths. (JSON array)"},
+	{FlagName: "where", Shorthand: "w", FieldPath: "Where", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `queryParam:"style=form,explode=true,name=where"`, Description: "Keep results whose output matches 'path operator value', such as 'output.score>=0.8'; repeat to require all. Operators: '=', '!=', '>', '>=', '<', '<='. A value is a number, 'true', 'false', 'null' or text ('output.checks[*].name=accuracy'). A path with '[*]' matches when any element does. Up to 10 clauses. (JSON array)"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 50, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 500, Description: "Results per page. At most 100, or 500 when 'fields' is set."},
 	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "'next_cursor' from the previous page. Later pages keep the first page's filters and dates; filters sent with a cursor are ignored."},
 }
 
@@ -29,7 +31,7 @@ func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Short:   "List Eval Results",
-		Long:    "Lists eval results across runs, newest first: one per attempt by one agent, with the checks the judge failed and its reasons. Filter by `eval_id`, `agent` and `result` (use `result=failed` to see why evals fail). When a result has a `run_id`, pass it to `GET /v2/eval-runs/{run_id}/trace` for the agent's step-by-step log; it is null when no run is on record. For totals across evals and agents, use `GET /v2/eval-results/summary` first.",
+		Long:    "Lists eval results across runs, newest first: one per attempt by one agent, with the checks the judge failed and its reasons. Filter by `eval_id`, `agent` and `result` (use `result=failed` to see why evals fail). When a result has a `run_id`, pass it to `GET /v2/eval-runs/{run_id}/trace` for the agent's step-by-step log; it is null when no run is on record. Each result has an `output` document (`score`, `passed`, `time_ms`, `tool_calls` and `checks`, one per judge check with `name`, `label`, `passed`, `score`, `details`, `deductions`). Pass `fields` to return only some of it (`output.score,output.checks[*].name`) and `where` to keep results that match (`output.score>=0.8`); both run in the database, so pulling thousands of results stays small. For totals across evals and agents, use `GET /v2/eval-results/summary` first.",
 		Example: "  lightsage eval-results list",
 		Args:    cobra.NoArgs,
 		RunE:    runListCmd,

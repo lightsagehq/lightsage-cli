@@ -4,7 +4,7 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
 type V2JourneyEvalSurface string
@@ -39,7 +39,9 @@ type V2JourneyEval struct {
 	Name   string `json:"name"`
 	// The eval's surface.
 	Surface optionalnullable.OptionalNullable[V2JourneyEvalSurface] `json:"surface,omitzero"`
-	Runs    int64                                                   `json:"runs"`
+	// The eval's page in the Lightsage app. Give it to the person you are helping whenever you mention the eval. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
+	Runs   int64                                     `json:"runs"`
 	// Distinct paths its runs took; `paths` lists the most common.
 	PathsFound       int64           `json:"paths_found"`
 	RunsWithoutPages int64           `json:"runs_without_pages"`
@@ -65,6 +67,13 @@ func (v *V2JourneyEval) GetSurface() optionalnullable.OptionalNullable[V2Journey
 		return nil
 	}
 	return v.Surface
+}
+
+func (v *V2JourneyEval) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2JourneyEval) GetRuns() int64 {
