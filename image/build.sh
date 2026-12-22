@@ -5,7 +5,8 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-version="$(sed -n 's/^var ImageTag = "\(.*\)"$/\1/p' "$here/../internal/local/runner/docker/image.go")"
+version="$(sed -n 's/^const devTag = "\(.*\)"$/\1/p' "$here/../internal/local/runner/docker/image.go")"
+[ -n "$version" ] || { echo "image/build.sh: no devTag in internal/local/runner/docker/image.go" >&2; exit 1; }
 image="${LIGHTSAGE_IMAGE:-ghcr.io/lightsagehq/lightsage-runtime:$version}"
 
 mode="${1:---local}"
