@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/sdk/models/sdkerrors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/sdkerrors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"net/url"
 )
@@ -217,7 +217,15 @@ func (s *Evals) V2EvalsList(ctx context.Context, request *operations.V2EvalsList
 }
 
 // V2EvalsCreate - Create Eval
-// Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, grounding policy, repeat count, and tags are saved with the eval. `surface` says what the eval tests (an MCP server, a CLI, an API, an SDK, skills, your docs, or any task) and `covers` names the tools, commands, endpoints, methods or docs pages it covers (list a connected surface's entries with `GET /v2/surfaces/{surface_id}/entries`). `search_grounding` supports `disabled`, `enabled`, and `default`; `default` preserves normal platform behavior. Creating the eval does not start a run and does not accept secret environment values.
+// Creates a reusable simulation definition with one or more task prompts and judges. Optional agents, persona, CLI installations, MCP servers, setup commands, cleanup commands, grounding policy, repeat count, and tags are saved with the eval. `surface` says what the eval tests (an MCP server, a CLI, an API, an SDK, skills, your docs, or any task) and `covers` names the tools, commands, endpoints, methods or docs pages it covers (list a connected surface's entries with `GET /v2/surfaces/{surface_id}/entries`). `search_grounding` supports `disabled`, `enabled`, and `default`; `default` preserves normal platform behavior. Creating the eval does not start a run and does not accept secret environment values. To run it on a recurring schedule, set `schedule` with at least one `agent`.
+//
+// Choose `surface` by what you want to learn. It defaults to `custom`, so set it whenever the eval is about one of these:
+// - `docs`: can agents complete a task by following your docs? Nothing needs connecting; you may name the pages in `covers`.
+// - `mcp`: can agents use your MCP server's tools? The server must be connected in Agent Experience (`GET /v2/surfaces?surface=mcp`); name its tools in `covers`, and add the server to `mcps` as `{"id": "<id>"}` (from `GET /v2/mcp-servers`) so runs connect it. Results show per tool.
+// - `cli`: can agents use your CLI's commands? The same, with a connected CLI (`GET /v2/surfaces?surface=cli`): name its commands in `covers` and add its ID from `GET /v2/clis` to `clis` so runs install it.
+// - `api` and `sdk` work the same way for a connected REST API or SDK; `skills` tests your agent skills.
+// - `custom`: a task that is not about one of these, such as a workflow across several tools.
+// `clis` and `mcps` are the tools every run gets; they never set the eval's type, `surface` does. If your MCP server or CLI is not connected, connect it from Agent Experience in the Lightsage app, or make a `custom` eval that adds it with `mcps` or `clis`.
 //
 // Evals measure how well agents complete tasks with your product. To track how agents and answer engines answer research questions, including which brands they mention and cite, run prompts with `POST /v2/prompts/runs` instead.
 func (s *Evals) V2EvalsCreate(ctx context.Context, request components.CreateV2EvalRequest, opts ...operations.Option) (*operations.V2EvalsCreateResponse, error) {
@@ -848,7 +856,7 @@ func (s *Evals) V2EvalsRetrieve(ctx context.Context, request operations.V2EvalsR
 }
 
 // V2EvalsUpdate - Update Eval
-// Updates a reusable eval simulation definition. Omitted fields remain unchanged. Empty `agent`, `clis`, `mcps`, `setup_commands`, `cleanup_commands`, or `tags` arrays clear those collections, and `persona: null` clears the saved persona.
+// Updates a reusable eval simulation definition. Omitted fields remain unchanged. Empty `agent`, `clis`, `mcps`, `setup_commands`, `cleanup_commands`, or `tags` arrays clear those collections, and `persona: null` clears the saved persona. Set `schedule` to start, change or stop recurring runs.
 func (s *Evals) V2EvalsUpdate(ctx context.Context, request operations.V2EvalsUpdateRequest, opts ...operations.Option) (*operations.V2EvalsUpdateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2142,6 +2150,8 @@ func (s *Evals) V2EvalConfigurationsDelete(ctx context.Context, request operatio
 // The run fans out across prompts × agents × runs. Persona is shared metadata and does not multiply attempts. No separate `mode` field is required. If the organization lacks the estimated credits, the request fails with `402` before dispatching work. To check a request and see its attempts and estimated credits without starting it, send the same body to `POST /v2/eval-runs/preview`.
 //
 // A saved or inline environment containing an empty or placeholder credential is rejected with `400` before any evaluation is dispatched.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Evals) Run(ctx context.Context, request components.CreateV2EvalRunRequest, opts ...operations.Option) (*operations.V2EvalRunsCreateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2207,7 +2217,7 @@ func (s *Evals) Run(ctx context.Context, request components.CreateV2EvalRunReque
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 
@@ -2406,6 +2416,8 @@ func (s *Evals) Run(ctx context.Context, request components.CreateV2EvalRunReque
 // Checks an eval run without starting it. Send the same body as `POST /v2/eval-runs`, in any of its forms. The response lists the evals the run would cover, the agents each would run, the total attempts, and the estimated credits. Nothing is saved, queued, or charged; a direct create-and-run request does not create its eval.
 //
 // The same checks run as when starting, so a request that would fail fails here with the same error: `400` for invalid fields, evals without agents, or a run over the attempt limit; `402` when the organization lacks the estimated credits; `403` when an agent is not on the organization's plan; `404` for an unknown eval or tag.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Evals) Preview(ctx context.Context, request components.CreateV2EvalRunRequest, opts ...operations.Option) (*operations.V2EvalRunsPreviewResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2471,7 +2483,7 @@ func (s *Evals) Preview(ctx context.Context, request components.CreateV2EvalRunR
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 
@@ -2670,6 +2682,8 @@ func (s *Evals) Preview(ctx context.Context, request components.CreateV2EvalRunR
 // Marks an active eval run as cancelled and prevents queued attempts from starting. Running sandbox attempts are stopped asynchronously. Requests already sent to an external provider cannot be recalled, but any later response does not change the run from cancelled. Repeating this request for an already-cancelled run is safe.
 //
 // To stop only some evals of a run started for several evals (by `eval_tag` or `eval_ids`), send their IDs in `eval_ids`. Their queued and running attempts are cancelled and the other evals keep running; the run completes when they finish. Attempts that already finished keep their results.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Evals) Cancel(ctx context.Context, request operations.V2EvalRunsCancelRequest, opts ...operations.Option) (*operations.V2EvalRunsCancelResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2735,7 +2749,7 @@ func (s *Evals) Cancel(ctx context.Context, request operations.V2EvalRunsCancelR
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 
@@ -2957,6 +2971,8 @@ func (s *Evals) Cancel(ctx context.Context, request operations.V2EvalRunsCancelR
 
 // Monitor Runs
 // Streams an immediate snapshot followed by live status and sanitized activity. Provide `run_id` to monitor one eval run, or omit it to capture all active runs when the connection opens.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Evals) Monitor(ctx context.Context, request *operations.V2EvalRunsMonitorRequest, opts ...operations.Option) (*operations.V2EvalRunsMonitorResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -3012,7 +3028,7 @@ func (s *Evals) Monitor(ctx context.Context, request *operations.V2EvalRunsMonit
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 
@@ -3131,6 +3147,8 @@ func (s *Evals) Monitor(ctx context.Context, request *operations.V2EvalRunsMonit
 
 // Trace - Retrieve an eval run trace
 // Returns a finite page of sanitized execution events for one eval run. Use `next_after_id` as `after_id` to retrieve the next page. Use the monitor operation instead when following a run live.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Evals) Trace(ctx context.Context, request operations.V2EvalRunsTraceRequest, opts ...operations.Option) (*operations.V2EvalRunsTraceResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -3193,7 +3211,7 @@ func (s *Evals) Trace(ctx context.Context, request operations.V2EvalRunsTraceReq
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 
@@ -3342,6 +3360,8 @@ func (s *Evals) Trace(ctx context.Context, request operations.V2EvalRunsTraceReq
 // Returns the run's current status and progress. Once its attempts finish, the response also includes their results and analysis. Poll this until the status reaches a terminal value. Use the trace operation for the raw execution event log, or the monitor operation to follow a run live.
 //
 // `evals` summarizes each eval in the run with its pass and fail counts, so a run of several evals shows at a glance which ones failed. Pass `eval_id` to return only that eval's results and analysis; inline results are capped per response, so use it to read every result of a large run one eval at a time.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Evals) Get(ctx context.Context, request operations.V2EvalRunsRetrieveRequest, opts ...operations.Option) (*operations.V2EvalRunsRetrieveResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -3404,7 +3424,7 @@ func (s *Evals) Get(ctx context.Context, request operations.V2EvalRunsRetrieveRe
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 

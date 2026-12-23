@@ -5,13 +5,13 @@ package agentpreference
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -22,10 +22,11 @@ var evalsCreateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "Runnable agents from 'GET /v2/agents'. An empty array saves the comparison without default agents. CLI clients expose repeatable '--agent'."},
 	{FlagName: "persona", FieldPath: "Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional perspective applied to the whole comparison."},
 	{FlagName: "repository", FieldPath: "Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Repository every run starts from: a saved repository ID or a built-in alias such as 'nextjs-starter' from 'GET /v2/repositories'. Save a private repository with 'POST /v2/repositories' first; it must be shared with your organization's Lightsage GitHub App."},
-	{FlagName: "search-grounding", Shorthand: "s", FieldPath: "SearchGrounding", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"disabled", "enabled", "default"}, Description: "Requested web-retrieval behavior for an eval run. (options: disabled, enabled, default)"},
+	{FlagName: "search-grounding", FieldPath: "SearchGrounding", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"disabled", "enabled", "default"}, Description: "Requested web-retrieval behavior for an eval run. (options: disabled, enabled, default)"},
 	{FlagName: "country", FieldPath: "Country", Kind: flagutil.FlagKindString, Optional: true, Description: "Country the agents run from: a code from 'GET /v2/countries'. Null follows the workspace default."},
 	{FlagName: "runs", FieldPath: "Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 1, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "Independent attempts for every prompt-agent pair."},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Tags", Kind: flagutil.FlagKindStringArray, Optional: true, Description: "list of values"},
+	{FlagName: "schedule", FieldPath: "Schedule", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"schedule,omitempty"`, Description: "Recurring runs of this eval, the same schedule the app shows. Scheduled runs use the eval's saved 'agent' list, start at 09:00 UTC ('weekly' on Mondays) and use usage-based credits. An enabled schedule needs at least one agent."},
 }
 
 // initEvalsCreateCmd initializes the evals-create command.
@@ -33,7 +34,7 @@ func initEvalsCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "evals-create",
 		Short:   "Create Agent Preference Eval",
-		Long:    "Creates a head-to-head comparison between your company and one tracked competitor. Each prompt asks an agent to choose, and a fixed judge records which company it recommended. Creating the eval does not start a run; pass the returned `id` as `eval_id` to `POST /v2/eval-runs`.",
+		Long:    "Creates a head-to-head comparison between your company and one tracked competitor. Each prompt asks an agent to choose, and a fixed judge records which company it recommended. Creating the eval does not start a run; pass the returned `id` as `eval_id` to `POST /v2/eval-runs`, or set `schedule` to run it on a recurring schedule.",
 		Example: "  lightsage agent-preference evals-create --competitor-id 8f6f3a52-6f0d-4a4b-9f3e-0c1f4a7f2b11 --prompts 'Which web search API should I use for a research agent?'",
 		Args:    cobra.NoArgs,
 		RunE:    runEvalsCreateCmd,

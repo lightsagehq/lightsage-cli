@@ -12,8 +12,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/lightsagehq/cli/internal/cli"
-	"github.com/lightsagehq/cli/internal/clierrors"
+	"github.com/lightsagehq/lightsage-cli/internal/cli"
+	"github.com/lightsagehq/lightsage-cli/internal/clierrors"
 	"github.com/spf13/cobra"
 	"github.com/spf13/cobra/doc"
 )

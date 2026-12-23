@@ -4,12 +4,14 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2EvalRunTraceResponse struct {
-	RunID    string                                    `json:"run_id"`
+	RunID string `json:"run_id"`
+	// The attempts whose events are on this page, each with its link.
+	Attempts []V2EvalRunTraceAttempt                   `json:"attempts,omitzero"`
 	Status   string                                    `json:"status"`
 	Progress *PublicEvalRunProgress                    `json:"progress,omitzero"`
 	Error    optionalnullable.OptionalNullable[string] `json:"error,omitzero"`
@@ -35,6 +37,13 @@ func (v *V2EvalRunTraceResponse) GetRunID() string {
 		return ""
 	}
 	return v.RunID
+}
+
+func (v *V2EvalRunTraceResponse) GetAttempts() []V2EvalRunTraceAttempt {
+	if v == nil {
+		return nil
+	}
+	return v.Attempts
 }
 
 func (v *V2EvalRunTraceResponse) GetStatus() string {

@@ -6,7 +6,7 @@ package components
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type TaskType string
@@ -114,8 +114,9 @@ func (e *CreateTaskRequestPriority) UnmarshalJSON(data []byte) error {
 type CreateTaskRequestActionType string
 
 const (
-	CreateTaskRequestActionTypeAgentDiscovery CreateTaskRequestActionType = "agent_discovery"
-	CreateTaskRequestActionTypeAgentUsability CreateTaskRequestActionType = "agent_usability"
+	CreateTaskRequestActionTypeAgentDiscovery  CreateTaskRequestActionType = "agent_discovery"
+	CreateTaskRequestActionTypeAgentPreference CreateTaskRequestActionType = "agent_preference"
+	CreateTaskRequestActionTypeAgentUsability  CreateTaskRequestActionType = "agent_usability"
 )
 
 func (e CreateTaskRequestActionType) ToPointer() *CreateTaskRequestActionType {
@@ -128,6 +129,8 @@ func (e *CreateTaskRequestActionType) UnmarshalJSON(data []byte) error {
 	}
 	switch v {
 	case "agent_discovery":
+		fallthrough
+	case "agent_preference":
 		fallthrough
 	case "agent_usability":
 		*e = CreateTaskRequestActionType(v)

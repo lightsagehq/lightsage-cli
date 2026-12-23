@@ -4,7 +4,7 @@
 package siteaudits
 
 import (
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -25,6 +25,10 @@ func InitSiteAuditsRoot(parent *cobra.Command) error {
 	}
 
 	if err := initV2SiteAuditsListCmd(SiteAuditsCmd); err != nil {
+		return err
+	}
+
+	if err := initV2SiteAuditsRunCmd(SiteAuditsCmd); err != nil {
 		return err
 	}
 

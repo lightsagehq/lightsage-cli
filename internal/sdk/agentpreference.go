@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/sdk/models/sdkerrors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/sdkerrors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"net/url"
 )
@@ -526,7 +526,7 @@ func (s *AgentPreference) EvalsList(ctx context.Context, opts ...operations.Opti
 }
 
 // EvalsCreate - Create Agent Preference Eval
-// Creates a head-to-head comparison between your company and one tracked competitor. Each prompt asks an agent to choose, and a fixed judge records which company it recommended. Creating the eval does not start a run; pass the returned `id` as `eval_id` to `POST /v2/eval-runs`.
+// Creates a head-to-head comparison between your company and one tracked competitor. Each prompt asks an agent to choose, and a fixed judge records which company it recommended. Creating the eval does not start a run; pass the returned `id` as `eval_id` to `POST /v2/eval-runs`, or set `schedule` to run it on a recurring schedule.
 func (s *AgentPreference) EvalsCreate(ctx context.Context, request components.CreateV2AgentPreferenceEvalRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsCreateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -895,7 +895,7 @@ func (s *AgentPreference) EvalsRetrieve(ctx context.Context, request operations.
 }
 
 // EvalsUpdate - Update Agent Preference Eval
-// Updates an Agent Preference eval. Omitted fields remain unchanged, an empty `agent` or `tags` array clears that collection, and `persona: null` clears the saved persona. The competitor and the judge that decides the comparison cannot be changed.
+// Updates an Agent Preference eval. Omitted fields remain unchanged, an empty `agent` or `tags` array clears that collection, and `persona: null` clears the saved persona. The competitor and the judge that decides the comparison cannot be changed. Set `schedule` to start, change or stop recurring runs.
 func (s *AgentPreference) EvalsUpdate(ctx context.Context, request operations.V2AgentPreferenceEvalsUpdateRequest, opts ...operations.Option) (*operations.V2AgentPreferenceEvalsUpdateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

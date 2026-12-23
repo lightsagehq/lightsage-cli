@@ -5,13 +5,13 @@ package evals
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/interactive"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -23,8 +23,8 @@ var v2EvalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Body.Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "JSON array"},
 	{FlagName: "persona", FieldPath: "Body.Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Replacement eval persona. Pass null to clear it; omit it to leave the saved value unchanged."},
 	{FlagName: "include-env-vars", Shorthand: "i", FieldPath: "Body.IncludeEnvVars", Kind: flagutil.FlagKindBool, Optional: true, Description: "Replacement environment setting. false runs the eval with no environment; omit it to keep the saved value."},
-	{FlagName: "clis", FieldPath: "Body.Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Pass an empty array to clear all CLIs. (JSON array)"},
-	{FlagName: "mcps", Shorthand: "m", FieldPath: "Body.Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "JSON array"},
+	{FlagName: "clis", FieldPath: "Body.Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Omit it to keep the saved CLIs; in a 'cli' eval that never named any, that is the CLI it covers. Pass an empty array to clear all CLIs. (JSON array)"},
+	{FlagName: "mcps", Shorthand: "m", FieldPath: "Body.Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "Replacement MCP servers. Omit it to keep the saved servers; in an 'mcp' eval that never named any, those are the enabled servers of the MCP server it covers. An empty array clears them, which an 'mcp' eval does not accept. (JSON array)"},
 	{FlagName: "setup-commands", FieldPath: "Body.SetupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"setup_commands,omitempty"`, Description: "Replacement setup commands. Pass an empty array to clear all saved setup commands. (JSON array)"},
 	{FlagName: "cleanup-commands", FieldPath: "Body.CleanupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cleanup_commands,omitempty"`, Description: "Replacement cleanup commands. Pass an empty array to clear all saved cleanup commands. (JSON array)"},
 	{FlagName: "repository", FieldPath: "Body.Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Replacement starting repository: a saved repository ID or a built-in alias. Pass null to start from an empty workspace; omit it to keep the saved repository."},
@@ -34,6 +34,7 @@ var v2EvalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "Replacement labels for the eval. Pass an empty array to clear all tags. (JSON array)"},
 	{FlagName: "surface", FieldPath: "Body.Surface", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"custom", "api", "sdk", "mcp", "cli", "skills", "docs"}, Description: "The eval's surface, which cannot change: pass it only to check it. Create a new eval for another surface. (options: custom, api, sdk, mcp, cli, skills, docs)"},
 	{FlagName: "covers", FieldPath: "Body.Covers", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"covers,omitempty"`, Description: "Replacement tools, commands, endpoints, methods or docs pages the eval covers, as on create. (JSON array)"},
+	{FlagName: "schedule", FieldPath: "Body.Schedule", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"schedule,omitempty"`, Description: "Recurring runs of this eval, the same schedule the app shows. Scheduled runs use the eval's saved 'agent' list, start at 09:00 UTC ('weekly' on Mondays) and use usage-based credits. An enabled schedule needs at least one agent. Omit it to keep the saved schedule."},
 }
 
 // initV2EvalsUpdateCmd initializes the v2-evals-update command.
@@ -41,7 +42,7 @@ func initV2EvalsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-evals-update [eval-id]",
 		Short:   "Update Eval",
-		Long:    "Updates a reusable eval simulation definition. Omitted fields remain unchanged. Empty `agent`, `clis`, `mcps`, `setup_commands`, `cleanup_commands`, or `tags` arrays clear those collections, and `persona: null` clears the saved persona.",
+		Long:    "Updates a reusable eval simulation definition. Omitted fields remain unchanged. Empty `agent`, `clis`, `mcps`, `setup_commands`, `cleanup_commands`, or `tags` arrays clear those collections, and `persona: null` clears the saved persona. Set `schedule` to start, change or stop recurring runs.",
 		Example: "  lightsage evals v2-evals-update --eval-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2EvalsUpdateCmd,

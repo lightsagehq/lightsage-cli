@@ -5,7 +5,7 @@ package config
 
 import (
 	"context"
-	"github.com/lightsagehq/cli/internal/sdk/retry"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/retry"
 	"net/http"
 	"time"
 )

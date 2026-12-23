@@ -5,9 +5,9 @@ package cli
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/config"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -63,7 +63,7 @@ func runWhoamiCmd(cmd *cobra.Command, args []string) error {
 	fmt.Fprintln(out)
 	fmt.Fprintln(out, "Credentials:")
 
-	// API Key
+	// A Lightsage API key sent in the `X-Lightsage-Api-Key` header. Each key holds named scopes; an operation's security requirements list the scopes that grant it, and a key needs any one of them. - `read`: Read prompts, evals, runs, results and analytics. - `write`: Create and change prompts, evals, schedules and settings. - `jobs:read`: Read the progress of eval runs, prompt runs and other background work. - `jobs:run`: Start eval and prompt runs, which use credits. - `jobs:cancel`: Cancel running eval runs, prompt runs and content and task generation.
 	{
 		value, source := config.ResolveSecurityCredential(cmd, "lightsage-api-key-auth")
 		fmt.Fprintf(out, "  --%-25s [%-7s] %s\n", "lightsage-api-key-auth", source, maskSecret(value))

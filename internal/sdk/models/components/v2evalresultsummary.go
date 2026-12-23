@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2EvalResultSummary struct {
@@ -14,12 +14,18 @@ type V2EvalResultSummary struct {
 	EvalID optionalnullable.OptionalNullable[string] `json:"eval_id,omitzero"`
 	// Runnable agent combining the harness and model.
 	Agent optionalnullable.OptionalNullable[string] `json:"agent,omitzero"`
+	// This attempt's page in the Lightsage app, with its transcript and grading. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
 	// Version of the coding agent that ran this attempt, as reported by the agent itself, for example `2.1.293` for Claude Code or `0.154.0` for Codex. Cursor reports its SDK version with the CLI build in brackets. Null for text models, for attempts that did not start an agent, and for attempts before agent versions were recorded.
 	AgentVersion optionalnullable.OptionalNullable[string] `json:"agent_version,omitzero"`
 	Prompt       optionalnullable.OptionalNullable[string] `json:"prompt,omitzero"`
 	PromptIndex  *int64                                    `default:"0" json:"prompt_index"`
 	RepeatIndex  *int64                                    `default:"0" json:"repeat_index"`
-	Passed       optionalnullable.OptionalNullable[bool]   `json:"passed,omitzero"`
+	// Plugin evals only: when the app session took this prompt to run it (UTC). With `prompt_ended_at` and `agent` (which names the app), it brackets the calls in your server's logs for this result. Null for every other result, and for a plugin eval prompt that failed before any session took it: no call for it reached your server.
+	PromptStartedAt optionalnullable.OptionalNullable[string] `json:"prompt_started_at,omitzero"`
+	// Plugin evals only: when the app session finished this prompt and saved its answer, or, for a result that failed, when it was failed (UTC). Either way it is at or after the last call in your logs.
+	PromptEndedAt optionalnullable.OptionalNullable[string] `json:"prompt_ended_at,omitzero"`
+	Passed        optionalnullable.OptionalNullable[bool]   `json:"passed,omitzero"`
 	// Score from 0 to 1.
 	Score optionalnullable.OptionalNullable[float64] `json:"score,omitzero"`
 	// Checks that failed, listed even when the result passed overall. Deductions from checks that passed are in `grader_results[].deductions`, not here.
@@ -76,6 +82,13 @@ func (v *V2EvalResultSummary) GetAgent() optionalnullable.OptionalNullable[strin
 	return v.Agent
 }
 
+func (v *V2EvalResultSummary) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
+}
+
 func (v *V2EvalResultSummary) GetAgentVersion() optionalnullable.OptionalNullable[string] {
 	if v == nil {
 		return nil
@@ -102,6 +115,20 @@ func (v *V2EvalResultSummary) GetRepeatIndex() *int64 {
 		return nil
 	}
 	return v.RepeatIndex
+}
+
+func (v *V2EvalResultSummary) GetPromptStartedAt() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.PromptStartedAt
+}
+
+func (v *V2EvalResultSummary) GetPromptEndedAt() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.PromptEndedAt
 }
 
 func (v *V2EvalResultSummary) GetPassed() optionalnullable.OptionalNullable[bool] {

@@ -18,8 +18,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lightsagehq/cli/internal/config"
-	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
 )
 
 // maxBodyPreview is the maximum number of bytes to show in body previews.

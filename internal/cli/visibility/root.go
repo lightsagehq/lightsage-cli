@@ -4,7 +4,7 @@
 package visibility
 
 import (
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -36,6 +36,10 @@ func InitVisibilityRoot(parent *cobra.Command) error {
 	}
 
 	if err := initV2VisibilityPromptsRetrieveCmd(VisibilityCmd); err != nil {
+		return err
+	}
+
+	if err := initV2VisibilityPromptChangesListCmd(VisibilityCmd); err != nil {
 		return err
 	}
 

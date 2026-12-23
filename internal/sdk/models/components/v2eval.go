@@ -6,8 +6,8 @@ package components
 import (
 	"encoding/json"
 	"errors"
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type CliType string
@@ -270,11 +270,13 @@ func (e *V2EvalSurface) IsExact() bool {
 }
 
 type V2Eval struct {
-	ID      string   `json:"id"`
-	Name    string   `json:"name"`
-	Prompts []string `json:"prompts,omitzero"`
-	Judges  []string `json:"judges,omitzero"`
-	Agent   []string `json:"agent,omitzero"`
+	ID string `json:"id"`
+	// The eval's page in the Lightsage app. Give it to the person you are helping whenever you mention the eval. Null when it has no page.
+	AppURL  optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
+	Name    string                                    `json:"name"`
+	Prompts []string                                  `json:"prompts,omitzero"`
+	Judges  []string                                  `json:"judges,omitzero"`
+	Agent   []string                                  `json:"agent,omitzero"`
 	// Whether runs get environment variables. false means runs use no environment, as Environment: Off in the app.
 	IncludeEnvVars  *bool                                     `default:"true" json:"include_env_vars"`
 	Persona         optionalnullable.OptionalNullable[string] `json:"persona,omitzero"`
@@ -293,9 +295,11 @@ type V2Eval struct {
 	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
 	Surface optionalnullable.OptionalNullable[V2EvalSurface] `json:"surface,omitzero"`
 	// Tool, command, endpoint or method names, or docs page paths, the eval covers.
-	Covers    []string                                  `json:"covers,omitzero"`
-	CreatedAt optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
+	Covers []string `json:"covers,omitzero"`
+	// Null when the eval was never scheduled.
+	Schedule  optionalnullable.OptionalNullable[V2EvalSchedule] `json:"schedule,omitzero"`
+	CreatedAt optionalnullable.OptionalNullable[string]         `json:"created_at,omitzero"`
+	UpdatedAt optionalnullable.OptionalNullable[string]         `json:"updated_at,omitzero"`
 }
 
 func (v V2Eval) MarshalJSON() ([]byte, error) {
@@ -314,6 +318,13 @@ func (v *V2Eval) GetID() string {
 		return ""
 	}
 	return v.ID
+}
+
+func (v *V2Eval) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2Eval) GetName() string {
@@ -433,6 +444,13 @@ func (v *V2Eval) GetCovers() []string {
 		return nil
 	}
 	return v.Covers
+}
+
+func (v *V2Eval) GetSchedule() optionalnullable.OptionalNullable[V2EvalSchedule] {
+	if v == nil {
+		return nil
+	}
+	return v.Schedule
 }
 
 func (v *V2Eval) GetCreatedAt() optionalnullable.OptionalNullable[string] {

@@ -3,9 +3,24 @@
 
 package components
 
+import (
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
+)
+
 type V2PromptRunTopic struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+}
+
+func (v V2PromptRunTopic) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(v, "", false)
+}
+
+func (v *V2PromptRunTopic) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &v, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (v *V2PromptRunTopic) GetID() string {
