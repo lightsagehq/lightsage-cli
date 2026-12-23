@@ -3,6 +3,10 @@
 
 package components
 
+import (
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
+)
+
 type V2Agent struct {
 	// Runnable agent ID combining the harness and model, such as `claude-code:claude-opus-4-8`.
 	ID string `json:"id"`
@@ -12,6 +16,19 @@ type V2Agent struct {
 	Harness string `json:"harness"`
 	// The model the harness runs, such as `anthropic/claude-sonnet-5.5`.
 	Model string `json:"model"`
+	// True for a newly released model in early access, available on paid plans only.
+	EarlyAccess *bool `default:"false" json:"early_access"`
+}
+
+func (v V2Agent) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(v, "", false)
+}
+
+func (v *V2Agent) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &v, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (v *V2Agent) GetID() string {
@@ -40,6 +57,13 @@ func (v *V2Agent) GetModel() string {
 		return ""
 	}
 	return v.Model
+}
+
+func (v *V2Agent) GetEarlyAccess() *bool {
+	if v == nil {
+		return nil
+	}
+	return v.EarlyAccess
 }
 
 // #region class-body-v2agent

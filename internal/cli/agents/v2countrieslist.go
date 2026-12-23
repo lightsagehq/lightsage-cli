@@ -4,11 +4,11 @@
 package agents
 
 import (
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 

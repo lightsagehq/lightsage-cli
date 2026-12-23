@@ -21,8 +21,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
-	"github.com/lightsagehq/cli/internal/sdk/types"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/types"
 )
 
 // FlagKind describes what kind of value a flag carries.

@@ -5,8 +5,8 @@ package cli
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +15,7 @@ import (
 // which propagates the value here (see cmd/lightsage/main.go):
 //
 //	go build -ldflags "-X main.version=x.y.z" ./cmd/lightsage
-var Version = "0.12.0"
+var Version = "0.14.2"
 
 // BuildTime is optionally set at build time via ldflags targeting the main package.
 var BuildTime string

@@ -4,9 +4,9 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
-	"github.com/lightsagehq/cli/internal/sdk/types"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/types"
 )
 
 // LibraryRedirectInsightsStatus - Whether agents that ask for the old address are now redirected, from what Agent Analytics recorded at the old address since the redirect went live. `not_working` when requests that still got an error or the old page are at least as many as requests that were redirected (this can show before 7 days). Otherwise `checking` until it has been live 7 days and at least one agent has asked for the old address, then `working` (redirected requests outnumber the rest; `answer` says so when some still fail). `cant_check` when the old address is on a site Agent Analytics does not track. Only 301, 302, 303, 307 and 308 count as redirected. Agent Analytics does not record where a redirect points, so `working` means agents are sent on, not that they reach `to_url`.
@@ -55,6 +55,16 @@ type LibraryRedirectInsights struct {
 	Headline string `json:"headline"`
 	// One sentence on what it means or what to do.
 	Reason string `json:"reason"`
+	// Tracked without the day it went live.
+	LiveDateUnknown *bool `default:"false" json:"live_date_unknown"`
+	// Agent requests to the old address in the days compared. Null where its site is not tracked.
+	AgentRequests optionalnullable.OptionalNullable[int64] `json:"agent_requests,omitzero"`
+	// When the old address was last followed.
+	CheckedAt optionalnullable.OptionalNullable[string] `json:"checked_at,omitzero"`
+	// What following it found: correct, elsewhere, not_redirecting, broken or unknown.
+	Check optionalnullable.OptionalNullable[string] `json:"check,omitzero"`
+	// Where it led when last followed.
+	LandsOn optionalnullable.OptionalNullable[string] `json:"lands_on,omitzero"`
 	// The status as a sentence, for the top of the redirect's page.
 	Answer string `json:"answer"`
 	// The numbers behind it, in a sentence or two.
@@ -165,6 +175,41 @@ func (l *LibraryRedirectInsights) GetReason() string {
 		return ""
 	}
 	return l.Reason
+}
+
+func (l *LibraryRedirectInsights) GetLiveDateUnknown() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.LiveDateUnknown
+}
+
+func (l *LibraryRedirectInsights) GetAgentRequests() optionalnullable.OptionalNullable[int64] {
+	if l == nil {
+		return nil
+	}
+	return l.AgentRequests
+}
+
+func (l *LibraryRedirectInsights) GetCheckedAt() optionalnullable.OptionalNullable[string] {
+	if l == nil {
+		return nil
+	}
+	return l.CheckedAt
+}
+
+func (l *LibraryRedirectInsights) GetCheck() optionalnullable.OptionalNullable[string] {
+	if l == nil {
+		return nil
+	}
+	return l.Check
+}
+
+func (l *LibraryRedirectInsights) GetLandsOn() optionalnullable.OptionalNullable[string] {
+	if l == nil {
+		return nil
+	}
+	return l.LandsOn
 }
 
 func (l *LibraryRedirectInsights) GetAnswer() string {

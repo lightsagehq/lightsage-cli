@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2PromptRunDetailTargetKind string
@@ -31,8 +31,10 @@ func (e *V2PromptRunDetailTargetKind) IsExact() bool {
 }
 
 type V2PromptRunDetail struct {
-	ID         string                                                         `json:"id"`
-	PromptID   string                                                         `json:"prompt_id"`
+	ID       string `json:"id"`
+	PromptID string `json:"prompt_id"`
+	// This run's page in the Lightsage app, with the full answer, its mentions and citations. Give it to the person you are helping whenever you discuss the run. Null when it has no page.
+	AppURL     optionalnullable.OptionalNullable[string]                      `json:"app_url,omitzero"`
 	Prompt     optionalnullable.OptionalNullable[V2PromptRunPrompt]           `json:"prompt,omitzero"`
 	Platform   optionalnullable.OptionalNullable[V2PromptRunPlatform]         `json:"platform,omitzero"`
 	TargetKind optionalnullable.OptionalNullable[V2PromptRunDetailTargetKind] `json:"target_kind,omitzero"`
@@ -89,6 +91,13 @@ func (v *V2PromptRunDetail) GetPromptID() string {
 		return ""
 	}
 	return v.PromptID
+}
+
+func (v *V2PromptRunDetail) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2PromptRunDetail) GetPrompt() optionalnullable.OptionalNullable[V2PromptRunPrompt] {

@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2EvalRunSurface string
@@ -42,6 +42,8 @@ type V2EvalRun struct {
 	JobID string `json:"job_id"`
 	// Saved eval definition ID, including one created by a direct run.
 	EvalID optionalnullable.OptionalNullable[string] `json:"eval_id,omitzero"`
+	// Where to open the run in the Lightsage app: the attempt for a run of one attempt, the eval for a run of one eval, and the runs feed for a run of several evals. To show one agent's attempt (a failure, an error, its transcript), give that result's own `app_url` instead. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
 	// Display name captured for the eval when the run was created.
 	EvalName optionalnullable.OptionalNullable[string] `json:"eval_name,omitzero"`
 	// Every saved eval the run covers. A group run (`eval_tag` or `eval_ids`) lists each selected eval; `eval_id` is then empty.
@@ -103,6 +105,13 @@ func (v *V2EvalRun) GetEvalID() optionalnullable.OptionalNullable[string] {
 		return nil
 	}
 	return v.EvalID
+}
+
+func (v *V2EvalRun) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2EvalRun) GetEvalName() optionalnullable.OptionalNullable[string] {

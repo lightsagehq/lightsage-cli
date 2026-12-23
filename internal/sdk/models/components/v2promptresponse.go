@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // V2PromptResponseStatus - The prompt lifecycle status. Only `active` prompts run on schedule.
@@ -41,13 +41,15 @@ type V2PromptResponse struct {
 	LanguageID optionalnullable.OptionalNullable[string] `json:"language_id,omitzero"`
 	RegionID   optionalnullable.OptionalNullable[string] `json:"region_id,omitzero"`
 	// The prompt lifecycle status. Only `active` prompts run on schedule.
-	Status      V2PromptResponseStatus                               `json:"status"`
-	Topic       optionalnullable.OptionalNullable[PublicPromptTopic] `json:"topic,omitzero"`
-	Platforms   []PublicPromptPlatform                               `json:"platforms,omitzero"`
-	Tags        []PublicPromptTag                                    `json:"tags,omitzero"`
-	CreatedAt   optionalnullable.OptionalNullable[string]            `json:"created_at,omitzero"`
-	UpdatedAt   optionalnullable.OptionalNullable[string]            `json:"updated_at,omitzero"`
-	RunSettings *V2PromptRunSettings                                 `json:"run_settings,omitzero"`
+	Status    V2PromptResponseStatus                               `json:"status"`
+	Topic     optionalnullable.OptionalNullable[PublicPromptTopic] `json:"topic,omitzero"`
+	Platforms []PublicPromptPlatform                               `json:"platforms,omitzero"`
+	Tags      []PublicPromptTag                                    `json:"tags,omitzero"`
+	CreatedAt optionalnullable.OptionalNullable[string]            `json:"created_at,omitzero"`
+	UpdatedAt optionalnullable.OptionalNullable[string]            `json:"updated_at,omitzero"`
+	// The prompt's page in the Lightsage app, with its run history. Give it to the person you are helping whenever you mention the prompt. Null when it has no page.
+	AppURL      optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
+	RunSettings *V2PromptRunSettings                      `json:"run_settings,omitzero"`
 }
 
 func (v V2PromptResponse) MarshalJSON() ([]byte, error) {
@@ -143,6 +145,13 @@ func (v *V2PromptResponse) GetUpdatedAt() optionalnullable.OptionalNullable[stri
 		return nil
 	}
 	return v.UpdatedAt
+}
+
+func (v *V2PromptResponse) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2PromptResponse) GetRunSettings() *V2PromptRunSettings {

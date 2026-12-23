@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type CreateV2PromptRunRequest struct {
@@ -15,6 +15,8 @@ type CreateV2PromptRunRequest struct {
 	Agent optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 	// Run even when a prompt already ran today on the same platform and model.
 	Force *bool `default:"false" json:"force"`
+	// Check the run without starting it. The response lists the prompts, answer engines and agents the run would use, the estimated usage-based credits, and the fields each stored result has. Nothing is queued or charged. The same checks run as when starting, except that a preview still answers while background jobs are paused (starting returns `503`), and reports `has_enough_credits: false` where starting returns `402`.
+	DryRun *bool `default:"false" json:"dry_run"`
 }
 
 func (c CreateV2PromptRunRequest) MarshalJSON() ([]byte, error) {
@@ -47,6 +49,13 @@ func (c *CreateV2PromptRunRequest) GetForce() *bool {
 		return nil
 	}
 	return c.Force
+}
+
+func (c *CreateV2PromptRunRequest) GetDryRun() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.DryRun
 }
 
 // #region class-body-createv2promptrunrequest

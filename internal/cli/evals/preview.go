@@ -5,13 +5,13 @@ package evals
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -27,7 +27,7 @@ var previewCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "judges", Shorthand: "j", FieldPath: "Judges", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"judges,omitempty"`, Description: "Success criteria. Required in direct mode; in saved mode, replaces saved judges for this launch. CLI clients expose repeatable '--judge'. (JSON array)"},
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "Runnable agents from 'GET /v2/agents'. Required unless the saved eval already has agents. In a group run, replaces every selected eval's agents for this launch. CLI clients expose repeatable '--agent'. (JSON array)"},
 	{FlagName: "persona", FieldPath: "Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional perspective for every attempt in this launch. It does not modify prompts or add a fan-out dimension."},
-	{FlagName: "clis", FieldPath: "Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from 'GET /v2/clis'; every other value is run as an installation command. In saved mode, an explicit empty array disables saved CLIs for this launch. CLI clients expose repeatable '--cli'. (JSON array)"},
+	{FlagName: "clis", FieldPath: "Clis", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"clis,omitempty"`, Description: "Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from 'GET /v2/clis'; every other value is run as an installation command. In saved mode, omit it to install the eval's saved CLIs (the CLI a 'cli' eval covers when it saved none); an explicit empty array disables saved CLIs for this launch. CLI clients expose repeatable '--cli'. (JSON array)"},
 	{FlagName: "mcps", Shorthand: "m", FieldPath: "Mcps", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"mcps,omitempty"`, Description: "Saved MCP references or inline portable definitions. In saved mode, an explicit empty array disables saved MCPs for this launch. (JSON array)"},
 	{FlagName: "setup-commands", FieldPath: "SetupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"setup_commands,omitempty"`, Description: "Shell commands run one after another before the agent starts. They run in the folder the agent starts in, so './' is the agent's project folder. New files and folders a command creates directly in '~' also appear in the agent's home folder; files added inside a folder '~' already has, such as '~/.config', do not. In saved mode, an explicit empty array disables saved setup commands for this launch. CLI clients expose repeatable '--setup-command'. (JSON array)"},
 	{FlagName: "cleanup-commands", FieldPath: "CleanupCommands", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"cleanup_commands,omitempty"`, Description: "Best-effort shell commands run sequentially after agent execution and result capture, before sandbox deletion. In saved mode, an explicit empty array disables saved cleanup commands for this launch. CLI clients expose repeatable '--cleanup-command'. (JSON array)"},
@@ -83,7 +83,7 @@ func runPreviewCmd(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
-	s, err := client.NewClient(cmd)
+	s, err := client.NewClient(cmd, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth")
 	if err != nil {
 		return err
 	}

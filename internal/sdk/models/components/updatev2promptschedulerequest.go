@@ -6,8 +6,8 @@ package components
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // UpdateV2PromptScheduleRequestFrequency - The organization's default frequency, for every answer engine and harness not set differently. `daily` is recommended. `every_other_day` and `weekly` are not recommended: they leave less data to analyze and work out how to improve.
