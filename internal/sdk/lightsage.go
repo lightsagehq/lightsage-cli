@@ -169,10 +169,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lightsage {
 	sdk := &Lightsage{
-		SDKVersion: "0.14.1",
+		SDKVersion: "0.14.2",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.14.1 2.943.0 1.0.0 github.com/lightsagehq/lightsage-cli/internal/sdk",
-			SDKVersion:        "0.14.1",
+			UserAgent:         "speakeasy-sdk/go 0.14.2 2.943.0 1.0.0 github.com/lightsagehq/lightsage-cli/internal/sdk",
+			SDKVersion:        "0.14.2",
 			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "1.0.0",
 			ServerList:        ServerList,
