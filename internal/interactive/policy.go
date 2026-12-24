@@ -11,7 +11,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/lightsagehq/cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
 )
 
 type FormMode int

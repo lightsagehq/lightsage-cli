@@ -5,13 +5,13 @@ package agentpreference
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/interactive"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -22,10 +22,11 @@ var evalsUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "agent", Shorthand: "a", FieldPath: "Body.Agent", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"agent,omitempty"`, Description: "Runnable agents from 'GET /v2/agents'. An empty array saves the comparison without default agents. CLI clients expose repeatable '--agent'. (JSON array)"},
 	{FlagName: "persona", FieldPath: "Body.Persona", Kind: flagutil.FlagKindString, Optional: true, Description: "Set to null to clear the saved persona."},
 	{FlagName: "repository", FieldPath: "Body.Repository", Kind: flagutil.FlagKindString, Optional: true, Description: "Replacement starting repository: a saved repository ID or a built-in alias. Pass null to start from an empty workspace; omit it to keep the saved repository."},
-	{FlagName: "search-grounding", Shorthand: "s", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"search_grounding,omitempty"`, Description: "options: disabled, enabled, default"},
+	{FlagName: "search-grounding", FieldPath: "Body.SearchGrounding", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"search_grounding,omitempty"`, Description: "options: disabled, enabled, default"},
 	{FlagName: "country", Shorthand: "c", FieldPath: "Body.Country", Kind: flagutil.FlagKindString, Optional: true, Description: "Country the agents run from: a code from 'GET /v2/countries'. Null follows the workspace default."},
 	{FlagName: "runs", FieldPath: "Body.Runs", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 20, Description: "integer value"},
 	{FlagName: "tags", Shorthand: "t", FieldPath: "Body.Tags", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"tags,omitempty"`, Description: "JSON array"},
+	{FlagName: "schedule", FieldPath: "Body.Schedule", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"schedule,omitempty"`, Description: "Recurring runs of this eval, the same schedule the app shows. Scheduled runs use the eval's saved 'agent' list, start at 09:00 UTC ('weekly' on Mondays) and use usage-based credits. An enabled schedule needs at least one agent. Omit it to keep the saved schedule."},
 }
 
 // initEvalsUpdateCmd initializes the evals-update command.
@@ -33,7 +34,7 @@ func initEvalsUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "evals-update [eval-id]",
 		Short:   "Update Agent Preference Eval",
-		Long:    "Updates an Agent Preference eval. Omitted fields remain unchanged, an empty `agent` or `tags` array clears that collection, and `persona: null` clears the saved persona. The competitor and the judge that decides the comparison cannot be changed.",
+		Long:    "Updates an Agent Preference eval. Omitted fields remain unchanged, an empty `agent` or `tags` array clears that collection, and `persona: null` clears the saved persona. The competitor and the judge that decides the comparison cannot be changed. Set `schedule` to start, change or stop recurring runs.",
 		Example: "  lightsage agent-preference evals-update --eval-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runEvalsUpdateCmd,

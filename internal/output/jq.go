@@ -9,7 +9,7 @@ import (
 
 	"github.com/itchyny/gojq"
 
-	"github.com/lightsagehq/cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
 )
 
 // ApplyJqFilter applies a jq expression to the given content and returns the results.

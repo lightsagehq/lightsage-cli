@@ -4,12 +4,131 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"encoding/json"
+	"errors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
+type DataType string
+
+const (
+	DataTypeV2EvalResultsListItem   DataType = "V2EvalResultsListItem"
+	DataTypeV2EvalResultsFieldsItem DataType = "V2EvalResultsFieldsItem"
+	DataTypeUnknown                 DataType = "Unknown"
+)
+
+type Data struct {
+	V2EvalResultsListItem   *V2EvalResultsListItem   `queryParam:"inline" union:"member"`
+	V2EvalResultsFieldsItem *V2EvalResultsFieldsItem `queryParam:"inline" union:"member"`
+	UnknownRaw              json.RawMessage          `json:"-" union:"unknown"`
+
+	Type DataType
+}
+
+func CreateDataV2EvalResultsListItem(v2EvalResultsListItem V2EvalResultsListItem) Data {
+	typ := DataTypeV2EvalResultsListItem
+
+	return Data{
+		V2EvalResultsListItem: &v2EvalResultsListItem,
+		Type:                  typ,
+	}
+}
+
+func CreateDataV2EvalResultsFieldsItem(v2EvalResultsFieldsItem V2EvalResultsFieldsItem) Data {
+	typ := DataTypeV2EvalResultsFieldsItem
+
+	return Data{
+		V2EvalResultsFieldsItem: &v2EvalResultsFieldsItem,
+		Type:                    typ,
+	}
+}
+
+func CreateDataUnknown(raw json.RawMessage) Data {
+	return Data{
+		UnknownRaw: raw,
+		Type:       DataTypeUnknown,
+	}
+}
+
+func (u Data) GetUnknownRaw() json.RawMessage {
+	return u.UnknownRaw
+}
+
+func (u Data) IsUnknown() bool {
+	return u.Type == DataTypeUnknown
+}
+
+func (u *Data) UnmarshalJSON(data []byte) error {
+	*u = Data{}
+
+	var candidates []utils.UnionCandidate
+
+	// Collect all valid candidates
+	var v2EvalResultsListItem V2EvalResultsListItem = V2EvalResultsListItem{}
+	if err := utils.UnmarshalJSON(data, &v2EvalResultsListItem, "", true, nil); err == nil {
+		candidates = append(candidates, utils.UnionCandidate{
+			Type:  DataTypeV2EvalResultsListItem,
+			Value: &v2EvalResultsListItem,
+		})
+	}
+
+	var v2EvalResultsFieldsItem V2EvalResultsFieldsItem = V2EvalResultsFieldsItem{}
+	if err := utils.UnmarshalJSON(data, &v2EvalResultsFieldsItem, "", true, nil); err == nil {
+		candidates = append(candidates, utils.UnionCandidate{
+			Type:  DataTypeV2EvalResultsFieldsItem,
+			Value: &v2EvalResultsFieldsItem,
+		})
+	}
+
+	if len(candidates) == 0 {
+		u.UnknownRaw = json.RawMessage(data)
+		u.Type = DataTypeUnknown
+		return nil
+	}
+
+	// Pick the best candidate using multi-stage filtering
+	best := utils.PickBestUnionCandidate(candidates, data)
+	if best == nil {
+		u.UnknownRaw = json.RawMessage(data)
+		u.Type = DataTypeUnknown
+		return nil
+	}
+
+	// Set the union type and value based on the best candidate
+	u.Type = best.Type.(DataType)
+	switch best.Type {
+	case DataTypeV2EvalResultsListItem:
+		u.V2EvalResultsListItem = best.Value.(*V2EvalResultsListItem)
+		return nil
+	case DataTypeV2EvalResultsFieldsItem:
+		u.V2EvalResultsFieldsItem = best.Value.(*V2EvalResultsFieldsItem)
+		return nil
+	}
+
+	u.UnknownRaw = json.RawMessage(data)
+	u.Type = DataTypeUnknown
+	return nil
+}
+
+func (u Data) MarshalJSON() ([]byte, error) {
+	if u.V2EvalResultsListItem != nil {
+		return utils.MarshalJSON(u.V2EvalResultsListItem, "", true)
+	}
+
+	if u.V2EvalResultsFieldsItem != nil {
+		return utils.MarshalJSON(u.V2EvalResultsFieldsItem, "", true)
+	}
+
+	if u.UnknownRaw != nil {
+		return json.RawMessage(u.UnknownRaw), nil
+	}
+	return nil, errors.New("could not marshal union type Data: all fields are null")
+}
+
 type V2EvalResultsListResponse struct {
-	Data []V2EvalResultsListItem `json:"data,omitzero"`
+	// Results. With `fields`, each holds only `id` and `fields`; otherwise the full result.
+	Data []Data `json:"data,omitzero"`
 	// The number of items in `data`.
 	Count int64 `json:"count"`
 	// Whether more results match.
@@ -29,7 +148,7 @@ func (v *V2EvalResultsListResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (v *V2EvalResultsListResponse) GetData() []V2EvalResultsListItem {
+func (v *V2EvalResultsListResponse) GetData() []Data {
 	if v == nil {
 		return nil
 	}

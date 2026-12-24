@@ -4,14 +4,16 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2AgentPreferenceEval struct {
 	// Eval ID. Pass it as `eval_id` to `POST /v2/eval-runs` to run the comparison.
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID string `json:"id"`
+	// The eval's page in the Lightsage app. Give it to the person you are helping whenever you mention the eval. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
+	Name   string                                    `json:"name"`
 	// The competitor your company is compared against. Null when the competitor is no longer tracked.
 	Competitor optionalnullable.OptionalNullable[V2AgentPreferenceCompetitor] `json:"competitor,omitzero"`
 	Prompts    []string                                                       `json:"prompts,omitzero"`
@@ -24,11 +26,13 @@ type V2AgentPreferenceEval struct {
 	// Requested web-retrieval behavior for an eval run.
 	SearchGrounding *SearchGroundingMode `json:"search_grounding,omitzero"`
 	// Country the agents run from: a code from `GET /v2/countries`. Null follows the workspace default.
-	Country   optionalnullable.OptionalNullable[string] `json:"country,omitzero"`
-	Runs      *int64                                    `default:"1" json:"runs"`
-	Tags      []string                                  `json:"tags,omitzero"`
-	CreatedAt optionalnullable.OptionalNullable[string] `json:"created_at,omitzero"`
-	UpdatedAt optionalnullable.OptionalNullable[string] `json:"updated_at,omitzero"`
+	Country optionalnullable.OptionalNullable[string] `json:"country,omitzero"`
+	Runs    *int64                                    `default:"1" json:"runs"`
+	Tags    []string                                  `json:"tags,omitzero"`
+	// Null when the eval was never scheduled.
+	Schedule  optionalnullable.OptionalNullable[V2EvalSchedule] `json:"schedule,omitzero"`
+	CreatedAt optionalnullable.OptionalNullable[string]         `json:"created_at,omitzero"`
+	UpdatedAt optionalnullable.OptionalNullable[string]         `json:"updated_at,omitzero"`
 }
 
 func (v V2AgentPreferenceEval) MarshalJSON() ([]byte, error) {
@@ -47,6 +51,13 @@ func (v *V2AgentPreferenceEval) GetID() string {
 		return ""
 	}
 	return v.ID
+}
+
+func (v *V2AgentPreferenceEval) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2AgentPreferenceEval) GetName() string {
@@ -124,6 +135,13 @@ func (v *V2AgentPreferenceEval) GetTags() []string {
 		return nil
 	}
 	return v.Tags
+}
+
+func (v *V2AgentPreferenceEval) GetSchedule() optionalnullable.OptionalNullable[V2EvalSchedule] {
+	if v == nil {
+		return nil
+	}
+	return v.Schedule
 }
 
 func (v *V2AgentPreferenceEval) GetCreatedAt() optionalnullable.OptionalNullable[string] {

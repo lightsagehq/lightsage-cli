@@ -5,7 +5,7 @@ package sdkerrors
 
 import (
 	"encoding/json"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
 )
 
 // V2PromptRunStatusRetrieveNotFoundError - The prompt run job does not exist or is not visible to this API key.

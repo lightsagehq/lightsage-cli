@@ -4,12 +4,27 @@
 package operations
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2SurfaceEntriesListRequest struct {
 	SurfaceID string `pathParam:"style=simple,explode=false,name=surface_id"`
+	// Entries to return.
+	Limit *int64 `default:"1000" queryParam:"style=form,explode=true,name=limit"`
+	// Entries to skip. Used with `limit`.
+	Offset *int64 `default:"0" queryParam:"style=form,explode=true,name=offset"`
+}
+
+func (v V2SurfaceEntriesListRequest) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(v, "", false)
+}
+
+func (v *V2SurfaceEntriesListRequest) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &v, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (v *V2SurfaceEntriesListRequest) GetSurfaceID() string {
@@ -17,6 +32,20 @@ func (v *V2SurfaceEntriesListRequest) GetSurfaceID() string {
 		return ""
 	}
 	return v.SurfaceID
+}
+
+func (v *V2SurfaceEntriesListRequest) GetLimit() *int64 {
+	if v == nil {
+		return nil
+	}
+	return v.Limit
+}
+
+func (v *V2SurfaceEntriesListRequest) GetOffset() *int64 {
+	if v == nil {
+		return nil
+	}
+	return v.Offset
 }
 
 // #region class-body-v2surfaceentrieslistrequest

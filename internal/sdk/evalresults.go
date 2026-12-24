@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/sdk/models/sdkerrors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/sdkerrors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"net/url"
 )
@@ -216,7 +216,7 @@ func (s *EvalResults) Summary(ctx context.Context, request *operations.V2EvalRes
 }
 
 // List Eval Results
-// Lists eval results across runs, newest first: one per attempt by one agent, with the checks the judge failed and its reasons. Filter by `eval_id`, `agent` and `result` (use `result=failed` to see why evals fail). When a result has a `run_id`, pass it to `GET /v2/eval-runs/{run_id}/trace` for the agent's step-by-step log; it is null when no run is on record. For totals across evals and agents, use `GET /v2/eval-results/summary` first.
+// Lists eval results across runs, newest first: one per attempt by one agent, with the checks the judge failed and its reasons. Filter by `eval_id`, `agent` and `result` (use `result=failed` to see why evals fail). When a result has a `run_id`, pass it to `GET /v2/eval-runs/{run_id}/trace` for the agent's step-by-step log; it is null when no run is on record. Each result has an `output` document (`score`, `passed`, `time_ms`, `tool_calls` and `checks`, one per judge check with `name`, `label`, `passed`, `score`, `details`, `deductions`). Pass `fields` to return only some of it (`output.score,output.checks[*].name`) and `where` to keep results that match (`output.score>=0.8`); both run in the database, so pulling thousands of results stays small. For totals across evals and agents, use `GET /v2/eval-results/summary` first.
 func (s *EvalResults) List(ctx context.Context, request *operations.V2EvalResultsListRequest, opts ...operations.Option) (*operations.V2EvalResultsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

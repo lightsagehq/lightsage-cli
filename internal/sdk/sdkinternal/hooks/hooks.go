@@ -6,7 +6,7 @@ package hooks
 import (
 	"context"
 	"errors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
 	"net/http"
 )
 

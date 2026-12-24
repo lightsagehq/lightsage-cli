@@ -7,8 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type UpdateV2EvalRequestMcpType string
@@ -159,8 +159,9 @@ type UpdateV2EvalRequest struct {
 	Persona *string `json:"persona,omitzero"`
 	// Replacement environment setting. false runs the eval with no environment; omit it to keep the saved value.
 	IncludeEnvVars *bool `json:"include_env_vars,omitzero"`
-	// Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Pass an empty array to clear all CLIs.
-	Clis optionalnullable.OptionalNullable[[]string]                 `json:"clis,omitzero"`
+	// Replacement saved CLI IDs or shell installation commands. UUID values resolve saved CLIs; every other value is an installation command. Omit it to keep the saved CLIs; in a `cli` eval that never named any, that is the CLI it covers. Pass an empty array to clear all CLIs.
+	Clis optionalnullable.OptionalNullable[[]string] `json:"clis,omitzero"`
+	// Replacement MCP servers. Omit it to keep the saved servers; in an `mcp` eval that never named any, those are the enabled servers of the MCP server it covers. An empty array clears them, which an `mcp` eval does not accept.
 	Mcps optionalnullable.OptionalNullable[[]UpdateV2EvalRequestMcp] `json:"mcps,omitzero"`
 	// Replacement setup commands. Pass an empty array to clear all saved setup commands.
 	SetupCommands optionalnullable.OptionalNullable[[]string] `json:"setup_commands,omitzero"`
@@ -179,6 +180,8 @@ type UpdateV2EvalRequest struct {
 	Surface *UpdateV2EvalRequestSurface `json:"surface,omitzero"`
 	// Replacement tools, commands, endpoints, methods or docs pages the eval covers, as on create.
 	Covers optionalnullable.OptionalNullable[[]string] `json:"covers,omitzero"`
+	// Recurring runs of this eval, the same schedule the app shows. Scheduled runs use the eval's saved `agent` list, start at 09:00 UTC (`weekly` on Mondays) and use usage-based credits. An enabled schedule needs at least one agent. Omit it to keep the saved schedule.
+	Schedule optionalnullable.OptionalNullable[V2EvalScheduleInput] `json:"schedule,omitzero"`
 }
 
 func (u UpdateV2EvalRequest) MarshalJSON() ([]byte, error) {
@@ -309,6 +312,13 @@ func (u *UpdateV2EvalRequest) GetCovers() optionalnullable.OptionalNullable[[]st
 		return nil
 	}
 	return u.Covers
+}
+
+func (u *UpdateV2EvalRequest) GetSchedule() optionalnullable.OptionalNullable[V2EvalScheduleInput] {
+	if u == nil {
+		return nil
+	}
+	return u.Schedule
 }
 
 // #region class-body-updatev2evalrequest

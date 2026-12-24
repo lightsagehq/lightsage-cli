@@ -6,10 +6,10 @@ package components
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
-// EvalTemplateBatchItemSurface - The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).
+// EvalTemplateBatchItemSurface - The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`). Use `docs` when agents should complete the task by following your docs. Use `mcp` or `cli` to test your own connected MCP server or CLI. An `mcp` eval connects the enabled servers of the MCP server it covers unless `mcps` names others, and a `cli` eval installs the CLI it covers unless `clis` names others. Use `custom` only when the task is not about one of these surfaces; adding tools with `mcps` or `clis` does not change the surface.
 type EvalTemplateBatchItemSurface string
 
 const (
@@ -57,7 +57,7 @@ type EvalTemplateBatchItem struct {
 	Name string `json:"name"`
 	// Task prompts owned by this eval. Judges, targets, scheduling, and runtime resources come from the template.
 	Prompts []string `json:"prompts"`
-	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`).
+	// The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app. Defaults to `custom`. `mcp`, `cli`, `api` and `sdk` evals name the tools, commands or endpoints they cover in `covers`, all from one connected surface (see `GET /v2/surfaces/{surface_id}/entries`); `docs` evals may name the pages they cover (paths such as `/docs/quickstart`). Use `docs` when agents should complete the task by following your docs. Use `mcp` or `cli` to test your own connected MCP server or CLI. An `mcp` eval connects the enabled servers of the MCP server it covers unless `mcps` names others, and a `cli` eval installs the CLI it covers unless `clis` names others. Use `custom` only when the task is not about one of these surfaces; adding tools with `mcps` or `clis` does not change the surface.
 	Surface *EvalTemplateBatchItemSurface `default:"custom" json:"surface"`
 	// What the eval covers: tool, command, endpoint or method names (or ids from `GET /v2/surfaces/{surface_id}/entries`) for `mcp`, `cli`, `api` and `sdk` evals, or docs page paths for `docs` evals. Required for `mcp`, `cli`, `api` and `sdk`.
 	Covers []string `json:"covers,omitzero"`

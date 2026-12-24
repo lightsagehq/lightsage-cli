@@ -5,12 +5,12 @@ package evalanalytics
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -25,7 +25,7 @@ func initFindingsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "findings",
 		Short:   "List Findings",
-		Long:    "Lists the problems agents ran into in your evals' failed runs over the last `days` days, worst first, with what went wrong, how to fix it, how many failed runs it explains, which agents hit it and the status of its task. To work on a finding, pass its `task_id` to `GET /v2/tasks/{task_id}`.",
+		Long:    "Lists the problems agents ran into in your evals' failed runs over the last `days` days (eval findings only; for insights and false claims from your tracked prompts use `GET /v2/findings`), worst first, with what went wrong, how to fix it, how many failed runs it explains, which agents hit it and the status of its task. To work on a finding, pass its `task_id` to `GET /v2/tasks/{task_id}`.",
 		Example: "  lightsage eval-analytics findings",
 		Args:    cobra.NoArgs,
 		RunE:    runFindingsCmd,
