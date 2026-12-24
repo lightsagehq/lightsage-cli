@@ -36,7 +36,7 @@ func Register(root *cobra.Command, d *Deps) {
 	installSkill.Flags().String("agent", "", "claude-code, codex, opencode or pi (default: all found)")
 	installSkill.Flags().Bool("project", false, "install into this project instead of your home folder")
 	installSkill.Flags().String("dir", "", "install into this folder instead")
-	installSkill.Flags().Bool("from-github", false, "install every skill from github.com/lightsagehq/lightsage-skills")
+	installSkill.Flags().Bool("from-github", false, "install the bundled CLI skill plus other skills from github.com/lightsagehq/lightsage-skills")
 	installSkill.Flags().Bool("dry-run", false, "show what would be copied")
 
 	for _, c := range []*cobra.Command{newDoctorCmd(d), newCheckCmd(d), validate, newDraftCmd(d), newEvalCmd(d), compare, judge, instructions, installSkill, newUploadCmd(d)} {

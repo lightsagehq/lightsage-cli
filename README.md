@@ -180,6 +180,9 @@ You can also ask your coding agent to run checks and fix what they find. Give it
 lightsage install-skill
 ```
 
+Use `lightsage install-skill --from-github` to add the other Lightsage skills too.
+The CLI always keeps the local workflow bundled with your installed version.
+
 `lightsage instructions` prints the same guidance.
 
 ## Hosted Lightsage
