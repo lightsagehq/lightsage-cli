@@ -178,20 +178,14 @@ func runInstallSkill(cmd *cobra.Command, _ []string, d Deps) error {
 		if len(found) == 0 {
 			return failure("No SKILL.md found in %s", SkillsRepo)
 		}
-		remote := []source{}
+		// Keep the local workflow matched to this binary, even on a repository refresh.
 		for _, s := range found {
-			if slices.ContainsFunc(remote, func(r source) bool { return r.name == s.Name }) {
+			if slices.ContainsFunc(sources, func(r source) bool { return r.name == s.Name }) {
 				continue
 			}
 			rel, _ := filepath.Rel(repo, s.Path)
-			remote = append(remote, source{name: s.Name, from: strings.TrimSuffix(SkillsRepo, ".git") + "/" + filepath.ToSlash(rel), dir: s.Path})
+			sources = append(sources, source{name: s.Name, from: strings.TrimSuffix(SkillsRepo, ".git") + "/" + filepath.ToSlash(rel), dir: s.Path})
 		}
-		for _, s := range sources {
-			if !slices.ContainsFunc(remote, func(r source) bool { return r.name == s.name }) {
-				remote = append(remote, s)
-			}
-		}
-		sources = remote
 	}
 	slices.SortFunc(sources, func(a, b source) int { return strings.Compare(a.name, b.name) })
 

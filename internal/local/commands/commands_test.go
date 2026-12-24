@@ -400,12 +400,24 @@ func TestInstallSkill(t *testing.T) {
 		}
 		return os.MkdirAll(filepath.Join(dest, ".git"), 0o755)
 	}
-	r = h.run("install-skill", "--agent", "claude-code", "--from-github")
-	if !strings.Contains(r.out, "Installed get-started, lightsage-cli to ~/.claude/skills") {
-		t.Errorf("%+v", r)
-	}
-	if data, _ := os.ReadFile(filepath.Join(h.deps.Home, ".claude/skills/lightsage-cli/SKILL.md")); !strings.Contains(string(data), "from github") {
-		t.Errorf("the repo's lightsage-cli didn't win: %s", data)
+	for _, args := range [][]string{{"install-skill"}, {"install-skill", "--from-github"}, {"install-skill"}} {
+		r = h.run(args...)
+		if r.code != 0 {
+			t.Fatalf("%v: %+v", args, r)
+		}
+		for _, root := range []string{".agents", ".claude"} {
+			dir := filepath.Join(h.deps.Home, root, "skills")
+			data, err := os.ReadFile(filepath.Join(dir, skill.Name, "SKILL.md"))
+			if err != nil || string(data) != skill.SKILL() {
+				t.Fatalf("%v replaced the bundled CLI workflow under %s: %v", args, dir, err)
+			}
+			if slices.Contains(args, "--from-github") {
+				data, err = os.ReadFile(filepath.Join(dir, "get-started", "SKILL.md"))
+				if err != nil || !strings.Contains(string(data), "from github") {
+					t.Fatalf("missing companion skill under %s: %v", dir, err)
+				}
+			}
+		}
 	}
 	if _, err := os.Stat(filepath.Dir(cloned)); err == nil {
 		t.Error("the clone wasn't removed")
