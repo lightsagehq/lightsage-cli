@@ -4,7 +4,7 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2SurfaceEntriesResponseSurface string
@@ -34,8 +34,14 @@ func (e *V2SurfaceEntriesResponseSurface) IsExact() bool {
 type V2SurfaceEntriesResponse struct {
 	SurfaceID string                          `json:"surface_id"`
 	Surface   V2SurfaceEntriesResponseSurface `json:"surface"`
-	Data      []V2SurfaceEntry                `json:"data,omitzero"`
-	Count     int64                           `json:"count"`
+	// Ordered by path.
+	Data []V2SurfaceEntry `json:"data,omitzero"`
+	// The number of entries in `data`.
+	Count int64 `json:"count"`
+	// All entries on the surface.
+	Total int64 `json:"total"`
+	// Whether more entries follow. Add `count` to `offset` for the next page.
+	HasMore bool `json:"has_more"`
 }
 
 func (v V2SurfaceEntriesResponse) MarshalJSON() ([]byte, error) {
@@ -75,6 +81,20 @@ func (v *V2SurfaceEntriesResponse) GetCount() int64 {
 		return 0
 	}
 	return v.Count
+}
+
+func (v *V2SurfaceEntriesResponse) GetTotal() int64 {
+	if v == nil {
+		return 0
+	}
+	return v.Total
+}
+
+func (v *V2SurfaceEntriesResponse) GetHasMore() bool {
+	if v == nil {
+		return false
+	}
+	return v.HasMore
 }
 
 // #region class-body-v2surfaceentriesresponse

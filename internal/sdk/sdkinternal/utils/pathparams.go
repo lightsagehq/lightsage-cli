@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/types"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/types"
 )
 
 func GenerateURL(_ context.Context, serverURL, path string, pathParams interface{}, globals interface{}) (string, error) {

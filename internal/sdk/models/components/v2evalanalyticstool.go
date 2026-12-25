@@ -4,7 +4,7 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
 // V2EvalAnalyticsToolSource - `mcp`: a tool of your MCP server. `agent`: one of the agent's own tools (shell, file reads, web fetch).

@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/sdk/models/sdkerrors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/sdkerrors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"net/url"
 )
@@ -584,7 +584,7 @@ func (s *EvalAnalytics) Failures(ctx context.Context, request *operations.V2Eval
 }
 
 // List Findings
-// Lists the problems agents ran into in your evals' failed runs over the last `days` days, worst first, with what went wrong, how to fix it, how many failed runs it explains, which agents hit it and the status of its task. To work on a finding, pass its `task_id` to `GET /v2/tasks/{task_id}`.
+// Lists the problems agents ran into in your evals' failed runs over the last `days` days (eval findings only; for insights and false claims from your tracked prompts use `GET /v2/findings`), worst first, with what went wrong, how to fix it, how many failed runs it explains, which agents hit it and the status of its task. To work on a finding, pass its `task_id` to `GET /v2/tasks/{task_id}`.
 func (s *EvalAnalytics) Findings(ctx context.Context, request *operations.V2EvalAnalyticsFindingsListRequest, opts ...operations.Option) (*operations.V2EvalAnalyticsFindingsListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

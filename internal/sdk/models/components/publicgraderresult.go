@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type PublicGraderResult struct {
@@ -23,7 +23,7 @@ type PublicGraderResult struct {
 	Details optionalnullable.OptionalNullable[string] `json:"details,omitzero"`
 	// Judges only: a verdict for each mandatory requirement in the judge criteria. Empty for other checks and for runs graded before per-requirement verdicts were recorded.
 	CriteriaVerdicts []PublicCriterionVerdict `json:"criteria_verdicts,omitzero"`
-	// Judges only: true when every requirement was `NOT_APPLICABLE`. The check is left out of the run's score and does not fail the run.
+	// Judges only: true when every requirement was `NOT_APPLICABLE`, including one the app the run used hides the evidence for. The check is left out of the run's score and does not fail the run.
 	NotApplicable *bool `default:"false" json:"not_applicable"`
 	// Judges only: outdated APIs, SDK methods, fields or model strings in the agent's work, each with its current replacement. These do not fail the run unless the eval's task or criteria ask for the current or latest version, the run shows the old one is retired or no longer works, or the integration's deprecations reference is set to fail runs.
 	OutdatedUsage []PublicOutdatedUsage `json:"outdated_usage,omitzero"`

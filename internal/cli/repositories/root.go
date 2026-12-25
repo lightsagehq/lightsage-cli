@@ -4,15 +4,15 @@
 package repositories
 
 import (
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
 func InitRepositoriesRoot(parent *cobra.Command) error {
 	var RepositoriesCmd = &cobra.Command{
 		Use:         "repositories",
-		Short:       "Manage reusable Git repository workspaces",
-		Long:        "Manage reusable Git repository workspaces.",
+		Short:       "Manage reusable Git repository workspaces, and re-read the GitHub repositories the Lightsage GitHub App can reach",
+		Long:        "Manage reusable Git repository workspaces, and re-read the GitHub repositories the Lightsage GitHub App can reach.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -28,6 +28,10 @@ func InitRepositoriesRoot(parent *cobra.Command) error {
 	}
 
 	if err := initV2RepositoriesCreateCmd(RepositoriesCmd); err != nil {
+		return err
+	}
+
+	if err := initV2RepositoriesSyncCmd(RepositoriesCmd); err != nil {
 		return err
 	}
 

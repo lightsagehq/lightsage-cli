@@ -4,24 +4,24 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
-// Outcome - `won` when the agent recommended your company, `lost` when it recommended the competitor, and `tie` when it recommended both equally or neither.
-type Outcome string
+// V2PreferenceResultOutcome - `won` when the agent recommended your company, `lost` when it recommended the competitor, and `tie` when it recommended both equally or neither.
+type V2PreferenceResultOutcome string
 
 const (
-	OutcomeWon  Outcome = "won"
-	OutcomeLost Outcome = "lost"
-	OutcomeTie  Outcome = "tie"
+	V2PreferenceResultOutcomeWon  V2PreferenceResultOutcome = "won"
+	V2PreferenceResultOutcomeLost V2PreferenceResultOutcome = "lost"
+	V2PreferenceResultOutcomeTie  V2PreferenceResultOutcome = "tie"
 )
 
-func (e Outcome) ToPointer() *Outcome {
+func (e V2PreferenceResultOutcome) ToPointer() *V2PreferenceResultOutcome {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Outcome) IsExact() bool {
+func (e *V2PreferenceResultOutcome) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "won", "lost", "tie":
@@ -34,16 +34,16 @@ func (e *Outcome) IsExact() bool {
 // V2PreferenceResult - Which company an agent recommended, from your company's side.
 type V2PreferenceResult struct {
 	// `won` when the agent recommended your company, `lost` when it recommended the competitor, and `tie` when it recommended both equally or neither.
-	Outcome Outcome `json:"outcome"`
+	Outcome V2PreferenceResultOutcome `json:"outcome"`
 	// The recommended company. Null on a tie.
 	WinnerName       optionalnullable.OptionalNullable[string] `json:"winner_name,omitzero"`
 	CompetitorName   optionalnullable.OptionalNullable[string] `json:"competitor_name,omitzero"`
 	CompetitorDomain optionalnullable.OptionalNullable[string] `json:"competitor_domain,omitzero"`
 }
 
-func (v *V2PreferenceResult) GetOutcome() Outcome {
+func (v *V2PreferenceResult) GetOutcome() V2PreferenceResultOutcome {
 	if v == nil {
-		return Outcome("")
+		return V2PreferenceResultOutcome("")
 	}
 	return v.Outcome
 }

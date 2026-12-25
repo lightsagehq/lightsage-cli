@@ -5,13 +5,13 @@ package tasks
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/interactive"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -20,7 +20,7 @@ var v2TasksUpdateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "status", Shorthand: "s", FieldPath: "Body.Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"new", "in_progress", "added_to_sheet", "done", "dismissed", "snoozed"}, Description: "The new task status. 'added_to_sheet' and 'snoozed' tasks are listed only when 'status=all'. (options: new, in_progress, added_to_sheet, done, dismissed, snoozed)"},
 	{FlagName: "priority", Shorthand: "p", FieldPath: "Body.Priority", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"urgent", "high", "medium", "low"}, Description: "options: urgent, high, medium, low"},
 	{FlagName: "assignee-user-id", FieldPath: "Body.AssigneeUserID", Kind: flagutil.FlagKindString, Optional: true, Description: "string value"},
-	{FlagName: "action-type", FieldPath: "Body.ActionType", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"agent_discovery", "agent_usability"}, Description: "options: agent_discovery, agent_usability"},
+	{FlagName: "action-type", FieldPath: "Body.ActionType", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"agent_discovery", "agent_preference", "agent_usability"}, Description: "options: agent_discovery, agent_preference, agent_usability"},
 }
 
 // initV2TasksUpdateCmd initializes the v2-tasks-update command.
@@ -28,7 +28,7 @@ func initV2TasksUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "v2-tasks-update [task-id]",
 		Short:   "Update Task",
-		Long:    "Updates a task's status, priority, assignee, or action type. Only sent fields are changed; omitted fields remain unchanged.",
+		Long:    "Updates a task's status, priority, assignee, or action type. Only sent fields are changed; omitted fields remain unchanged. A suggestion waiting for review is accepted or rejected with `POST /v2/tasks/{task_id}/review`, not by changing its status.",
 		Example: "  lightsage tasks v2-tasks-update --task-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runV2TasksUpdateCmd,

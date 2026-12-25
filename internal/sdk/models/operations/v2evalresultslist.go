@@ -6,8 +6,9 @@ package operations
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // V2EvalResultsListSurface - Only evals under this surface. The surface the eval tests. Surfaces are where agents interact with your product: `docs` (your docs), `mcp` (an MCP server's tools), `cli` (a CLI's commands), `api` (a REST API), `sdk` (an SDK) and `skills` (agent skills); `custom` is any other task. Plugins are not available as a surface yet; join the waitlist from Plugin Evals in the Lightsage app.
@@ -93,7 +94,11 @@ type V2EvalResultsListRequest struct {
 	Agent *string `queryParam:"style=form,explode=true,name=agent"`
 	// `passed`, `failed` (graded and did not pass) or `errored` (never graded).
 	Result *Result `queryParam:"style=form,explode=true,name=result"`
-	// Results per page.
+	// JSON paths into each result's `output` to return instead of the full result, comma-separated or repeated: `output.score,output.checks[*].name`. Each item then holds only `id` and `fields`. Paths are `output` followed by `.key`, `[*]` (every element) or `[0]`, at most 8 steps; up to 20 paths.
+	Fields optionalnullable.OptionalNullable[[]string] `queryParam:"style=form,explode=true,name=fields"`
+	// Keep results whose output matches `path operator value`, such as `output.score>=0.8`; repeat to require all. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`. A value is a number, `true`, `false`, `null` or text (`output.checks[*].name=accuracy`). A path with `[*]` matches when any element does. Up to 10 clauses.
+	Where optionalnullable.OptionalNullable[[]string] `queryParam:"style=form,explode=true,name=where"`
+	// Results per page. At most 100, or 500 when `fields` is set.
 	Limit *int64 `default:"50" queryParam:"style=form,explode=true,name=limit"`
 	// `next_cursor` from the previous page. Later pages keep the first page's filters and dates; filters sent with a cursor are ignored.
 	Cursor *string `queryParam:"style=form,explode=true,name=cursor"`
@@ -143,6 +148,20 @@ func (v *V2EvalResultsListRequest) GetResult() *Result {
 		return nil
 	}
 	return v.Result
+}
+
+func (v *V2EvalResultsListRequest) GetFields() optionalnullable.OptionalNullable[[]string] {
+	if v == nil {
+		return nil
+	}
+	return v.Fields
+}
+
+func (v *V2EvalResultsListRequest) GetWhere() optionalnullable.OptionalNullable[[]string] {
+	if v == nil {
+		return nil
+	}
+	return v.Where
 }
 
 func (v *V2EvalResultsListRequest) GetLimit() *int64 {

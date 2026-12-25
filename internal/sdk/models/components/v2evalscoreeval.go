@@ -4,7 +4,7 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
 type V2EvalScoreEvalSurface string
@@ -47,6 +47,8 @@ type V2EvalScoreEval struct {
 	Name   string `json:"name"`
 	// The eval's surface.
 	Surface optionalnullable.OptionalNullable[V2EvalScoreEvalSurface] `json:"surface,omitzero"`
+	// The eval's page in the Lightsage app. Give it to the person you are helping whenever you mention the eval. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
 	// The group's key.
 	Group string `json:"group"`
 	// Whether the eval tests a competitor's product.
@@ -102,6 +104,13 @@ func (v *V2EvalScoreEval) GetSurface() optionalnullable.OptionalNullable[V2EvalS
 		return nil
 	}
 	return v.Surface
+}
+
+func (v *V2EvalScoreEval) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2EvalScoreEval) GetGroup() string {

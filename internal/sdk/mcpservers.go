@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/sdk/models/sdkerrors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/sdkerrors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"net/url"
 )
@@ -33,7 +33,7 @@ func newMCPServers(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks 
 }
 
 // V2McpServersList - List MCP Servers
-// Returns reusable MCP servers without exposing credentials or secret values.
+// Returns reusable MCP servers without exposing credentials or secret values. Pass them in `mcps` as `{"id": "<id>"}` to connect them to an eval's runs. To test your own MCP server's tools, make an `mcp` eval (see `GET /v2/surfaces?surface=mcp`) and add your server here to `mcps` too.
 func (s *MCPServers) V2McpServersList(ctx context.Context, opts ...operations.Option) (*operations.V2McpServersListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

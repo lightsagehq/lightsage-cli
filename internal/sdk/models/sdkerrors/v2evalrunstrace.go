@@ -5,7 +5,7 @@ package sdkerrors
 
 import (
 	"encoding/json"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
 )
 
 // V2EvalRunsTraceNotFoundError - Eval run not found. Use the run ID returned when you started the eval.

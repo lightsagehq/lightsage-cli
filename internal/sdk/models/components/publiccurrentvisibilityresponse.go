@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type PublicCurrentVisibilityResponse struct {
@@ -37,6 +37,8 @@ type PublicCurrentVisibilityResponse struct {
 	Coverage optionalnullable.OptionalNullable[PublicCoverage] `json:"coverage,omitzero"`
 	// Runs, owned citations, and per-run rates for both periods. Lead with `headline_metric`.
 	Rates optionalnullable.OptionalNullable[PublicRates] `json:"rates,omitzero"`
+	// Every tracked company in the period, yours included (its `relationship` is `primary`), with the same metrics and ranks.
+	Competitors []PublicCompetitorRow `json:"competitors,omitzero"`
 }
 
 func (p PublicCurrentVisibilityResponse) MarshalJSON() ([]byte, error) {
@@ -174,4 +176,11 @@ func (p *PublicCurrentVisibilityResponse) GetRates() optionalnullable.OptionalNu
 		return nil
 	}
 	return p.Rates
+}
+
+func (p *PublicCurrentVisibilityResponse) GetCompetitors() []PublicCompetitorRow {
+	if p == nil {
+		return nil
+	}
+	return p.Competitors
 }

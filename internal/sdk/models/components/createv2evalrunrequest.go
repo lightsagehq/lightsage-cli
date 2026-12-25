@@ -7,8 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // CreateV2EvalRunRequestSurface - The Agent Experience surface (`custom`, `api`, `sdk`, `mcp`, `cli`, `skills` or `docs`). Without `prompts` it is the group-run form: runs every saved eval under this surface in one run, each with its own saved settings, and with `eval_tag` only that surface's evals carrying the tag (list them with `GET /v2/evals?surface=`). With `prompts` (direct create-and-run) it is the surface of the eval the run creates, as on `POST /v2/evals`. Cannot be sent with `eval_id` or `eval_ids`: a saved eval keeps its own surface.
@@ -173,7 +173,7 @@ type CreateV2EvalRunRequest struct {
 	Agent optionalnullable.OptionalNullable[[]string] `json:"agent,omitzero"`
 	// Optional perspective for every attempt in this launch. It does not modify prompts or add a fan-out dimension.
 	Persona *string `json:"persona,omitzero"`
-	// Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. In saved mode, an explicit empty array disables saved CLIs for this launch. CLI clients expose repeatable `--cli`.
+	// Saved CLI IDs or shell installation commands. UUID values resolve saved CLIs from `GET /v2/clis`; every other value is run as an installation command. In saved mode, omit it to install the eval's saved CLIs (the CLI a `cli` eval covers when it saved none); an explicit empty array disables saved CLIs for this launch. CLI clients expose repeatable `--cli`.
 	Clis optionalnullable.OptionalNullable[[]string] `json:"clis,omitzero"`
 	// Saved MCP references or inline portable definitions. In saved mode, an explicit empty array disables saved MCPs for this launch.
 	Mcps optionalnullable.OptionalNullable[[]CreateV2EvalRunRequestMcp] `json:"mcps,omitzero"`

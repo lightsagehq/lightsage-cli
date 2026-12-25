@@ -7,7 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/retry"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/retry"
 	"io"
 	"math"
 	"math/rand"

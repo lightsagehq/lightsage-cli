@@ -4,7 +4,7 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
 )
 
 type V2SurfaceEntry struct {
@@ -17,6 +17,8 @@ type V2SurfaceEntry struct {
 	// Its path, signature or command line as found. An eval's `covers` takes it as well as `id`, and lists covered entries by it.
 	Path        optionalnullable.OptionalNullable[string] `json:"path,omitzero"`
 	Description optionalnullable.OptionalNullable[string] `json:"description,omitzero"`
+	// An API endpoint's `operationId` in your OpenAPI spec. `null` when the spec has none or was imported before Lightsage saved it.
+	OpenapiOperationID optionalnullable.OptionalNullable[string] `json:"openapi_operation_id,omitzero"`
 }
 
 func (v *V2SurfaceEntry) GetID() string {
@@ -52,6 +54,13 @@ func (v *V2SurfaceEntry) GetDescription() optionalnullable.OptionalNullable[stri
 		return nil
 	}
 	return v.Description
+}
+
+func (v *V2SurfaceEntry) GetOpenapiOperationID() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.OpenapiOperationID
 }
 
 // #region class-body-v2surfaceentry

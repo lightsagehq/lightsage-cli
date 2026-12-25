@@ -5,8 +5,8 @@ package operations
 
 import (
 	"errors"
-	"github.com/lightsagehq/cli/internal/sdk/retry"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/retry"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"time"
 )
 
