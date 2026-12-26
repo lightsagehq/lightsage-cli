@@ -4,22 +4,23 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // V2ListTasksResponseStatus - The requested queue slice; this value is not itself a task status.
 type V2ListTasksResponseStatus string
 
 const (
-	V2ListTasksResponseStatusActive     V2ListTasksResponseStatus = "active"
-	V2ListTasksResponseStatusTodo       V2ListTasksResponseStatus = "todo"
-	V2ListTasksResponseStatusNew        V2ListTasksResponseStatus = "new"
-	V2ListTasksResponseStatusInProgress V2ListTasksResponseStatus = "in_progress"
-	V2ListTasksResponseStatusCompleted  V2ListTasksResponseStatus = "completed"
-	V2ListTasksResponseStatusDone       V2ListTasksResponseStatus = "done"
-	V2ListTasksResponseStatusDismissed  V2ListTasksResponseStatus = "dismissed"
-	V2ListTasksResponseStatusAll        V2ListTasksResponseStatus = "all"
+	V2ListTasksResponseStatusActive        V2ListTasksResponseStatus = "active"
+	V2ListTasksResponseStatusTodo          V2ListTasksResponseStatus = "todo"
+	V2ListTasksResponseStatusNew           V2ListTasksResponseStatus = "new"
+	V2ListTasksResponseStatusInProgress    V2ListTasksResponseStatus = "in_progress"
+	V2ListTasksResponseStatusCompleted     V2ListTasksResponseStatus = "completed"
+	V2ListTasksResponseStatusDone          V2ListTasksResponseStatus = "done"
+	V2ListTasksResponseStatusDismissed     V2ListTasksResponseStatus = "dismissed"
+	V2ListTasksResponseStatusAll           V2ListTasksResponseStatus = "all"
+	V2ListTasksResponseStatusPendingReview V2ListTasksResponseStatus = "pending_review"
 )
 
 func (e V2ListTasksResponseStatus) ToPointer() *V2ListTasksResponseStatus {
@@ -30,7 +31,7 @@ func (e V2ListTasksResponseStatus) ToPointer() *V2ListTasksResponseStatus {
 func (e *V2ListTasksResponseStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "active", "todo", "new", "in_progress", "completed", "done", "dismissed", "all":
+		case "active", "todo", "new", "in_progress", "completed", "done", "dismissed", "all", "pending_review":
 			return true
 		}
 	}
@@ -55,6 +56,8 @@ type V2ListTasksResponse struct {
 	HasHistory        *bool                                     `default:"false" json:"has_history"`
 	CanFetchNextBatch *bool                                     `default:"false" json:"can_fetch_next_batch"`
 	GeneratedAt       optionalnullable.OptionalNullable[string] `json:"generated_at,omitzero"`
+	// Suggestions waiting for review (the Tasks board's Suggested column), whatever `status` was requested. `status=pending_review` lists only them, and `status=all` includes them.
+	PendingReviewCount *int64 `default:"0" json:"pending_review_count"`
 }
 
 func (v V2ListTasksResponse) MarshalJSON() ([]byte, error) {
@@ -171,6 +174,13 @@ func (v *V2ListTasksResponse) GetGeneratedAt() optionalnullable.OptionalNullable
 		return nil
 	}
 	return v.GeneratedAt
+}
+
+func (v *V2ListTasksResponse) GetPendingReviewCount() *int64 {
+	if v == nil {
+		return nil
+	}
+	return v.PendingReviewCount
 }
 
 // #region class-body-v2listtasksresponse

@@ -4,7 +4,7 @@
 package environments
 
 import (
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -24,6 +24,22 @@ func InitEnvironmentsRoot(parent *cobra.Command) error {
 	}
 
 	if err := initV2EnvironmentsListCmd(EnvironmentsCmd); err != nil {
+		return err
+	}
+
+	if err := initV2EnvironmentsCreateCmd(EnvironmentsCmd); err != nil {
+		return err
+	}
+
+	if err := initV2EnvironmentsUpdateCmd(EnvironmentsCmd); err != nil {
+		return err
+	}
+
+	if err := initV2EnvironmentsDeleteCmd(EnvironmentsCmd); err != nil {
+		return err
+	}
+
+	if err := initV2EnvironmentsSecretsSetCmd(EnvironmentsCmd); err != nil {
 		return err
 	}
 

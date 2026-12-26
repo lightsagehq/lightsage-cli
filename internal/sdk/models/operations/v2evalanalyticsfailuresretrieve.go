@@ -6,8 +6,8 @@ package operations
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // V2EvalAnalyticsFailuresRetrieveSurface - Only evals of this surface: `custom`, `api` (REST API), `sdk`, `mcp`, `cli`, `skills` or `docs`. Leave out for every surface.

@@ -5,18 +5,20 @@ package surfaces
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/interactive"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
 var entriesCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "surface-id", Shorthand: "s", FieldPath: "SurfaceID", Kind: flagutil.FlagKindString, Required: true, Description: "[required]"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 1000, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 1000, Description: "Entries to return."},
+	{FlagName: "offset", FieldPath: "Offset", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, HasMinimum: true, Minimum: 0, Description: "Entries to skip. Used with 'limit'."},
 }
 
 // initEntriesCmd initializes the entries command.
@@ -24,7 +26,7 @@ func initEntriesCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "entries [surface-id]",
 		Short:   "List Surface Entries",
-		Long:    "Lists a connected surface's MCP tools, CLI commands, API endpoints or SDK methods. Pass their IDs or paths as `covers` to `POST /v2/evals` (with `surface` set to this surface) to make an eval for them; one eval covers entries of one surface's integration.",
+		Long:    "Lists a connected surface's MCP tools, CLI commands, API endpoints or SDK methods. Pass their IDs or paths as `covers` to `POST /v2/evals` (with `surface` set to this surface) to make an eval for them; one eval covers entries of one surface's integration. To list the endpoints in your OpenAPI spec, use the surface `GET /v2/surfaces?surface=api` returns.",
 		Example: "  lightsage surfaces entries --surface-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runEntriesCmd,

@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 // Section - `failed`: it made runs fail. `slowed`: agents got past it, but it cost them extra steps.
@@ -31,20 +31,20 @@ func (e *Section) IsExact() bool {
 	return false
 }
 
-type FixKind string
+type V2FindingFixKind string
 
 const (
-	FixKindBug        FixKind = "bug"
-	FixKindProductGap FixKind = "product_gap"
-	FixKindDocs       FixKind = "docs"
+	V2FindingFixKindBug        V2FindingFixKind = "bug"
+	V2FindingFixKindProductGap V2FindingFixKind = "product_gap"
+	V2FindingFixKindDocs       V2FindingFixKind = "docs"
 )
 
-func (e FixKind) ToPointer() *FixKind {
+func (e V2FindingFixKind) ToPointer() *V2FindingFixKind {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *FixKind) IsExact() bool {
+func (e *V2FindingFixKind) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "bug", "product_gap", "docs":
@@ -121,7 +121,7 @@ type V2Finding struct {
 	// `failed`: it made runs fail. `slowed`: agents got past it, but it cost them extra steps.
 	Section Section `json:"section"`
 	// What kind of change it needs: `bug` (in the product), `product_gap` or `docs`. Null for findings written before the label existed.
-	FixKind optionalnullable.OptionalNullable[FixKind] `json:"fix_kind,omitzero"`
+	FixKind optionalnullable.OptionalNullable[V2FindingFixKind] `json:"fix_kind,omitzero"`
 	// Failed runs in the range that hit it.
 	FailedRuns int64 `json:"failed_runs"`
 	// Runs that passed although agents hit it.
@@ -220,7 +220,7 @@ func (v *V2Finding) GetSection() Section {
 	return v.Section
 }
 
-func (v *V2Finding) GetFixKind() optionalnullable.OptionalNullable[FixKind] {
+func (v *V2Finding) GetFixKind() optionalnullable.OptionalNullable[V2FindingFixKind] {
 	if v == nil {
 		return nil
 	}

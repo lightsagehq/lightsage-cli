@@ -4,7 +4,7 @@
 package surfaces
 
 import (
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -27,7 +27,19 @@ func InitSurfacesRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initCreateCmd(SurfacesCmd); err != nil {
+		return err
+	}
+
 	if err := initEntriesCmd(SurfacesCmd); err != nil {
+		return err
+	}
+
+	if err := initUpdateCmd(SurfacesCmd); err != nil {
+		return err
+	}
+
+	if err := initDeleteCmd(SurfacesCmd); err != nil {
 		return err
 	}
 

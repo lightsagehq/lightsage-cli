@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/sdk/models/sdkerrors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/sdkerrors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"net/url"
 )
@@ -33,7 +33,7 @@ func newCLIs(rootSDK *Lightsage, sdkConfig config.SDKConfiguration, hooks *hooks
 }
 
 // V2ClisList - List CLIs
-// Returns reusable CLIs without exposing setup or installation commands.
+// Returns reusable CLIs without exposing setup or installation commands. Pass their IDs in `clis` to install them in an eval's runs. To test your own CLI's commands, make a `cli` eval (see `GET /v2/surfaces?surface=cli`) and add your CLI here to `clis` too.
 func (s *CLIs) V2ClisList(ctx context.Context, opts ...operations.Option) (*operations.V2ClisListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

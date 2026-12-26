@@ -4,8 +4,10 @@
 package operations
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"encoding/json"
+	"errors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2PromptRunsCreateDetail struct {
@@ -40,21 +42,127 @@ func (v *V2PromptRunsCreateDetail) GetBalance() float64 {
 // #region class-body-v2promptrunscreatedetail
 // #endregion class-body-v2promptrunscreatedetail
 
+type ResponseV2PromptRunsCreateType string
+
+const (
+	ResponseV2PromptRunsCreateTypeV2PromptRunJobResponse ResponseV2PromptRunsCreateType = "V2PromptRunJobResponse"
+	ResponseV2PromptRunsCreateTypeV2PromptRunPreview     ResponseV2PromptRunsCreateType = "V2PromptRunPreview"
+	ResponseV2PromptRunsCreateTypeUnknown                ResponseV2PromptRunsCreateType = "Unknown"
+)
+
+// ResponseV2PromptRunsCreate - Successful Response
+type ResponseV2PromptRunsCreate struct {
+	V2PromptRunJobResponse *components.V2PromptRunJobResponse `queryParam:"inline" union:"member"`
+	V2PromptRunPreview     *components.V2PromptRunPreview     `queryParam:"inline" union:"member"`
+	UnknownRaw             json.RawMessage                    `json:"-" union:"unknown"`
+
+	Type ResponseV2PromptRunsCreateType
+}
+
+func CreateResponseV2PromptRunsCreateV2PromptRunJobResponse(v2PromptRunJobResponse components.V2PromptRunJobResponse) ResponseV2PromptRunsCreate {
+	typ := ResponseV2PromptRunsCreateTypeV2PromptRunJobResponse
+
+	return ResponseV2PromptRunsCreate{
+		V2PromptRunJobResponse: &v2PromptRunJobResponse,
+		Type:                   typ,
+	}
+}
+
+func CreateResponseV2PromptRunsCreateV2PromptRunPreview(v2PromptRunPreview components.V2PromptRunPreview) ResponseV2PromptRunsCreate {
+	typ := ResponseV2PromptRunsCreateTypeV2PromptRunPreview
+
+	return ResponseV2PromptRunsCreate{
+		V2PromptRunPreview: &v2PromptRunPreview,
+		Type:               typ,
+	}
+}
+
+func CreateResponseV2PromptRunsCreateUnknown(raw json.RawMessage) ResponseV2PromptRunsCreate {
+	return ResponseV2PromptRunsCreate{
+		UnknownRaw: raw,
+		Type:       ResponseV2PromptRunsCreateTypeUnknown,
+	}
+}
+
+func (u ResponseV2PromptRunsCreate) GetUnknownRaw() json.RawMessage {
+	return u.UnknownRaw
+}
+
+func (u ResponseV2PromptRunsCreate) IsUnknown() bool {
+	return u.Type == ResponseV2PromptRunsCreateTypeUnknown
+}
+
+func (u *ResponseV2PromptRunsCreate) UnmarshalJSON(data []byte) error {
+	*u = ResponseV2PromptRunsCreate{}
+
+	var candidates []utils.UnionCandidate
+
+	// Collect all valid candidates
+	var v2PromptRunJobResponse components.V2PromptRunJobResponse = components.V2PromptRunJobResponse{}
+	if err := utils.UnmarshalJSON(data, &v2PromptRunJobResponse, "", true, nil); err == nil {
+		candidates = append(candidates, utils.UnionCandidate{
+			Type:  ResponseV2PromptRunsCreateTypeV2PromptRunJobResponse,
+			Value: &v2PromptRunJobResponse,
+		})
+	}
+
+	var v2PromptRunPreview components.V2PromptRunPreview = components.V2PromptRunPreview{}
+	if err := utils.UnmarshalJSON(data, &v2PromptRunPreview, "", true, nil); err == nil {
+		candidates = append(candidates, utils.UnionCandidate{
+			Type:  ResponseV2PromptRunsCreateTypeV2PromptRunPreview,
+			Value: &v2PromptRunPreview,
+		})
+	}
+
+	if len(candidates) == 0 {
+		u.UnknownRaw = json.RawMessage(data)
+		u.Type = ResponseV2PromptRunsCreateTypeUnknown
+		return nil
+	}
+
+	// Pick the best candidate using multi-stage filtering
+	best := utils.PickBestUnionCandidate(candidates, data)
+	if best == nil {
+		u.UnknownRaw = json.RawMessage(data)
+		u.Type = ResponseV2PromptRunsCreateTypeUnknown
+		return nil
+	}
+
+	// Set the union type and value based on the best candidate
+	u.Type = best.Type.(ResponseV2PromptRunsCreateType)
+	switch best.Type {
+	case ResponseV2PromptRunsCreateTypeV2PromptRunJobResponse:
+		u.V2PromptRunJobResponse = best.Value.(*components.V2PromptRunJobResponse)
+		return nil
+	case ResponseV2PromptRunsCreateTypeV2PromptRunPreview:
+		u.V2PromptRunPreview = best.Value.(*components.V2PromptRunPreview)
+		return nil
+	}
+
+	u.UnknownRaw = json.RawMessage(data)
+	u.Type = ResponseV2PromptRunsCreateTypeUnknown
+	return nil
+}
+
+func (u ResponseV2PromptRunsCreate) MarshalJSON() ([]byte, error) {
+	if u.V2PromptRunJobResponse != nil {
+		return utils.MarshalJSON(u.V2PromptRunJobResponse, "", true)
+	}
+
+	if u.V2PromptRunPreview != nil {
+		return utils.MarshalJSON(u.V2PromptRunPreview, "", true)
+	}
+
+	if u.UnknownRaw != nil {
+		return json.RawMessage(u.UnknownRaw), nil
+	}
+	return nil, errors.New("could not marshal union type ResponseV2PromptRunsCreate: all fields are null")
+}
+
 type V2PromptRunsCreateResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Successful Response
-	V2PromptRunJobResponse *components.V2PromptRunJobResponse
-}
-
-func (v V2PromptRunsCreateResponse) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(v, "", false)
-}
-
-func (v *V2PromptRunsCreateResponse) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &v, "", false, nil); err != nil {
-		return err
-	}
-	return nil
+	ResponseV2PromptRunsCreate *ResponseV2PromptRunsCreate
 }
 
 func (v *V2PromptRunsCreateResponse) GetHTTPMeta() components.HTTPMetadata {
@@ -64,11 +172,11 @@ func (v *V2PromptRunsCreateResponse) GetHTTPMeta() components.HTTPMetadata {
 	return v.HTTPMeta
 }
 
-func (v *V2PromptRunsCreateResponse) GetV2PromptRunJobResponse() *components.V2PromptRunJobResponse {
+func (v *V2PromptRunsCreateResponse) GetResponseV2PromptRunsCreate() *ResponseV2PromptRunsCreate {
 	if v == nil {
 		return nil
 	}
-	return v.V2PromptRunJobResponse
+	return v.ResponseV2PromptRunsCreate
 }
 
 // #region class-body-v2promptrunscreateresponse

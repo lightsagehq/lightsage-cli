@@ -6,35 +6,54 @@ package cli
 import (
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/cli/agentanalytics"
-	"github.com/lightsagehq/cli/internal/cli/agentpreference"
-	"github.com/lightsagehq/cli/internal/cli/agents"
-	"github.com/lightsagehq/cli/internal/cli/clis"
-	"github.com/lightsagehq/cli/internal/cli/environments"
-	"github.com/lightsagehq/cli/internal/cli/evalanalytics"
-	"github.com/lightsagehq/cli/internal/cli/evalresults"
-	"github.com/lightsagehq/cli/internal/cli/evalruns"
-	"github.com/lightsagehq/cli/internal/cli/evals"
-	"github.com/lightsagehq/cli/internal/cli/evaltemplates"
-	"github.com/lightsagehq/cli/internal/cli/library"
-	"github.com/lightsagehq/cli/internal/cli/mcpservers"
-	"github.com/lightsagehq/cli/internal/cli/opportunities"
-	"github.com/lightsagehq/cli/internal/cli/pluginevals"
-	"github.com/lightsagehq/cli/internal/cli/prompts"
-	"github.com/lightsagehq/cli/internal/cli/repositories"
-	"github.com/lightsagehq/cli/internal/cli/siteaudits"
-	"github.com/lightsagehq/cli/internal/cli/skills"
-	"github.com/lightsagehq/cli/internal/cli/status"
-	"github.com/lightsagehq/cli/internal/cli/surfaces"
-	"github.com/lightsagehq/cli/internal/cli/tasks"
-	"github.com/lightsagehq/cli/internal/cli/visibility"
-	"github.com/lightsagehq/cli/internal/clierrors"
-	"github.com/lightsagehq/cli/internal/config"
-	"github.com/lightsagehq/cli/internal/explorer"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/interactive"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/agentanalytics"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/agentpreference"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/agents"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/analytics"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/clis"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/competitors"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/connect"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/content"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/environments"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/evalanalytics"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/evalresults"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/evalruns"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/evals"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/evalsuggestions"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/evaltemplates"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/feedback"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/findings"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/gateway"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/library"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/localruns"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/mcpanalytics"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/mcpservers"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/memory"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/opportunities"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/optimizations"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/pluginevals"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/prompts"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/pullrequests"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/reddit"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/redirecttests"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/repositories"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/sentiment"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/settings"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/siteaudits"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/skills"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/status"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/surfaces"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/tasks"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/visibility"
+	"github.com/lightsagehq/lightsage-cli/internal/cli/workflows"
+	"github.com/lightsagehq/lightsage-cli/internal/clierrors"
+	"github.com/lightsagehq/lightsage-cli/internal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/explorer"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/interactive"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"golang.org/x/term"
@@ -82,6 +101,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	if err := status.InitStatusRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init status: %w", err)
 	}
+	if err := connect.InitConnectRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init connect: %w", err)
+	}
 	if err := visibility.InitVisibilityRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init visibility: %w", err)
 	}
@@ -100,6 +122,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	if err := library.InitLibraryRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init library: %w", err)
 	}
+	if err := gateway.InitGatewayRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init gateway: %w", err)
+	}
 	if err := siteaudits.InitSiteAuditsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init site-audits: %w", err)
 	}
@@ -117,6 +142,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := evalresults.InitEvalResultsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init eval-results: %w", err)
+	}
+	if err := localruns.InitLocalRunsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init local-runs: %w", err)
 	}
 	if err := agentpreference.InitAgentPreferenceRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init agent-preference: %w", err)
@@ -144,6 +172,54 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := surfaces.InitSurfacesRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init surfaces: %w", err)
+	}
+	if err := workflows.InitWorkflowsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init workflows: %w", err)
+	}
+	if err := feedback.InitFeedbackRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init feedback: %w", err)
+	}
+	if err := competitors.InitCompetitorsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init competitors: %w", err)
+	}
+	if err := memory.InitMemoryRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init memory: %w", err)
+	}
+	if err := settings.InitSettingsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init settings: %w", err)
+	}
+	if err := analytics.InitAnalyticsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init analytics: %w", err)
+	}
+	if err := findings.InitFindingsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init findings: %w", err)
+	}
+	if err := reddit.InitRedditRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init reddit: %w", err)
+	}
+	if err := sentiment.InitSentimentRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init sentiment: %w", err)
+	}
+	if err := content.InitContentRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init content: %w", err)
+	}
+	if err := operations.InitOperationsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init operations: %w", err)
+	}
+	if err := evalsuggestions.InitEvalSuggestionsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init eval-suggestions: %w", err)
+	}
+	if err := pullrequests.InitPullRequestsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init pull-requests: %w", err)
+	}
+	if err := optimizations.InitOptimizationsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init optimizations: %w", err)
+	}
+	if err := redirecttests.InitRedirectTestsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init redirect-tests: %w", err)
+	}
+	if err := mcpanalytics.InitMcpAnalyticsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init mcp-analytics: %w", err)
 	}
 	if err := initConfigureCmd(rootCmd); err != nil {
 		return nil, fmt.Errorf("init configure: %w", err)
@@ -200,7 +276,7 @@ func NewRootCommand() (*cobra.Command, error) {
 			"Use --agent-mode=false to disable.")
 
 	// Global security flags
-	rootCmd.PersistentFlags().String("lightsage-api-key-auth", "", "API Key")
+	rootCmd.PersistentFlags().String("lightsage-api-key-auth", "", "A Lightsage API key sent in the `X-Lightsage-Api-Key` header. Each key holds named scopes; an operation's security requirements list the scopes that grant it, and a key needs any one of them.\n\n- `read`: Read prompts, evals, runs, results and analytics.\n- `write`: Create and change prompts, evals, schedules and settings.\n- `jobs:read`: Read the progress of eval runs, prompt runs and other background work.\n- `jobs:run`: Start eval and prompt runs, which use credits.\n- `jobs:cancel`: Cancel running eval runs, prompt runs and content and task generation.")
 	_ = rootCmd.PersistentFlags().SetAnnotation("lightsage-api-key-auth", "speakeasy:group", []string{"Authentication"})
 
 	// Annotate persistent flags for grouped help display

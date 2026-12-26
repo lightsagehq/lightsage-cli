@@ -4,8 +4,8 @@
 package components
 
 import (
-	"github.com/lightsagehq/cli/internal/sdk/optionalnullable"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/optionalnullable"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 )
 
 type V2EvalRunEvalSummarySurface string
@@ -44,6 +44,8 @@ type V2EvalRunEvalSummary struct {
 	Surface optionalnullable.OptionalNullable[V2EvalRunEvalSummarySurface] `json:"surface,omitzero"`
 	// Attempts the run makes for this eval.
 	Attempts *int64 `default:"0" json:"attempts"`
+	// The eval's page in the Lightsage app. Give it to the person you are helping whenever you mention the eval. Null when it has no page.
+	AppURL optionalnullable.OptionalNullable[string] `json:"app_url,omitzero"`
 	// Attempts that have a result so far.
 	Finished *int64 `default:"0" json:"finished"`
 	// Finished attempts that passed.
@@ -93,6 +95,13 @@ func (v *V2EvalRunEvalSummary) GetAttempts() *int64 {
 		return nil
 	}
 	return v.Attempts
+}
+
+func (v *V2EvalRunEvalSummary) GetAppURL() optionalnullable.OptionalNullable[string] {
+	if v == nil {
+		return nil
+	}
+	return v.AppURL
 }
 
 func (v *V2EvalRunEvalSummary) GetFinished() *int64 {

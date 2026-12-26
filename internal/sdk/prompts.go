@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/sdk/models/sdkerrors"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/config"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/hooks"
-	"github.com/lightsagehq/cli/internal/sdk/sdkinternal/utils"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/sdkerrors"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/config"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/hooks"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/sdkinternal/utils"
 	"net/http"
 	"net/url"
 )
@@ -2907,6 +2907,16 @@ func (s *Prompts) V2PromptsDelete(ctx context.Context, request operations.V2Prom
 // include mentions and citations. Saved prompt run settings apply to
 // coding-agent targets. The response returns a run ID to poll with
 // `GET /v2/prompts/runs/{run_id}/status`.
+//
+// Set `dry_run` to check the run without starting it. The response lists the
+// prompts, answer engines and agents the run would use, the estimated
+// usage-based credits and the fields of each result. Nothing is queued or
+// charged. The same checks run as when starting, with two differences: a
+// preview still answers while background jobs are paused (starting returns
+// `503`), and it reports `has_enough_credits: false` where starting returns
+// `402`.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Prompts) Run(ctx context.Context, request components.CreateV2PromptRunRequest, opts ...operations.Option) (*operations.V2PromptRunsCreateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2972,7 +2982,7 @@ func (s *Prompts) Run(ctx context.Context, request components.CreateV2PromptRunR
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 
@@ -3029,12 +3039,12 @@ func (s *Prompts) Run(ctx context.Context, request components.CreateV2PromptRunR
 					return nil, err
 				}
 
-				var out components.V2PromptRunJobResponse
+				var out operations.ResponseV2PromptRunsCreate
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.V2PromptRunJobResponse = &out
+				res.ResponseV2PromptRunsCreate = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -3197,6 +3207,8 @@ func (s *Prompts) Run(ctx context.Context, request components.CreateV2PromptRunR
 //
 // Poll this endpoint until `status` is `completed`, `failed`, or `cancelled`.
 // Individual stored results are available from `GET /v2/prompts/runs`.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Prompts) RunStatus(ctx context.Context, request operations.V2PromptRunStatusRetrieveRequest, opts ...operations.Option) (*operations.V2PromptRunStatusRetrieveResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -3255,7 +3267,7 @@ func (s *Prompts) RunStatus(ctx context.Context, request operations.V2PromptRunS
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 
@@ -3427,6 +3439,8 @@ func (s *Prompts) RunStatus(ctx context.Context, request operations.V2PromptRunS
 
 // RunCancel - Cancel a prompt run
 // Marks an active prompt run as cancelled and prevents queued prompts from starting. Running coding-agent attempts are stopped asynchronously. Requests already sent to an answer platform cannot be recalled, so prompts already in progress may still finish and store their results, but the run stays cancelled. Prompts that never start use no usage-based credits. The response has the same shape as the status operation, with cancelled prompts counted in `progress.cancelled`. Repeating this request for an already-cancelled run is safe.
+//
+// This operation requires either [Security.LightsageAPIKeyAuth] or [Security.LightsageAPIKeyAuth] to be set via [WithSecurity].
 func (s *Prompts) RunCancel(ctx context.Context, request operations.V2PromptRunsCancelRequest, opts ...operations.Option) (*operations.V2PromptRunsCancelResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -3485,7 +3499,7 @@ func (s *Prompts) RunCancel(ctx context.Context, request operations.V2PromptRuns
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "LightsageAPIKeyAuth", "LightsageAPIKeyAuth"); err != nil {
 		return nil, err
 	}
 

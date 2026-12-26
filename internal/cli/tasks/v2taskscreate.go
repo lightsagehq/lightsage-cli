@@ -5,13 +5,13 @@ package tasks
 
 import (
 	"fmt"
-	"github.com/lightsagehq/cli/internal/client"
-	"github.com/lightsagehq/cli/internal/flagutil"
-	"github.com/lightsagehq/cli/internal/output"
-	"github.com/lightsagehq/cli/internal/sdk"
-	"github.com/lightsagehq/cli/internal/sdk/models/components"
-	"github.com/lightsagehq/cli/internal/sdk/models/operations"
-	"github.com/lightsagehq/cli/internal/usage"
+	"github.com/lightsagehq/lightsage-cli/internal/client"
+	"github.com/lightsagehq/lightsage-cli/internal/flagutil"
+	"github.com/lightsagehq/lightsage-cli/internal/output"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/components"
+	"github.com/lightsagehq/lightsage-cli/internal/sdk/models/operations"
+	"github.com/lightsagehq/lightsage-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
 
@@ -21,7 +21,7 @@ var v2TasksCreateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "task-type", FieldPath: "TaskType", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "Create", EnumValues: []string{"Create", "Refresh", "Win back", "Outreach", "Community", "Docs", "Redirect"}, Description: "options: Create, Refresh, Win back, Outreach, Community, Docs, Redirect"},
 	{FlagName: "effort", Shorthand: "e", FieldPath: "Effort", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "Medium", EnumValues: []string{"Low", "Medium", "High"}, Description: "options: Low, Medium, High"},
 	{FlagName: "priority", Shorthand: "p", FieldPath: "Priority", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "medium", EnumValues: []string{"urgent", "high", "medium", "low"}, Description: "options: urgent, high, medium, low"},
-	{FlagName: "action-type", FieldPath: "ActionType", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "agent_discovery", EnumValues: []string{"agent_discovery", "agent_usability"}, Description: "options: agent_discovery, agent_usability"},
+	{FlagName: "action-type", FieldPath: "ActionType", Kind: flagutil.FlagKindEnum, Optional: true, HasDefault: true, DefaultStr: "agent_discovery", EnumValues: []string{"agent_discovery", "agent_preference", "agent_usability"}, Description: "options: agent_discovery, agent_preference, agent_usability"},
 	{FlagName: "assignee-user-id", FieldPath: "AssigneeUserID", Kind: flagutil.FlagKindString, Optional: true, Description: "A member of your organization to assign the task to. They are emailed unless they have turned off task notifications."},
 }
 
